@@ -65,12 +65,17 @@ def has_intermittent_tiki_steps(node) -> bool:
     return thresholds == [0.32, 0.72] and has_multiplier(node, 1.8)
 
 
-def find_feature_order_cycle(data) -> list[tuple[int, str]]:
+def find_feature_order_cycle(data, biome_ids) -> list[tuple[int, str]]:
     edges: dict[tuple[int, str], set[tuple[int, str]]] = {}
     indegree: dict[tuple[int, str], int] = {}
 
-    for name, obj in data.items():
-        if not name.startswith("data/islands/worldgen/biome/") or not isinstance(obj, dict):
+    for biome_id in biome_ids:
+        if not isinstance(biome_id, str) or ":" not in biome_id:
+            continue
+        namespace, path = biome_id.split(":", 1)
+        name = f"data/{namespace}/worldgen/biome/{path}.json"
+        obj = data.get(name)
+        if not isinstance(obj, dict):
             continue
         for step_index, stage in enumerate(obj.get("features", [])):
             nodes = [
@@ -141,12 +146,23 @@ def main() -> int:
             except Exception as exc:
                 fail(f"{name}: invalid JSON: {exc}")
 
-        feature_cycle = find_feature_order_cycle(data)
-        if feature_cycle:
-            details = ", ".join(
-                f"step {step}: {feature}" for step, feature in feature_cycle[:20]
-            )
-            fail(f"Biome feature order cycle detected by Minecraft FeatureSorter: {details}")
+        for preset in ("basic", "tropical", "tiki"):
+            preset_path = f"data/islands/worldgen/world_preset/{preset}.json"
+            preset_obj = data.get(preset_path)
+            if not isinstance(preset_obj, dict):
+                continue
+            generator = preset_obj.get("dimensions", {}).get("minecraft:overworld", {}).get("generator", {})
+            biome_ids = {
+                entry.get("biome")
+                for entry in generator.get("biome_source", {}).get("biomes", [])
+                if isinstance(entry, dict)
+            }
+            feature_cycle = find_feature_order_cycle(data, biome_ids)
+            if feature_cycle:
+                details = ", ".join(
+                    f"step {step}: {feature}" for step, feature in feature_cycle[:20]
+                )
+                fail(f"{preset} preset has a Minecraft FeatureSorter cycle: {details}")
 
         try:
             pack = json.loads(read_resource("pack.mcmeta").read().decode("utf-8"))

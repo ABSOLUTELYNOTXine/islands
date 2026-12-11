@@ -18,7 +18,7 @@
 - Tropical is constrained to Lukewarm Ocean and Warm Ocean.
 - Tiki is constrained to Tiki Lagoon and Tiki Reef.
 - Nether and End retain vanilla generators.
-- Nested grass and melon selectors use local placed-feature wrappers that preserve vanilla placement rules while removing only their redundant nested biome filters, preventing the feature-placement crash seen in the client log.
+- Grass and melon patches are embedded as inline PlacedFeatures inside random selectors. They point to vanilla ConfiguredFeatures and preserve vanilla placement counts, rarity and heightmaps while omitting nested biome filters. No extra wrapper registry entries are created.
 - Removed the redundant `minecraft:biome` placement filter from Tiki vegetation. The user log showed that this filter caused a `Feature placement` crash with `IllegalStateException` during Tiki chunk decoration; the two Tiki biomes already gate the feature through their feature lists.
 
 ## Terrain model

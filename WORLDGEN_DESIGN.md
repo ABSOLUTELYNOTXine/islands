@@ -31,7 +31,7 @@ Both uplift contributions are independent of Y and are added to the same density
 
 `islands:vegetation_tiki` is included in the vegetation feature list of both `tiki_lagoon` and `tiki_reef`. It therefore does not need a second `minecraft:biome` placement filter. That filter caused a runtime `IllegalStateException` during 1.21.1 Tiki chunk decoration; removing the redundant filter preserves biome-scoped placement through the biome feature lists.
 
-The random-selector subfeatures that use grass and melon patches are routed through local placed-feature wrappers. Their original count/rarity and heightmap modifiers are retained, but the nested `minecraft:biome` filters are omitted because the parent biome feature list already scopes the selector. This applies consistently to Basic, Tropical and Tiki vegetation selectors.
+The random-selector subfeatures that use grass and melon patches are embedded as inline PlacedFeatures. Their inner `feature` fields reference the vanilla ConfiguredFeatures (`patch_grass_jungle`, `patch_grass`, and `patch_melon`), while the inline placement modifiers preserve vanilla counts, melon rarity, and heightmaps but omit the nested `minecraft:biome` filter. The parent biome feature list already scopes each selector. This also avoids treating a PlacedFeature ID as a ConfiguredFeature ID, which otherwise leaves an unbound configured-feature registry entry and prevents the Create World screen from loading.
 
 ## Validation boundary
 

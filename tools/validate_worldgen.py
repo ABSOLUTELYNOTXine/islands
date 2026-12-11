@@ -65,6 +65,46 @@ def has_intermittent_tiki_steps(node) -> bool:
     return thresholds == [0.32, 0.72] and has_multiplier(node, 1.8)
 
 
+def find_feature_order_cycle(data) -> list[tuple[int, str]]:
+    edges: dict[tuple[int, str], set[tuple[int, str]]] = {}
+    indegree: dict[tuple[int, str], int] = {}
+
+    for name, obj in data.items():
+        if not name.startswith("data/islands/worldgen/biome/") or not isinstance(obj, dict):
+            continue
+        for step_index, stage in enumerate(obj.get("features", [])):
+            nodes = [
+                (step_index, ref)
+                for ref in stage
+                if isinstance(ref, str)
+            ]
+            for node in nodes:
+                edges.setdefault(node, set())
+                indegree.setdefault(node, 0)
+            for source, target in zip(nodes, nodes[1:]):
+                if source == target or target in edges[source]:
+                    continue
+                edges[source].add(target)
+                indegree[target] += 1
+
+    ready = [node for node, degree in indegree.items() if degree == 0]
+    processed = 0
+    while ready:
+        node = ready.pop()
+        processed += 1
+        for target in edges[node]:
+            indegree[target] -= 1
+            if indegree[target] == 0:
+                ready.append(target)
+
+    if processed == len(indegree):
+        return []
+    return sorted(
+        (node for node, degree in indegree.items() if degree > 0),
+        key=lambda node: (node[0], node[1]),
+    )
+
+
 def surface_block_names(surface) -> set[str]:
     return {
         item.get("Name")
@@ -100,6 +140,13 @@ def main() -> int:
                 data[name] = json.loads(read_resource(name).read().decode("utf-8"))
             except Exception as exc:
                 fail(f"{name}: invalid JSON: {exc}")
+
+        feature_cycle = find_feature_order_cycle(data)
+        if feature_cycle:
+            details = ", ".join(
+                f"step {step}: {feature}" for step, feature in feature_cycle[:20]
+            )
+            fail(f"Biome feature order cycle detected by Minecraft FeatureSorter: {details}")
 
         try:
             pack = json.loads(read_resource("pack.mcmeta").read().decode("utf-8"))

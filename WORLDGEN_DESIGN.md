@@ -31,6 +31,10 @@ Tiki Lagoon was adapted from an ocean biome that still had savanna vegetation re
 
 Tiki Reef keeps its existing warm-ocean underwater vegetation and jungle ground-cover profile.
 
+## Consistent feature ordering across Tiki biomes
+
+Minecraft builds a shared feature-placement order from the features used by each biome in a generation step. The Tiki Lagoon and Tiki Reef lists must therefore preserve the same relative order for features they share. Both now place `islands:vegetation_tiki` before `minecraft:patch_grass_jungle`. Previously, Lagoon used the opposite order from Reef, creating a `FeatureSorter` cycle and crashing chunk decoration with `Feature order cycle found`. The validator now constructs the ordering graph for all Islands biome feature lists and rejects cycles before the JAR is built.
+
 ## Resource layering and compatibility
 
 The baseline worldgen archive is retained unchanged. A small overlay archive contains the four Tiki-specific replacements: Lagoon biome, Tiki noise settings, and the two Tiki masks. Gradle expands the baseline before the overlay; the CI validator loads the same merged resource view.

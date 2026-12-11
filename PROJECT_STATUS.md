@@ -16,6 +16,7 @@
 - Tiki Lagoon and Tiki Reef are dedicated ocean biomes with the Tiki vegetation selector.
 - Tiki Lagoon no longer uses the inherited `minecraft:trees_savanna` or `minecraft:patch_grass_savanna` features. It uses `minecraft:trees_jungle` and `minecraft:patch_grass_jungle` instead.
 - Tiki Lagoon uses jungle-green grass (`0x59C93C`) and foliage (`0x30BB0B`) tints.
+- Tiki Lagoon and Tiki Reef keep a consistent relative order for shared generation-stage features. `minecraft:patch_grass_jungle` follows `islands:vegetation_tiki` in both biomes, preventing Minecraft's `FeatureSorter` cycle during chunk decoration.
 - Tropical is constrained to Lukewarm Ocean and Warm Ocean.
 - Tiki is constrained to Tiki Lagoon and Tiki Reef.
 - Nether and End retain vanilla generators.
@@ -34,8 +35,8 @@
 - The `minecraft:canyon` carver is removed from every Islands ocean biome, including Basic, Tropical and Tiki. Cave and cave-extra carvers remain enabled.
 - Both seamount and island uplift are y-independent density contributions in the full 3D terrain field. This makes the landmass continuous down to the natural ocean floor instead of floating.
 - The initial and final density routers use the same terrain field so the underlying support is consistent.
-- The resource archive is layered: `worldgen-resources.tar.gz` is the last verified baseline and `worldgen-overrides.tar.gz` replaces only four Tiki resources.
+- The resource archive is layered: `worldgen-resources.tar.gz` is the last verified baseline and `worldgen-overrides.tar.gz` replaces five Tiki resources.
 
 ## Validation boundary
 
-The CI validator merges both resource archives and checks JSON syntax, registry references, Tiki group spacing, the two occasional shelf steps, Lagoon jungle vegetation and color, extended beach cutoffs, grass/dirt/sand surfaces, the absence of legacy island-patch and savanna features in Tiki, and canyon carvers disabled across all Islands ocean biomes. A new in-game NeoForge 1.21.1 test is still required to inspect group spacing, beach width, occasional ledges, vegetation, and island-to-seafloor continuity. A successful CI build alone is not an in-game test.
+The CI validator merges both resource archives and checks JSON syntax, registry references, acyclic biome feature ordering, Tiki group spacing, the two occasional shelf steps, Lagoon jungle vegetation and color, extended beach cutoffs, grass/dirt/sand surfaces, the absence of legacy island-patch and savanna features in Tiki, and canyon carvers disabled across all Islands ocean biomes. A new in-game NeoForge 1.21.1 test is still required to inspect group spacing, beach width, occasional ledges, vegetation, and island-to-seafloor continuity. A successful CI build alone is not an in-game test.

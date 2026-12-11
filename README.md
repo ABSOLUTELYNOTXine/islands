@@ -24,7 +24,7 @@ Both terrain contributions are part of the same 3D density field and are applied
 
 The supplied Atoll configured/placed features are retained for the presets that use them, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Tiki no longer runs legacy Lukewarm/Warm island-patch features; its landforms come from the dedicated Tiki density terrain. The underwater canyon carver is disabled across all Islands ocean biomes, while cave carvers remain enabled. Vanilla biome files are not replaced globally.
 
-Tiki Lagoon's inherited savanna vegetation is explicitly replaced: `minecraft:trees_savanna` and `minecraft:patch_grass_savanna` are not used there; `minecraft:trees_jungle` and `minecraft:patch_grass_jungle` are used instead. The lagoon's grass tint is jungle green (`0x59C93C`), and its foliage tint is `0x30BB0B`.
+Tiki Lagoon's inherited savanna vegetation is explicitly replaced: `minecraft:trees_savanna` and `minecraft:patch_grass_savanna` are not used there; `minecraft:trees_jungle` and `minecraft:patch_grass_jungle` are used instead. The lagoon's grass tint is jungle green (`0x59C93C`), and its foliage tint is `0x30BB0B`. Both Tiki biomes keep a consistent relative order for shared features: `islands:vegetation_tiki` precedes `minecraft:patch_grass_jungle`, avoiding a Minecraft `FeatureSorter` cycle during chunk decoration.
 
 Random-selector vegetation embeds the grass and melon patches as inline placed features. Their inner `feature` fields point to the vanilla configured features, and their placement rules retain the original counts, rarity and heightmaps while omitting only the redundant nested `minecraft:biome` filter. Each selector is already scoped by its parent biome's feature list. This avoids adding extra registry entries or crossing configured/placed-feature registry types.
 
@@ -45,7 +45,7 @@ Local build:
 ./gradlew clean build
 ```
 
-The baseline resource pack is in `resources/worldgen-resources.tar.gz`. The small `resources/worldgen-overrides.tar.gz` archive replaces only the Tiki Lagoon, Tiki noise-mask and Tiki noise-settings resources. Gradle expands the baseline first and then applies the overrides into the final JAR.
+The baseline resource pack is in `resources/worldgen-resources.tar.gz`. The small `resources/worldgen-overrides.tar.gz` archive replaces the two Tiki biomes, Tiki noise-mask and Tiki noise-settings resources. Gradle expands the baseline first and then applies the overrides into the final JAR.
 
 ## Provenance and compatibility notes
 

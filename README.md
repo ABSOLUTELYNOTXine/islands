@@ -21,7 +21,7 @@ The Tiki highland forms a **shallow sandy shelf between nearby islands**, but it
 
 Both terrain contributions are part of the same 3D density field and are applied at every height. Island land therefore remains physically connected through the submerged rise to the original ocean floor; it is not a floating island or a detached structure.
 
-The supplied Atoll configured/placed features are retained for the presets that use them, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Tiki no longer runs the legacy Lukewarm/Warm island-patch features or the canyon carver: its landforms come from the dedicated Tiki density terrain instead. Vanilla biome files are not replaced globally.
+The supplied Atoll configured/placed features are retained for the presets that use them, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Tiki no longer runs the legacy Lukewarm/Warm island-patch features: its landforms come from the dedicated Tiki density terrain instead. The underwater canyon carver is disabled across all Islands ocean biomes, while cave carvers remain enabled. Vanilla biome files are not replaced globally.
 
 Random-selector vegetation embeds the grass and melon patches as inline placed features. Their inner `feature` fields point to the vanilla configured features, and their placement rules retain the original counts, rarity and heightmaps while omitting only the redundant nested `minecraft:biome` filter. Each selector is already scoped by its parent biome's feature list. This avoids adding extra registry entries or crossing configured/placed-feature registry types.
 
@@ -53,4 +53,4 @@ The editable worldgen payload is in `resources/worldgen-resources.tar.gz`. Gradl
 
 ## Validation scope
 
-CI checks JSON syntax, required paths, pack format, world preset biome selections, custom references, the larger Tiki group/island scales, the sharpened shelf transition, removal of legacy Tiki island patches and canyon carvers, vegetation placement, and the two-scale terrain model. It does not replace an in-game world-generation test: island silhouettes, group spacing, shallow-water width, shoreline slope, and island-to-seafloor continuity still need visual inspection in a newly generated 1.21.1 world.
+CI checks JSON syntax, required paths, pack format, world preset biome selections, custom references, the larger Tiki group/island scales, the sharpened shelf transition, removal of legacy Tiki island patches and canyon carvers across all Islands ocean biomes, vegetation placement, and the two-scale terrain model. It does not replace an in-game world-generation test: island silhouettes, group spacing, shallow-water width, shoreline slope, and island-to-seafloor continuity still need visual inspection in a newly generated 1.21.1 world.

@@ -34,7 +34,7 @@ Both uplift contributions are independent of Y and are added to the same density
 
 The Tiki preset selects only `islands:tiki_lagoon` and `islands:tiki_reef`. The Lagoon and Reef biomes were adapted from the source Lukewarm and Warm ocean biomes, which included legacy disk features such as `island_dirt`, `island_terracotta`, `island_grass`, and related filler/beach patches. Those features are removed from the Tiki biome feature lists so they cannot stamp extra legacy island fragments into the new density-generated terrain. Other presets retain their source features.
 
-The `minecraft:canyon` carver is also removed from both Tiki biomes to stop underwater canyon/ravine generation there. The cave carvers remain enabled, and Basic/Tropical are unchanged.
+The `minecraft:canyon` carver is removed from every custom Islands ocean biome, including Basic, Tropical and Tiki. This prevents the underwater canyon/ravine carver from cutting through any of these ocean worlds; the cave and cave-extra carvers remain enabled.
 
 ## Tiki vegetation placement
 
@@ -44,4 +44,4 @@ The random-selector subfeatures that use grass and melon patches are embedded as
 
 ## Validation boundary
 
-The JSON validator checks the density composition, Tiki group and island scales, sharper shelf transition, land thresholds, sand surface rule, Tiki biome selection, absence of legacy island patches and canyon carvers, and vegetation feature references. These checks do not replace a new-world test in a NeoForge 1.21.1 client. Island silhouettes, archipelago spacing, shallow-water width, underwater slopes, and island-to-seafloor continuity still require visual inspection in-game.
+The JSON validator checks the density composition, Tiki group and island scales, sharper shelf transition, land thresholds, sand surface rule, Tiki biome selection, absence of legacy Tiki island patches and canyon carvers in all Islands ocean biomes, and vegetation feature references. These checks do not replace a new-world test in a NeoForge 1.21.1 client. Island silhouettes, archipelago spacing, shallow-water width, underwater slopes, and island-to-seafloor continuity still require visual inspection in-game.

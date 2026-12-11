@@ -152,6 +152,11 @@ def main() -> int:
             if any(item.get("type") == "minecraft:biome" for item in tiki_vegetation.get("placement", []) if isinstance(item, dict)):
                 fail("vegetation_tiki must not use minecraft:biome; its Tiki biomes already gate the feature")
 
+        for path, obj in data.items():
+            if path.startswith("data/islands/worldgen/biome/") and isinstance(obj, dict):
+                if "minecraft:canyon" in obj.get("carvers", {}).get("air", []):
+                    fail(f"{path}: underwater canyon carver must be disabled in all Islands ocean biomes")
+
         legacy_tiki_island_features = {
             "islands:island_dirt",
             "islands:island_grass",
@@ -170,9 +175,6 @@ def main() -> int:
             ):
                 fail(f"{path}: must include islands:vegetation_tiki in its biome feature list")
                 continue
-
-            if "minecraft:canyon" in obj.get("carvers", {}).get("air", []):
-                fail(f"{path}: Tiki must not generate canyon carvers")
 
             tiki_feature_refs = {
                 ref for stage in obj.get("features", []) for ref in stage
@@ -397,7 +399,7 @@ def main() -> int:
 
     print(
         f"Validated {len(json_names)} JSON resources; pack format 48; world preset references, "
-        "Tiki vegetation placement, large-island scale, and sand-shelf terrain are valid."
+        "Tiki vegetation placement, large-island scale, canyon-free ocean biomes, and sand-shelf terrain are valid."
     )
     return 0
 

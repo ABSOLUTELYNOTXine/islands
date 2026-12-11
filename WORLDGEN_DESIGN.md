@@ -1,52 +1,40 @@
 # World generation design
 
-## Desired Tiki landform
+## Tiki archipelago layout
 
-Tiki should read like a Minecraft archipelago: several islands grouped within swimming distance of one another, with a visible shelf between them and deeper ocean between groups. Island silhouettes should be broad and irregular, but simplified enough to fit Minecraft's block terrain. Avoid single oversized sand platforms and photorealistic coastline shaping.
+Tiki should read as groups of islands, not isolated islands and not one continuous mega-island. The archipelago mask uses `firstOctave = -6`, while the local island mask uses `firstOctave = -5`. The closer group scale increases the number of groups; the slightly finer local mask allows several separate island forms within each group.
 
-## Group and island scales
+Both masks keep amplitudes `[1.0, 0.5, 0.25, 0.125]`. The island density thresholds remain `-0.1` for the group core and `-0.22` for the local island mask.
 
-Tiki uses two horizontal noise masks:
+## Mostly smooth seabed with occasional block steps
 
-- Archipelago mask: `firstOctave = -7`. This is a higher spatial frequency than the failed `-9` layout, so group centres are closer together and no single group dominates such a large area.
-- Local island mask: `firstOctave = -6`. This creates distinct island masses inside each group.
-- Both masks retain amplitudes `[1.0, 0.5, 0.25, 0.125]`.
+The broad shelf is primarily a continuous rise:
 
-The island land contribution retains the original thresholds:
+`1.8 × clamp(tiki_archipelago_noise + 0.40, 0, 1)`
 
-`4.0 × min(clamp(tiki_archipelago_noise - 0.10, 0, 1), clamp(tiki_island_noise - 0.22, 0, 1))`
+Two optional steps are added only at selected contours of the group mask:
 
-This avoids the permissive thresholds from the failed update and preserves separation between islands within a group.
+- At normalized group-mask value `0.32`, add `0.3` density.
+- At normalized group-mask value `0.72`, add another `0.3` density.
 
-## Block-stepped seafloor
+Each `0.3` increment is roughly 3 vertical blocks with the current density gradient. Most of the shelf remains smooth; the occasional contour transitions produce Minecraft-style ledges. The combined maximum remains approximately `2.4` density, or 24 blocks of uplift.
 
-The broad Tiki shelf remains capped at approximately 24 blocks of uplift. Instead of using a continuous ramp, it quantizes the normalized archipelago mask into nine levels:
+Basic and Tropical retain their previous density composition and group scales.
 
-`0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4`
+## Sandy tropical beaches
 
-Each density increment of `0.3` corresponds to approximately three vertical blocks with the current density gradient. That produces distinct Minecraft-style underwater ledges instead of a smooth geological slope. Nearby islands still share the shallow shelf; the gaps between distant groups remain deep.
+Tiki Lagoon and Tiki Reef keep sand across the underwater shelf. The inland grass cutoff is raised from Y=65 to Y=68, and the dirt cutoff from Y=62 to Y=65. This extends the sandy band several blocks higher along the shoreline, making a wider tropical beach without painting the whole island sand. Dry land still receives grass above the beach band and dirt underneath.
 
-Basic and Tropical retain their existing terrain-density composition and noise scales.
+## Tiki Lagoon vegetation and colors
 
-Both the shelf and island contributions remain independent of Y and are included identically in `initial_density_without_jaggedness` and `final_density`. The terrain therefore stays connected from the island through the underwater ledges to the original seabed.
+Tiki Lagoon was adapted from an ocean biome that still had savanna vegetation references. The remaining `minecraft:trees_savanna` and `minecraft:patch_grass_savanna` entries are replaced with `minecraft:trees_jungle` and `minecraft:patch_grass_jungle`. The lagoon's grass tint is set to jungle green (`0x59C93C`) and its foliage tint to `0x30BB0B`. The water vegetation remains warm-ocean themed.
 
-## Land surfaces and vegetation
+Tiki Reef keeps its existing warm-ocean underwater vegetation and jungle ground-cover profile.
 
-The inherited surface rule previously replaced every exposed floor with sand. That meant the islands did not receive grass or dirt, so normal tree and ground-cover features had no suitable land surface.
+## Other terrain and compatibility
 
-All three noise settings now use surface layers above the preliminary terrain surface:
-- Grass block on higher, dry land.
-- Dirt beneath the dry surface so vegetation has ordinary soil.
-- Sand at low shorelines and on underwater seabeds, preserving the Tiki sandy shallows.
-
-The surface rule is protected by `above_preliminary_surface` so it applies to terrain surfaces rather than painting the floors of deep noise caves.
-
-Tiki Lagoon and Tiki Reef keep their existing vegetation feature lists and the dedicated `islands:vegetation_tiki` selector. The older Lukewarm/Warm disk island patches remain excluded from Tiki, because the density terrain now creates the islands directly.
-
-## Ocean carvers
-
-The `minecraft:canyon` carver is disabled in all custom Islands ocean biomes. Cave and cave-extra carvers remain enabled.
+The Tiki shelf and island uplift remain Y-independent and identical in `initial_density_without_jaggedness` and `final_density`, keeping the land connected to the seabed. The Tiki biomes do not run the old disk island-patch features. Canyon carvers remain disabled in all custom Islands ocean biomes, while cave carvers are retained.
 
 ## Validation boundary
 
-The CI validator checks density equivalence between the initial and final routers, Tiki mask scales and thresholds, all nine shelf levels, grass/dirt/sand surface layers, biome feature references, absence of legacy Tiki island patches, and canyon carvers disabled across all Islands ocean biomes. A new NeoForge 1.21.1 world still needs in-game inspection for actual island silhouettes, spacing, terrace height, vegetation, and shallow-water widths.
+The CI validator checks the two Tiki noise scales, the mostly smooth shelf with exactly two optional 3-block steps, grass/dirt/sand surface layers and beach cutoffs, jungle vegetation and color tints in Tiki Lagoon, absence of inherited savanna features and legacy island patches, and canyon carvers disabled across all Islands ocean biomes. In-game inspection is still required to confirm actual group spacing, beach width, vegetation density and terrain silhouettes.

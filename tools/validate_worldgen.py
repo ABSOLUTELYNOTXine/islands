@@ -50,18 +50,18 @@ def has_noise_offset(node, noise_name: str, offset: float) -> bool:
     )
 
 
-def has_terraced_tiki_shelf(node) -> bool:
-    levels = [
-        item.get("when_in_range")
+def has_intermittent_tiki_steps(node) -> bool:
+    steps = [
+        item
         for item in walk(node)
         if isinstance(item, dict)
         and item.get("type") == "minecraft:range_choice"
-        and isinstance(item.get("input"), dict)
+        and item.get("when_in_range") == 0.3
+        and item.get("max_exclusive") == 1.000001
         and contains_noise(item.get("input"), "islands:tiki_archipelago_mask")
-        and isinstance(item.get("when_in_range"), (int, float))
     ]
-    expected = [round(index * 0.3, 8) for index in range(9)]
-    return len(levels) == 9 and sorted(levels) == expected
+    thresholds = sorted(item.get("min_inclusive") for item in steps)
+    return thresholds == [0.32, 0.72] and has_multiplier(node, 1.8)
 
 
 def surface_block_names(surface) -> set[str]:
@@ -192,6 +192,24 @@ def main() -> int:
             legacy_refs = tiki_feature_refs & legacy_tiki_island_features
             if legacy_refs:
                 fail(f"{path}: legacy Lukewarm/Warm island patch features must not run in Tiki: {sorted(legacy_refs)}")
+
+        lagoon = data.get("data/islands/worldgen/biome/tiki_lagoon.json")
+        if isinstance(lagoon, dict):
+            lagoon_refs = {
+                ref for stage in lagoon.get("features", []) for ref in stage
+                if isinstance(ref, str)
+            }
+            for forbidden in ("minecraft:trees_savanna", "minecraft:patch_grass_savanna"):
+                if forbidden in lagoon_refs:
+                    fail(f"tiki_lagoon: inherited Savanna/Lukewarm feature {forbidden} must be removed")
+            for required in ("minecraft:trees_jungle", "minecraft:patch_grass_jungle"):
+                if required not in lagoon_refs:
+                    fail(f"tiki_lagoon: missing tropical jungle feature {required}")
+            effects = lagoon.get("effects", {})
+            if effects.get("grass_color") != 0x59C93C:
+                fail("tiki_lagoon: grass tint must use the jungle-green palette")
+            if effects.get("foliage_color") != 0x30BB0B:
+                fail("tiki_lagoon: foliage tint must match the jungle-green palette")
 
         nested_selector_rules = {
             "vegetation_cold": {
@@ -379,18 +397,27 @@ def main() -> int:
                 if group_noise.get("firstOctave", 0) >= island_noise.get("firstOctave", 0):
                     fail(f"{path}: archipelago mask must be lower frequency than local island mask")
                 if preset == "tiki":
-                    if group_noise.get("firstOctave") > -7:
-                        fail(f"{path}: Tiki archipelago mask must use firstOctave -7 or lower to keep groups closer")
-                    if island_noise.get("firstOctave") > -6:
-                        fail(f"{path}: Tiki local island mask must use firstOctave -6 or lower for separate island masses")
+                    if group_noise.get("firstOctave") != -6:
+                        fail(f"{path}: Tiki archipelago mask must use firstOctave -6 for closer groups")
+                    if island_noise.get("firstOctave") != -5:
+                        fail(f"{path}: Tiki local island mask must use firstOctave -5 to form groups of islands")
 
             if preset == "tiki":
-                if not has_terraced_tiki_shelf(density):
-                    fail(f"{path}: Tiki shelf must use nine discrete 0.3-density steps (~3 blocks each)")
+                if not has_intermittent_tiki_steps(density):
+                    fail(f"{path}: Tiki shelf must retain a smooth base rise with only two occasional 0.3-density steps")
                 if not has_noise_offset(density, "islands:tiki_archipelago_mask", -0.1):
                     fail(f"{path}: Tiki island land must use the original archipelago-core threshold")
                 if not has_noise_offset(density, "islands:tiki_island_mask", -0.22):
                     fail(f"{path}: Tiki islands must use the original local-island threshold")
+
+                surface = settings.get("surface_rule", {})
+                y_anchors = {
+                    item.get("anchor", {}).get("absolute")
+                    for item in walk(surface)
+                    if isinstance(item, dict) and item.get("type") == "minecraft:y_above"
+                }
+                if not {65, 68}.issubset(y_anchors):
+                    fail(f"{path}: Tiki beach band must extend 3 blocks above the earlier shoreline cutoffs")
 
         tag = data.get("data/minecraft/tags/worldgen/world_preset/normal.json")
         required = {"islands:basic", "islands:tropical", "islands:tiki"}
@@ -408,8 +435,8 @@ def main() -> int:
 
     print(
         f"Validated {len(json_names)} JSON resources; pack format 48; world preset references, "
-        "Tiki island spacing and block-stepped shelf, grass/dirt land surfaces, canyon-free ocean biomes, "
-        "and sandy seabeds are valid."
+        "Tiki group spacing, occasional shelf steps, lagoon jungle vegetation/tints, extended beaches, "
+        "land soil, canyon-free ocean biomes, and sandy seabeds are valid."
     )
     return 0
 

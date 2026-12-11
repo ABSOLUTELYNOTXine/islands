@@ -6,18 +6,18 @@ A data-only NeoForge mod based on the supplied **Atoll 1.21.1** JAR. It adds thr
 
 - **Basic** — cold, temperate and tropical ocean regions, including deep-ocean variants.
 - **Tropical** — exactly `islands:lukewarm_ocean` and `islands:warm_ocean`.
-- **Tiki** — exactly `islands:tiki_lagoon` and `islands:tiki_reef`, with larger, rarer archipelago groups and a dedicated tropical vegetation profile.
+- **Tiki** — exactly `islands:tiki_lagoon` and `islands:tiki_reef`, with a closer-spaced archipelago layout and a dedicated tropical vegetation profile.
 
 ## Terrain shape
 
-The terrain is generated as **widely separated archipelago groups**, not a continuous field of tiny islands.
+Tiki uses a tighter two-scale layout so the islands form connected, readable groups instead of a few oversized landmasses:
 
-Each preset uses two spatial noise scales:
+1. The archipelago mask uses **firstOctave = -7**, bringing group centres closer together than the previous -9 setting.
+2. The local island mask uses **firstOctave = -6**, giving each group several distinct island shapes instead of one enormous island footprint.
 
-1. A low-frequency archipelago mask establishes broad underwater highlands. Basic and Tropical retain their existing scale; Tiki uses a wider **-9 octave group mask**, making archipelago groups larger and less frequent.
-2. A separate local island mask creates land only inside the stronger core of each Tiki group. Its **-7 octave scale** and higher land threshold produce fewer, larger island masses within each group, while the multi-octave noise keeps their outlines irregular rather than perfectly round.
+The underwater shelf is deliberately **Minecraft-stepped**, not smooth or geological. Its maximum uplift remains about **24 blocks**, split into nine density levels. Each level changes the predicted seabed height by roughly **3 blocks**, creating clear ledges and drops while nearby islands still share shallow water. Distant group gaps remain deeper.
 
-The Tiki highland forms a **shallow sandy shelf between nearby islands**, but its outer rise is now sharper: the group-noise transition is doubled before clamping, while the shelf still reaches roughly **24 blocks** of uplift at its core. The broader low-frequency mask leaves wider deep-ocean gaps between distant groups. This stays within Minecraft's density/noise terrain model, using readable landmasses rather than attempting photorealistic coastlines. The Tiki surface rule keeps the seabed sandy.
+All three presets now use proper land surface layers: **grass inland, dirt beneath the surface, and sand on beaches and underwater seabeds**. This replaces the old sand-only surface rule, which left exposed islands without soil and prevented normal vegetation from taking hold. The shapes remain intentionally simplified for Minecraft rather than photorealistic.
 
 Both terrain contributions are part of the same 3D density field and are applied at every height. Island land therefore remains physically connected through the submerged rise to the original ocean floor; it is not a floating island or a detached structure.
 
@@ -53,4 +53,4 @@ The editable worldgen payload is in `resources/worldgen-resources.tar.gz`. Gradl
 
 ## Validation scope
 
-CI checks JSON syntax, required paths, pack format, world preset biome selections, custom references, the larger Tiki group/island scales, the sharpened shelf transition, removal of legacy Tiki island patches and canyon carvers across all Islands ocean biomes, vegetation placement, and the two-scale terrain model. It does not replace an in-game world-generation test: island silhouettes, group spacing, shallow-water width, shoreline slope, and island-to-seafloor continuity still need visual inspection in a newly generated 1.21.1 world.
+CI checks JSON syntax, required paths, pack format, world preset biome selections, custom references, Tiki group spacing, the nine-level stepped shelf, land/soil/sand surface layers, removal of legacy Tiki island patches and canyon carvers across all Islands ocean biomes, vegetation placement, and the two-scale terrain model. It does not replace an in-game world-generation test: island silhouettes, group spacing, terrace heights, shallow-water width, shoreline slope, and island-to-seafloor continuity still need visual inspection in a newly generated 1.21.1 world.

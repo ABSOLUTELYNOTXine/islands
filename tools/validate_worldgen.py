@@ -50,17 +50,26 @@ def has_noise_offset(node, noise_name: str, offset: float) -> bool:
     )
 
 
-def has_sharpened_tiki_shelf(node) -> bool:
-    return any(
-        isinstance(item, dict)
-        and item.get("type") == "minecraft:mul"
-        and item.get("argument1") == 2.0
-        and isinstance(item.get("argument2"), dict)
-        and item["argument2"].get("type") == "minecraft:add"
-        and item["argument2"].get("argument2") == 0.4
-        and contains_noise(item["argument2"].get("argument1"), "islands:tiki_archipelago_mask")
+def has_terraced_tiki_shelf(node) -> bool:
+    levels = [
+        item.get("when_in_range")
         for item in walk(node)
-    )
+        if isinstance(item, dict)
+        and item.get("type") == "minecraft:range_choice"
+        and isinstance(item.get("input"), dict)
+        and contains_noise(item.get("input"), "islands:tiki_archipelago_mask")
+        and isinstance(item.get("when_in_range"), (int, float))
+    ]
+    expected = [round(index * 0.3, 8) for index in range(9)]
+    return len(levels) == 9 and sorted(levels) == expected
+
+
+def surface_block_names(surface) -> set[str]:
+    return {
+        item.get("Name")
+        for item in walk(surface)
+        if isinstance(item, dict) and isinstance(item.get("Name"), str)
+    }
 
 
 def main() -> int:
@@ -343,12 +352,21 @@ def main() -> int:
             if expected_group not in density_refs or expected_islands not in density_refs:
                 fail(f"{path}: density must combine group and local island masks")
 
-            expected_shelf_multiplier = 2.4 if preset == "tiki" else 2.0
-            if not has_multiplier(density, expected_shelf_multiplier):
-                rise = "~24-block shallow Tiki shelf" if preset == "tiki" else "~20-block seamount uplift"
-                fail(f"{path}: missing the broad {rise} contribution")
+            if preset != "tiki" and not has_multiplier(density, 2.0):
+                fail(f"{path}: missing the broad ~20-block seamount uplift contribution")
             if not has_multiplier(density, 4.0):
                 fail(f"{path}: missing the separate island uplift contribution")
+
+            surface = settings.get("surface_rule", {})
+            blocks = surface_block_names(surface)
+            for required_block in ("minecraft:grass_block", "minecraft:dirt", "minecraft:sand"):
+                if required_block not in blocks:
+                    fail(f"{path}: surface rule must include {required_block} for usable land and sandy seabed")
+            if not any(
+                isinstance(item, dict) and item.get("type") == "minecraft:above_preliminary_surface"
+                for item in walk(surface)
+            ):
+                fail(f"{path}: surface rule must protect land layers with above_preliminary_surface")
 
             group_path = f"data/islands/worldgen/noise/{preset}_archipelago_mask.json"
             island_path = f"data/islands/worldgen/noise/{preset}_island_mask.json"
@@ -361,27 +379,18 @@ def main() -> int:
                 if group_noise.get("firstOctave", 0) >= island_noise.get("firstOctave", 0):
                     fail(f"{path}: archipelago mask must be lower frequency than local island mask")
                 if preset == "tiki":
-                    if group_noise.get("firstOctave") > -9:
-                        fail(f"{path}: Tiki archipelago mask must use firstOctave -9 or lower for larger, rarer groups")
-                    if island_noise.get("firstOctave") > -7:
-                        fail(f"{path}: Tiki local island mask must use firstOctave -7 or lower for larger island masses")
+                    if group_noise.get("firstOctave") > -7:
+                        fail(f"{path}: Tiki archipelago mask must use firstOctave -7 or lower to keep groups closer")
+                    if island_noise.get("firstOctave") > -6:
+                        fail(f"{path}: Tiki local island mask must use firstOctave -6 or lower for separate island masses")
 
             if preset == "tiki":
-                if not has_sharpened_tiki_shelf(density):
-                    fail(f"{path}: Tiki shelf uplift must use a 2x sharpened archipelago-noise transition")
-                if not has_noise_offset(density, "islands:tiki_archipelago_mask", -0.15):
-                    fail(f"{path}: Tiki island land must be restricted to stronger archipelago cores")
-                if not has_noise_offset(density, "islands:tiki_island_mask", -0.05):
-                    fail(f"{path}: Tiki islands must use a stronger local-noise threshold to reduce scattered small islands")
-
-                surface = settings.get("surface_rule", {})
-                has_sand = any(
-                    item.get("Name") == "minecraft:sand"
-                    for item in walk(surface)
-                    if isinstance(item, dict)
-                )
-                if not has_sand:
-                    fail(f"{path}: Tiki shallow seabed must retain a sand surface")
+                if not has_terraced_tiki_shelf(density):
+                    fail(f"{path}: Tiki shelf must use nine discrete 0.3-density steps (~3 blocks each)")
+                if not has_noise_offset(density, "islands:tiki_archipelago_mask", -0.1):
+                    fail(f"{path}: Tiki island land must use the original archipelago-core threshold")
+                if not has_noise_offset(density, "islands:tiki_island_mask", -0.22):
+                    fail(f"{path}: Tiki islands must use the original local-island threshold")
 
         tag = data.get("data/minecraft/tags/worldgen/world_preset/normal.json")
         required = {"islands:basic", "islands:tropical", "islands:tiki"}
@@ -399,7 +408,8 @@ def main() -> int:
 
     print(
         f"Validated {len(json_names)} JSON resources; pack format 48; world preset references, "
-        "Tiki vegetation placement, large-island scale, canyon-free ocean biomes, and sand-shelf terrain are valid."
+        "Tiki island spacing and block-stepped shelf, grass/dirt land surfaces, canyon-free ocean biomes, "
+        "and sandy seabeds are valid."
     )
     return 0
 

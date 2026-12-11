@@ -2,46 +2,51 @@
 
 ## Desired Tiki landform
 
-Tiki is built from separated archipelago groups with a Minecraft-style silhouette: broad, readable landmasses, irregular noise-shaped coastlines, and a limited number of larger islands inside each group. It should not look like a collection of tiny dots, nor should it imitate real-world coastlines with excessive detail.
+Tiki should read like a Minecraft archipelago: several islands grouped within swimming distance of one another, with a visible shelf between them and deeper ocean between groups. Island silhouettes should be broad and irregular, but simplified enough to fit Minecraft's block terrain. Avoid single oversized sand platforms and photorealistic coastline shaping.
 
-Each group sits on a raised underwater shelf. Nearby islands share shallow sandy water across that shelf; the shelf edge drops more decisively toward the deep ocean. The wider group-scale noise leaves larger deep-water gaps between distant archipelagos.
+## Group and island scales
 
-## Density composition
+Tiki uses two horizontal noise masks:
 
-The terrain uses two independent horizontal noise fields per preset.
+- Archipelago mask: `firstOctave = -7`. This is a higher spatial frequency than the failed `-9` layout, so group centres are closer together and no single group dominates such a large area.
+- Local island mask: `firstOctave = -6`. This creates distinct island masses inside each group.
+- Both masks retain amplitudes `[1.0, 0.5, 0.25, 0.125]`.
 
-- Archipelago mask: low-frequency field. Basic and Tropical retain `firstOctave = -8`; Tiki uses `firstOctave = -9` so its groups are larger and less frequent.
-- Local island mask: Basic and Tropical retain `firstOctave = -5`; Tiki uses `firstOctave = -7` to form larger island masses inside a group.
-- The Tiki masks retain the four-octave amplitude profile `[1.0, 0.5, 0.25, 0.125]`. This gives the large shapes visible variation without introducing a separate high-detail coastline system.
+The island land contribution retains the original thresholds:
 
-The broad Tiki seafloor contribution is:
+`4.0 × min(clamp(tiki_archipelago_noise - 0.10, 0, 1), clamp(tiki_island_noise - 0.22, 0, 1))`
 
-`2.4 × clamp(2.0 × (tiki_archipelago_noise + 0.40), 0, 1)`
+This avoids the permissive thresholds from the failed update and preserves separation between islands within a group.
 
-The 2x response sharpens the underwater rise while preserving the same approximate maximum uplift of 24 blocks. The shallows begin around the outer group mask and reach their broad raised core sooner, rather than fading through an overly long gentle slope.
+## Block-stepped seafloor
 
-Individual island land is restricted to stronger parts of a group and stronger local peaks:
+The broad Tiki shelf remains capped at approximately 24 blocks of uplift. Instead of using a continuous ramp, it quantizes the normalized archipelago mask into nine levels:
 
-`4.0 × min(clamp(tiki_archipelago_noise - 0.15, 0, 1), clamp(tiki_island_noise - 0.05, 0, 1))`
+`0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4`
 
-The stricter thresholds reduce scattered small islands. The lower-frequency local mask makes the remaining landmasses broader. Together, these changes aim for fewer, larger islands arranged in more widely separated groups. The exact silhouettes and spacing still need visual inspection in a generated world.
+Each density increment of `0.3` corresponds to approximately three vertical blocks with the current density gradient. That produces distinct Minecraft-style underwater ledges instead of a smooth geological slope. Nearby islands still share the shallow shelf; the gaps between distant groups remain deep.
 
-Basic and Tropical retain their existing terrain equations and scales.
+Basic and Tropical retain their existing terrain-density composition and noise scales.
 
-Both uplift contributions are independent of Y and are added to the same density gradient in both `initial_density_without_jaggedness` and `final_density`. This keeps islands physically connected through the submerged rise to the seabed rather than making them float.
+Both the shelf and island contributions remain independent of Y and are included identically in `initial_density_without_jaggedness` and `final_density`. The terrain therefore stays connected from the island through the underwater ledges to the original seabed.
 
-## Tiki biome feature cleanup
+## Land surfaces and vegetation
 
-The Tiki preset selects only `islands:tiki_lagoon` and `islands:tiki_reef`. The Lagoon and Reef biomes were adapted from the source Lukewarm and Warm ocean biomes, which included legacy disk features such as `island_dirt`, `island_terracotta`, `island_grass`, and related filler/beach patches. Those features are removed from the Tiki biome feature lists so they cannot stamp extra legacy island fragments into the new density-generated terrain. Other presets retain their source features.
+The inherited surface rule previously replaced every exposed floor with sand. That meant the islands did not receive grass or dirt, so normal tree and ground-cover features had no suitable land surface.
 
-The `minecraft:canyon` carver is removed from every custom Islands ocean biome, including Basic, Tropical and Tiki. This prevents the underwater canyon/ravine carver from cutting through any of these ocean worlds; the cave and cave-extra carvers remain enabled.
+All three noise settings now use surface layers above the preliminary terrain surface:
+- Grass block on higher, dry land.
+- Dirt beneath the dry surface so vegetation has ordinary soil.
+- Sand at low shorelines and on underwater seabeds, preserving the Tiki sandy shallows.
 
-## Tiki vegetation placement
+The surface rule is protected by `above_preliminary_surface` so it applies to terrain surfaces rather than painting the floors of deep noise caves.
 
-`islands:vegetation_tiki` is included in the vegetation feature list of both `tiki_lagoon` and `tiki_reef`. It therefore does not need a second `minecraft:biome` placement filter. That filter caused a runtime `IllegalStateException` during 1.21.1 Tiki chunk decoration; removing the redundant filter preserves biome-scoped placement through the biome feature lists.
+Tiki Lagoon and Tiki Reef keep their existing vegetation feature lists and the dedicated `islands:vegetation_tiki` selector. The older Lukewarm/Warm disk island patches remain excluded from Tiki, because the density terrain now creates the islands directly.
 
-The random-selector subfeatures that use grass and melon patches are embedded as inline PlacedFeatures. Their inner `feature` fields reference the vanilla ConfiguredFeatures (`patch_grass_jungle`, `patch_grass`, and `patch_melon`), while the inline placement modifiers preserve vanilla counts, melon rarity, and heightmaps but omit the nested `minecraft:biome` filter. The parent biome feature list already scopes each selector. This avoids unbound configured-feature registry entries and prevents the Create World screen registry error.
+## Ocean carvers
+
+The `minecraft:canyon` carver is disabled in all custom Islands ocean biomes. Cave and cave-extra carvers remain enabled.
 
 ## Validation boundary
 
-The JSON validator checks the density composition, Tiki group and island scales, sharper shelf transition, land thresholds, sand surface rule, Tiki biome selection, absence of legacy Tiki island patches and canyon carvers in all Islands ocean biomes, and vegetation feature references. These checks do not replace a new-world test in a NeoForge 1.21.1 client. Island silhouettes, archipelago spacing, shallow-water width, underwater slopes, and island-to-seafloor continuity still require visual inspection in-game.
+The CI validator checks density equivalence between the initial and final routers, Tiki mask scales and thresholds, all nine shelf levels, grass/dirt/sand surface layers, biome feature references, absence of legacy Tiki island patches, and canyon carvers disabled across all Islands ocean biomes. A new NeoForge 1.21.1 world still needs in-game inspection for actual island silhouettes, spacing, terrace height, vegetation, and shallow-water widths.

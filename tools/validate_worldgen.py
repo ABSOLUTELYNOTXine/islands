@@ -31,6 +31,38 @@ def has_multiplier(node, amount: float) -> bool:
     )
 
 
+def contains_noise(node, noise_name: str) -> bool:
+    return any(
+        isinstance(item, dict)
+        and item.get("type") == "minecraft:noise"
+        and item.get("noise") == noise_name
+        for item in walk(node)
+    )
+
+
+def has_noise_offset(node, noise_name: str, offset: float) -> bool:
+    return any(
+        isinstance(item, dict)
+        and item.get("type") == "minecraft:add"
+        and item.get("argument2") == offset
+        and contains_noise(item.get("argument1"), noise_name)
+        for item in walk(node)
+    )
+
+
+def has_sharpened_tiki_shelf(node) -> bool:
+    return any(
+        isinstance(item, dict)
+        and item.get("type") == "minecraft:mul"
+        and item.get("argument1") == 2.0
+        and isinstance(item.get("argument2"), dict)
+        and item["argument2"].get("type") == "minecraft:add"
+        and item["argument2"].get("argument2") == 0.4
+        and contains_noise(item["argument2"].get("argument1"), "islands:tiki_archipelago_mask")
+        for item in walk(node)
+    )
+
+
 def main() -> int:
     if not ARCHIVE.is_file():
         print(f"Missing resource archive: {ARCHIVE}")
@@ -120,6 +152,16 @@ def main() -> int:
             if any(item.get("type") == "minecraft:biome" for item in tiki_vegetation.get("placement", []) if isinstance(item, dict)):
                 fail("vegetation_tiki must not use minecraft:biome; its Tiki biomes already gate the feature")
 
+        legacy_tiki_island_features = {
+            "islands:island_dirt",
+            "islands:island_grass",
+            "islands:island_terracotta",
+            "islands:island_terracotta_filler",
+            "islands:island_stone",
+            "islands:island_stone_filler",
+            "islands:beach_sand",
+            "islands:beach_gravel",
+        }
         for biome in ("tiki_lagoon", "tiki_reef"):
             path = f"data/islands/worldgen/biome/{biome}.json"
             obj = data.get(path)
@@ -127,6 +169,18 @@ def main() -> int:
                 "islands:vegetation_tiki" in stage for stage in obj.get("features", [])
             ):
                 fail(f"{path}: must include islands:vegetation_tiki in its biome feature list")
+                continue
+
+            if "minecraft:canyon" in obj.get("carvers", {}).get("air", []):
+                fail(f"{path}: Tiki must not generate canyon carvers")
+
+            tiki_feature_refs = {
+                ref for stage in obj.get("features", []) for ref in stage
+                if isinstance(ref, str)
+            }
+            legacy_refs = tiki_feature_refs & legacy_tiki_island_features
+            if legacy_refs:
+                fail(f"{path}: legacy Lukewarm/Warm island patch features must not run in Tiki: {sorted(legacy_refs)}")
 
         nested_selector_rules = {
             "vegetation_cold": {
@@ -304,10 +358,20 @@ def main() -> int:
             else:
                 if group_noise.get("firstOctave", 0) >= island_noise.get("firstOctave", 0):
                     fail(f"{path}: archipelago mask must be lower frequency than local island mask")
-                if preset == "tiki" and island_noise.get("firstOctave") > -6:
-                    fail(f"{path}: Tiki local island mask must use firstOctave -6 or lower for large islands")
+                if preset == "tiki":
+                    if group_noise.get("firstOctave") > -9:
+                        fail(f"{path}: Tiki archipelago mask must use firstOctave -9 or lower for larger, rarer groups")
+                    if island_noise.get("firstOctave") > -7:
+                        fail(f"{path}: Tiki local island mask must use firstOctave -7 or lower for larger island masses")
 
             if preset == "tiki":
+                if not has_sharpened_tiki_shelf(density):
+                    fail(f"{path}: Tiki shelf uplift must use a 2x sharpened archipelago-noise transition")
+                if not has_noise_offset(density, "islands:tiki_archipelago_mask", -0.15):
+                    fail(f"{path}: Tiki island land must be restricted to stronger archipelago cores")
+                if not has_noise_offset(density, "islands:tiki_island_mask", -0.05):
+                    fail(f"{path}: Tiki islands must use a stronger local-noise threshold to reduce scattered small islands")
+
                 surface = settings.get("surface_rule", {})
                 has_sand = any(
                     item.get("Name") == "minecraft:sand"

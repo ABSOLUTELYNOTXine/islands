@@ -6,7 +6,7 @@ A data-only NeoForge mod based on the supplied **Atoll 1.21.1** JAR. It adds thr
 
 - **Basic** — cold, temperate and tropical ocean regions, including deep-ocean variants.
 - **Tropical** — exactly `islands:lukewarm_ocean` and `islands:warm_ocean`.
-- **Tiki** — exactly `islands:tiki_lagoon` and `islands:tiki_reef`, with a dedicated tropical vegetation profile and larger islands.
+- **Tiki** — exactly `islands:tiki_lagoon` and `islands:tiki_reef`, with larger, rarer archipelago groups and a dedicated tropical vegetation profile.
 
 ## Terrain shape
 
@@ -14,14 +14,14 @@ The terrain is generated as **widely separated archipelago groups**, not a conti
 
 Each preset uses two spatial noise scales:
 
-1. A low-frequency archipelago mask establishes broad underwater highlands. Its density contribution raises the seafloor gradually by up to about **20 blocks** around Basic and Tropical island groups, and about **24 blocks** around Tiki groups.
-2. A local island mask creates separate islands only on the upper part of each highland. Tiki uses a lower-frequency local mask, producing larger islands while retaining the same broad spacing between groups.
+1. A low-frequency archipelago mask establishes broad underwater highlands. Basic and Tropical retain their existing scale; Tiki uses a wider **-9 octave group mask**, making archipelago groups larger and less frequent.
+2. A separate local island mask creates land only inside the stronger core of each Tiki group. Its **-7 octave scale** and higher land threshold produce fewer, larger island masses within each group, while the multi-octave noise keeps their outlines irregular rather than perfectly round.
 
-The Tiki highland forms a **shallow sandy shelf between nearby islands**. Its smooth shoulders descend toward deep water, while the ocean gaps between distant archipelago groups remain deep. The Tiki surface rule uses sand on the seabed, so the shallow shelf has a sandy floor.
+The Tiki highland forms a **shallow sandy shelf between nearby islands**, but its outer rise is now sharper: the group-noise transition is doubled before clamping, while the shelf still reaches roughly **24 blocks** of uplift at its core. The broader low-frequency mask leaves wider deep-ocean gaps between distant groups. This stays within Minecraft's density/noise terrain model, using readable landmasses rather than attempting photorealistic coastlines. The Tiki surface rule keeps the seabed sandy.
 
 Both terrain contributions are part of the same 3D density field and are applied at every height. Island land therefore remains physically connected through the submerged rise to the original ocean floor; it is not a floating island or a detached structure.
 
-The supplied Atoll configured/placed features are retained, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Vanilla biome files are not replaced globally.
+The supplied Atoll configured/placed features are retained for the presets that use them, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Tiki no longer runs the legacy Lukewarm/Warm island-patch features or the canyon carver: its landforms come from the dedicated Tiki density terrain instead. Vanilla biome files are not replaced globally.
 
 Random-selector vegetation embeds the grass and melon patches as inline placed features. Their inner `feature` fields point to the vanilla configured features, and their placement rules retain the original counts, rarity and heightmaps while omitting only the redundant nested `minecraft:biome` filter. Each selector is already scoped by its parent biome's feature list. This avoids adding extra registry entries or crossing configured/placed-feature registry types.
 
@@ -53,4 +53,4 @@ The editable worldgen payload is in `resources/worldgen-resources.tar.gz`. Gradl
 
 ## Validation scope
 
-CI checks JSON syntax, required paths, pack format, world preset biome selections, custom references, Tiki vegetation placement, and the two-scale terrain model. It does not replace an in-game world-creation test: the Tiki island size, shallow-water width, shoreline slope, and island-to-seafloor continuity still need visual inspection in a newly generated 1.21.1 world.
+CI checks JSON syntax, required paths, pack format, world preset biome selections, custom references, the larger Tiki group/island scales, the sharpened shelf transition, removal of legacy Tiki island patches and canyon carvers, vegetation placement, and the two-scale terrain model. It does not replace an in-game world-generation test: island silhouettes, group spacing, shallow-water width, shoreline slope, and island-to-seafloor continuity still need visual inspection in a newly generated 1.21.1 world.

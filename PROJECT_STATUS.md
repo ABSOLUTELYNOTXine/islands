@@ -18,16 +18,18 @@
 - Tropical is constrained to Lukewarm Ocean and Warm Ocean.
 - Tiki is constrained to Tiki Lagoon and Tiki Reef.
 - Nether and End retain vanilla generators.
+- Removed the redundant `minecraft:biome` placement filter from Tiki vegetation. The user log showed that this filter caused a `Feature placement` crash with `IllegalStateException` during Tiki chunk decoration; the two Tiki biomes already gate the feature through their feature lists.
 
 ## Terrain model
 
 - A low-frequency archipelago noise field groups islands into widely separated clusters.
-- A broader contribution from that same field raises the seafloor smoothly by up to approximately 20 blocks beneath each cluster.
-- A separate, higher-frequency island mask creates individual islands only within the raised archipelago core.
-- The Tiki preset uses finer island-scale noise for more varied island chains, without making the archipelago groups themselves more frequent.
+- A broad contribution from that same field raises the seafloor smoothly by approximately 20 blocks for Basic and Tropical, and 24 blocks for Tiki.
+- The Tiki archipelago uplift creates shallow water and a continuous sandy seabed between nearby islands; distant groups remain separated by deep ocean.
+- Tiki uses a larger local island scale (`firstOctave = -6`) while keeping the same group spacing.
+- A separate local island mask creates individual islands only within the raised archipelago core.
 - Both seamount and island uplift are y-independent density contributions in the full 3D terrain field. This makes the landmass continuous down to the natural ocean floor instead of floating.
 - The initial and final density routers use the same terrain field so the underlying support is consistent.
 
 ## Validation boundary
 
-The new resource model and internal references are checked in CI. GitHub Actions still needs to compile/package the JAR, and an actual NeoForge 1.21.1 client test must verify registry loading, world preset visibility, player spawn, terrain spacing, smooth underwater slopes, and island-to-seafloor continuity.
+The CI validator checks JSON syntax, registry references, Tiki vegetation placement, Tiki island scale, the sandy shallow-shelf surface rule, and the density model. A new in-game NeoForge 1.21.1 test is still required to verify that world creation no longer crashes and to visually inspect island sizes, shallow-water width, shoreline slopes, and island-to-seafloor continuity. A successful CI build alone is not an in-game test.

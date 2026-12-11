@@ -110,6 +110,24 @@ def main() -> int:
             if isinstance(ref, str) and ref.startswith("islands:") and ref.split(":", 1)[1] not in configured_names:
                 fail(f"{name}: missing configured feature {ref}")
 
+        # Tiki's vegetation is already selected by both Tiki biome feature lists.
+        # A second biome placement filter crashes in the 1.21.1 feature decorator.
+        tiki_vegetation_path = "data/islands/worldgen/placed_feature/vegetation_tiki.json"
+        tiki_vegetation = data.get(tiki_vegetation_path)
+        if not isinstance(tiki_vegetation, dict):
+            fail(f"Missing or invalid placed feature: {tiki_vegetation_path}")
+        else:
+            if any(item.get("type") == "minecraft:biome" for item in tiki_vegetation.get("placement", []) if isinstance(item, dict)):
+                fail("vegetation_tiki must not use minecraft:biome; its Tiki biomes already gate the feature")
+
+        for biome in ("tiki_lagoon", "tiki_reef"):
+            path = f"data/islands/worldgen/biome/{biome}.json"
+            obj = data.get(path)
+            if not isinstance(obj, dict) or not any(
+                "islands:vegetation_tiki" in stage for stage in obj.get("features", [])
+            ):
+                fail(f"{path}: must include islands:vegetation_tiki in its biome feature list")
+
         for name, obj in data.items():
             if not name.startswith("data/islands/worldgen/noise_settings/") or not isinstance(obj, dict):
                 continue
@@ -177,8 +195,10 @@ def main() -> int:
             if expected_group not in density_refs or expected_islands not in density_refs:
                 fail(f"{path}: density must combine group and local island masks")
 
-            if not has_multiplier(density, 2.0):
-                fail(f"{path}: missing the broad ~20-block seamount uplift contribution")
+            expected_shelf_multiplier = 2.4 if preset == "tiki" else 2.0
+            if not has_multiplier(density, expected_shelf_multiplier):
+                rise = "~24-block shallow Tiki shelf" if preset == "tiki" else "~20-block seamount uplift"
+                fail(f"{path}: missing the broad {rise} contribution")
             if not has_multiplier(density, 4.0):
                 fail(f"{path}: missing the separate island uplift contribution")
 
@@ -189,8 +209,21 @@ def main() -> int:
 
             if not isinstance(group_noise, dict) or not isinstance(island_noise, dict):
                 fail(f"{path}: missing archipelago or island noise definition")
-            elif group_noise.get("firstOctave", 0) >= island_noise.get("firstOctave", 0):
-                fail(f"{path}: archipelago mask must be lower frequency than local island mask")
+            else:
+                if group_noise.get("firstOctave", 0) >= island_noise.get("firstOctave", 0):
+                    fail(f"{path}: archipelago mask must be lower frequency than local island mask")
+                if preset == "tiki" and island_noise.get("firstOctave") > -6:
+                    fail(f"{path}: Tiki local island mask must use firstOctave -6 or lower for large islands")
+
+            if preset == "tiki":
+                surface = settings.get("surface_rule", {})
+                has_sand = any(
+                    item.get("Name") == "minecraft:sand"
+                    for item in walk(surface)
+                    if isinstance(item, dict)
+                )
+                if not has_sand:
+                    fail(f"{path}: Tiki shallow seabed must retain a sand surface")
 
         tag = data.get("data/minecraft/tags/worldgen/world_preset/normal.json")
         required = {"islands:basic", "islands:tropical", "islands:tiki"}
@@ -207,8 +240,8 @@ def main() -> int:
         return 1
 
     print(
-        f"Validated {len(json_names)} JSON resources; pack format 48; "
-        "world preset references and two-scale archipelago/seamount terrain are valid."
+        f"Validated {len(json_names)} JSON resources; pack format 48; world preset references, "
+        "Tiki vegetation placement, large-island scale, and sand-shelf terrain are valid."
     )
     return 0
 

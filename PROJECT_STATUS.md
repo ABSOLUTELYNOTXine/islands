@@ -1,27 +1,24 @@
-# Initial implementation status
+# Islands project status
 
-## Target
-- Minecraft Java 1.20.1
-- Forge 47.x
-- Java 17
-- LowCodeFML data-only mod
+## NeoForge 1.21.1 branch
 
-## World presets
-- `islands:basic`: ocean-only world with cold, temperate and warm ocean biomes (including their deep variants).
-- `islands:tropical`: exactly `islands:lukewarm_ocean` and `islands:warm_ocean`.
-- `islands:tiki`: exactly `islands:tiki_lagoon` and `islands:tiki_reef`.
+- Branch: `neoforge-1.21.1`
+- Target: Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
+- Distribution model: LowCodeFML data-only mod
+- Three world presets: Basic, Tropical, Tiki
+- CI: GitHub Actions validates worldgen JSON and builds the JAR
+- Artifact name: `Islands-NeoForge-1.21.1`
 
-Each preset has its own `noise_settings` and island-mask noise. All presets preserve vanilla Nether and End generators. Custom biomes/features use the `islands` namespace; vanilla ocean biome JSON files are not replaced.
+## Source adaptation
 
-## Porting notes
-- Source material: supplied Atoll 1.21 data-only JAR.
-- Adapted pack metadata to 1.20.1 (`pack_format: 15`).
-- Adapted random-selector defaults to the 1.20.1 configured-feature codec.
-- Removed `minecraft:ore_diamond_medium`, which is absent from the 1.20.1 placed-feature registry.
-- Corrected the source stone-filler placed-feature reference.
-- Added the three presets to the normal world-preset tag.
+- The supplied Atoll 1.21.1 worldgen features are preserved.
+- Ocean biome definitions are moved out of the `minecraft` namespace into `islands`, preventing global vanilla biome overrides.
+- Atoll's feature namespace is renamed to `islands`.
+- Tiki Lagoon and Tiki Reef are independent copies of the source warm-ocean biomes with their own vegetation selector.
+- Tropical is constrained to Lukewarm Ocean and Warm Ocean.
+- Tiki is constrained to Tiki Lagoon and Tiki Reef.
+- Nether and End retain vanilla generators.
 
-## Validation
-The local validator checks JSON syntax, local feature/biome/noise references, world preset dimensions and the exact biome sets for Tropical and Tiki. It passes.
+## Validation boundary
 
-The bundled JAR and source ZIP are available as build artifacts from the initial implementation. In-game world creation, terrain appearance and spawn placement remain to be verified in a Forge 1.20.1 client.
+JSON syntax and internal custom references pass the local validator. GitHub Actions must still compile/package the JAR, and an actual NeoForge 1.21.1 client test must verify datapack registry loading, world preset visibility, player spawn, and generated terrain.

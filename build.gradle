@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+group = 'io.github.absolutelynotxine'
+version = '1.0.0'
+
+base {
+    archivesName = 'islands-neoforge-1.21.1'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+def resourcesTarGz = layout.projectDirectory.file('resources/worldgen-resources.tar.gz')
+
+tasks.named('processResources') {
+    from(tarTree(resourcesTarGz))
+}
+
+tasks.named('jar') {
+    archiveVersion = project.version.toString()
+    archiveClassifier = ''
+    manifest {
+        attributes(
+            'Implementation-Title': 'Islands',
+            'Implementation-Version': project.version,
+            'Minecraft-Version': '1.21.1',
+            'NeoForge-Version': '21.1.x'
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

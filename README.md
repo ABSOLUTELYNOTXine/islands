@@ -1,26 +1,41 @@
-# Islands
+# Islands — NeoForge 1.21.1
 
-A Forge 1.20.1 low-code world-generation mod adapted from the supplied Atoll JAR.
+A data-only NeoForge mod based on the supplied **Atoll 1.21.1** JAR. It adds three ocean-only world presets to the world-type selector. The Nether and End use their vanilla generators.
 
 ## World types
 
-- **Basic**: a continuous ocean with scattered cool, temperate and warm archipelagos.
-- **Tropical**: only two biome IDs, `islands:lukewarm_ocean` and `islands:warm_ocean`.
-- **Tiki**: two Polynesian-inspired lagoon and reef biomes with denser tropical vegetation.
+- **Basic** — cold, temperate and tropical ocean regions, including deep-ocean variants.
+- **Tropical** — exactly `islands:lukewarm_ocean` and `islands:warm_ocean`.
+- **Tiki** — exactly `islands:tiki_lagoon` and `islands:tiki_reef`, with a dedicated tropical vegetation profile.
 
-All three world types use their own ocean-only density profile and island-mask noise. The seabed remains submerged, while stronger parts of the mask lift parts of the ocean floor above sea level. The original Atoll disk and beach features are retained, namespaced under `islands`, and adapted for 1.20.1.
-
-The world types are added to the normal World Type selector. Choose **Basic**, **Tropical** or **Tiki** when creating a new world. The Nether and End keep their vanilla generators.
+The supplied Atoll configured/placed features are retained, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Vanilla biome files are not replaced globally.
 
 ## Target
 
-- Minecraft Java Edition 1.20.1
-- Minecraft Forge 47.x
-- Java 17
-- No external library dependencies
+- Minecraft Java Edition 1.21.1
+- NeoForge 21.1.x
+- Java 21
+- LowCodeFML / data-only mod, no Java entrypoint required
 
-## Build / package
+## Build
 
-This is a low-code FML mod. World presets, biomes, noise settings and features are data-driven JSON resources; no Java entrypoint is required.
+GitHub Actions runs `tools/validate_worldgen.py`, builds with Gradle, and uploads the JAR as the `Islands-NeoForge-1.21.1` workflow artifact.
 
-Run `python tools/validate_worldgen.py` to check JSON syntax and internal references. Actual terrain appearance and spawn placement still need an in-game Forge test.
+Local build:
+
+```bash
+./gradlew clean build
+```
+
+The editable worldgen payload is in `resources/worldgen-resources.tar.gz`. Gradle expands it into the root of the final JAR; the source archive itself is not nested inside the mod.
+
+## Provenance and compatibility notes
+
+- Original source: user-supplied `atoll.jar` (Minecraft 1.21.1 data resources).
+- `pack_format` is 48 for Minecraft 1.21.1.
+- `META-INF/neoforge.mods.toml` uses NeoForge's documented `lowcodefml` loader for data-only mods.
+- This branch is for NeoForge 1.21.1 only. It is separate from the Forge 1.20.1 line.
+
+## Validation scope
+
+The CI validator checks JSON syntax, required paths, pack format, world preset biome selections, and all custom biome/feature/noise references. It does not replace an in-game world-creation test; the first Actions build should be followed by a NeoForge 1.21.1 launch and world-generation test.

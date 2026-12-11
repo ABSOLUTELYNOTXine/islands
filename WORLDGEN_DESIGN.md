@@ -31,7 +31,9 @@ Tiki Lagoon was adapted from an ocean biome that still had savanna vegetation re
 
 Tiki Reef keeps its existing warm-ocean underwater vegetation and jungle ground-cover profile.
 
-## Other terrain and compatibility
+## Resource layering and compatibility
+
+The baseline worldgen archive is retained unchanged. A small overlay archive contains the four Tiki-specific replacements: Lagoon biome, Tiki noise settings, and the two Tiki masks. Gradle expands the baseline before the overlay; the CI validator loads the same merged resource view.
 
 The Tiki shelf and island uplift remain Y-independent and identical in `initial_density_without_jaggedness` and `final_density`, keeping the land connected to the seabed. The Tiki biomes do not run the old disk island-patch features. Canyon carvers remain disabled in all custom Islands ocean biomes, while cave carvers are retained.
 

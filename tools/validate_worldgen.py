@@ -5,7 +5,8 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE = ROOT / "resources" / "worldgen-resources.tar.gz"
+BASE_ARCHIVE = ROOT / "resources" / "worldgen-resources.tar.gz"
+OVERLAY_ARCHIVE = ROOT / "resources" / "worldgen-overrides.tar.gz"
 errors: list[str] = []
 
 
@@ -73,24 +74,35 @@ def surface_block_names(surface) -> set[str]:
 
 
 def main() -> int:
-    if not ARCHIVE.is_file():
-        print(f"Missing resource archive: {ARCHIVE}")
-        return 1
+    for archive_path in (BASE_ARCHIVE, OVERLAY_ARCHIVE):
+        if not archive_path.is_file():
+            print(f"Missing resource archive: {archive_path}")
+            return 1
 
-    with tarfile.open(ARCHIVE, "r:gz") as archive:
-        members = {m.name: m for m in archive.getmembers() if m.isfile()}
+    with tarfile.open(BASE_ARCHIVE, "r:gz") as base_archive, tarfile.open(OVERLAY_ARCHIVE, "r:gz") as overlay_archive:
+        members = {
+            member.name: (base_archive, member)
+            for member in base_archive.getmembers() if member.isfile()
+        }
+        for member in overlay_archive.getmembers():
+            if member.isfile():
+                members[member.name] = (overlay_archive, member)
         names = set(members)
+
+        def read_resource(name: str):
+            source_archive, member = members[name]
+            return source_read_resource(member)
         json_names = sorted(n for n in names if n.endswith(".json"))
         data: dict[str, object] = {}
 
         for name in json_names:
             try:
-                data[name] = json.loads(archive.extractfile(name).read().decode("utf-8"))
+                data[name] = json.loads(read_resource(name).read().decode("utf-8"))
             except Exception as exc:
                 fail(f"{name}: invalid JSON: {exc}")
 
         try:
-            pack = json.loads(archive.extractfile("pack.mcmeta").read().decode("utf-8"))
+            pack = json.loads(read_resource("pack.mcmeta").read().decode("utf-8"))
             if pack.get("pack", {}).get("pack_format") != 48:
                 fail("pack.mcmeta: Minecraft 1.21.1 requires pack_format 48")
         except Exception as exc:
@@ -100,7 +112,7 @@ def main() -> int:
         if toml_path not in names:
             fail("Missing META-INF/neoforge.mods.toml")
         else:
-            toml = archive.extractfile(toml_path).read().decode("utf-8")
+            toml = read_resource(toml_path).read().decode("utf-8")
             for required in (
                 'modLoader="lowcodefml"',
                 'loaderVersion="[1,)"',
@@ -425,7 +437,7 @@ def main() -> int:
             fail("normal world_preset tag must include Basic, Tropical and Tiki")
 
         for name in json_names:
-            raw = archive.extractfile(name).read().decode("utf-8")
+            raw = read_resource(name).read().decode("utf-8")
             if "atoll:" in raw:
                 fail(f"{name}: stale atoll namespace reference")
 

@@ -45,7 +45,7 @@ Local build:
 ./gradlew clean build
 ```
 
-The editable worldgen payload is in `resources/worldgen-resources.tar.gz`. Gradle expands it into the root of the final JAR; the source archive itself is not nested inside the mod.
+The baseline resource pack is in `resources/worldgen-resources.tar.gz`. The small `resources/worldgen-overrides.tar.gz` archive replaces only the Tiki Lagoon, Tiki noise-mask and Tiki noise-settings resources. Gradle expands the baseline first and then applies the overrides into the final JAR.
 
 ## Provenance and compatibility notes
 

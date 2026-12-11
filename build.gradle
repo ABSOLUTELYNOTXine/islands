@@ -16,9 +16,12 @@ java {
 }
 
 def resourcesTarGz = layout.projectDirectory.file('resources/worldgen-resources.tar.gz')
+def resourcesOverridesTarGz = layout.projectDirectory.file('resources/worldgen-overrides.tar.gz')
 
 tasks.named('processResources') {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     from(tarTree(resourcesTarGz))
+    from(tarTree(resourcesOverridesTarGz))
 }
 
 tasks.named('jar') {

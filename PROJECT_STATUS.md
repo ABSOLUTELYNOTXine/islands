@@ -6,7 +6,7 @@
 - Target: Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - Distribution model: LowCodeFML data-only mod
 - Three world presets: Basic, Tropical, Tiki
-- CI: GitHub Actions validates worldgen JSON and builds the JAR
+- CI: GitHub Actions validates merged worldgen JSON and builds the JAR
 - Artifact name: `Islands-NeoForge-1.21.1`
 
 ## Source adaptation
@@ -34,7 +34,8 @@
 - The `minecraft:canyon` carver is removed from every Islands ocean biome, including Basic, Tropical and Tiki. Cave and cave-extra carvers remain enabled.
 - Both seamount and island uplift are y-independent density contributions in the full 3D terrain field. This makes the landmass continuous down to the natural ocean floor instead of floating.
 - The initial and final density routers use the same terrain field so the underlying support is consistent.
+- The resource archive is layered: `worldgen-resources.tar.gz` is the last verified baseline and `worldgen-overrides.tar.gz` replaces only four Tiki resources.
 
 ## Validation boundary
 
-The CI validator checks JSON syntax, registry references, Tiki group spacing, the two occasional shelf steps, Lagoon jungle vegetation and color, extended beach cutoffs, grass/dirt/sand surfaces, the absence of legacy island-patch and savanna features in Tiki, and canyon carvers disabled across all Islands ocean biomes. A new in-game NeoForge 1.21.1 test is still required to inspect group spacing, beach width, occasional ledges, vegetation, and island-to-seafloor continuity. A successful CI build alone is not an in-game test.
+The CI validator merges both resource archives and checks JSON syntax, registry references, Tiki group spacing, the two occasional shelf steps, Lagoon jungle vegetation and color, extended beach cutoffs, grass/dirt/sand surfaces, the absence of legacy island-patch and savanna features in Tiki, and canyon carvers disabled across all Islands ocean biomes. A new in-game NeoForge 1.21.1 test is still required to inspect group spacing, beach width, occasional ledges, vegetation, and island-to-seafloor continuity. A successful CI build alone is not an in-game test.

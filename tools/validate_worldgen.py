@@ -128,6 +128,99 @@ def main() -> int:
             ):
                 fail(f"{path}: must include islands:vegetation_tiki in its biome feature list")
 
+        selector_requirements = {
+            "vegetation_cold": {"islands:nested_patch_grass_jungle"},
+            "vegetation_lukewarm": {"islands:nested_patch_grass"},
+            "vegetation_tropical": {"islands:nested_patch_grass_jungle"},
+            "vegetation_tiki": {
+                "islands:nested_patch_grass_jungle",
+                "islands:nested_patch_melon",
+            },
+        }
+        unsafe_nested_features = {
+            "minecraft:patch_grass_jungle",
+            "minecraft:patch_grass",
+            "minecraft:patch_melon",
+        }
+        for selector, required in selector_requirements.items():
+            path = f"data/islands/worldgen/configured_feature/{selector}.json"
+            obj = data.get(path)
+            if not isinstance(obj, dict):
+                fail(f"{path}: missing vegetation selector")
+                continue
+            config = obj.get("config", {})
+            refs = {config.get("default", {}).get("feature")}
+            refs.update(
+                item.get("feature")
+                for item in config.get("features", [])
+                if isinstance(item, dict)
+            )
+            missing = required - refs
+            if missing:
+                fail(f"{path}: missing safe nested placed features {sorted(missing)}")
+            unsafe = unsafe_nested_features & refs
+            if unsafe:
+                fail(f"{path}: unsafe nested placed features remain: {sorted(unsafe)}")
+
+        nested_wrapper_rules = {
+            "nested_patch_grass_jungle": {
+                "feature": "minecraft:patch_grass_jungle",
+                "modifier_types": [
+                    "minecraft:count",
+                    "minecraft:in_square",
+                    "minecraft:heightmap",
+                ],
+                "first_key": "count",
+                "first_value": 25,
+                "heightmap": "WORLD_SURFACE_WG",
+            },
+            "nested_patch_grass": {
+                "feature": "minecraft:patch_grass",
+                "modifier_types": [
+                    "minecraft:count",
+                    "minecraft:in_square",
+                    "minecraft:heightmap",
+                ],
+                "first_key": "count",
+                "first_value": 5,
+                "heightmap": "WORLD_SURFACE_WG",
+            },
+            "nested_patch_melon": {
+                "feature": "minecraft:patch_melon",
+                "modifier_types": [
+                    "minecraft:rarity_filter",
+                    "minecraft:in_square",
+                    "minecraft:heightmap",
+                ],
+                "first_key": "chance",
+                "first_value": 6,
+                "heightmap": "MOTION_BLOCKING",
+            },
+        }
+        for wrapper, expected in nested_wrapper_rules.items():
+            path = f"data/islands/worldgen/placed_feature/{wrapper}.json"
+            obj = data.get(path)
+            if not isinstance(obj, dict):
+                fail(f"{path}: missing safe nested placed-feature wrapper")
+                continue
+            modifiers = obj.get("placement", [])
+            if obj.get("feature") != expected["feature"]:
+                fail(f"{path}: wrong configured feature reference")
+            actual_types = [
+                item.get("type") for item in modifiers if isinstance(item, dict)
+            ]
+            if actual_types != expected["modifier_types"]:
+                fail(f"{path}: placement modifiers do not match the original safe placement rules")
+            if modifiers and modifiers[0].get(expected["first_key"]) != expected["first_value"]:
+                fail(f"{path}: original count/chance was not preserved")
+            if not modifiers or modifiers[-1].get("heightmap") != expected["heightmap"]:
+                fail(f"{path}: original heightmap placement was not preserved")
+            if any(
+                isinstance(item, dict) and item.get("type") == "minecraft:biome"
+                for item in modifiers
+            ):
+                fail(f"{path}: nested placed feature must not apply its own minecraft:biome filter")
+
         for name, obj in data.items():
             if not name.startswith("data/islands/worldgen/noise_settings/") or not isinstance(obj, dict):
                 continue

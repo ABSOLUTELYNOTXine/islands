@@ -23,6 +23,8 @@ Both terrain contributions are part of the same 3D density field and are applied
 
 The supplied Atoll configured/placed features are retained, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Vanilla biome files are not replaced globally.
 
+Random-selector vegetation reuses the original grass and melon configured features through local placed-feature wrappers. The wrappers retain the vanilla placement counts, rarity and heightmaps, but omit the redundant nested `minecraft:biome` filter; each selector is already scoped by its parent biome's feature list. This prevents the 1.21.1 nested-feature registry exception without changing vegetation choices or density.
+
 ## Target
 
 - Minecraft Java Edition 1.21.1

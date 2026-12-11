@@ -31,6 +31,8 @@ Both uplift contributions are independent of Y and are added to the same density
 
 `islands:vegetation_tiki` is included in the vegetation feature list of both `tiki_lagoon` and `tiki_reef`. It therefore does not need a second `minecraft:biome` placement filter. That filter caused a runtime `IllegalStateException` during 1.21.1 Tiki chunk decoration; removing the redundant filter preserves biome-scoped placement through the biome feature lists.
 
+The random-selector subfeatures that use grass and melon patches are routed through local placed-feature wrappers. Their original count/rarity and heightmap modifiers are retained, but the nested `minecraft:biome` filters are omitted because the parent biome feature list already scopes the selector. This applies consistently to Basic, Tropical and Tiki vegetation selectors.
+
 ## Validation boundary
 
 The JSON validator checks the density composition, Tiki scale, sand surface rule, biome feature references, and absence of the crashing Tiki biome filter. These checks do not replace a new-world test in a NeoForge 1.21.1 client. Island outlines, distances, shallow-water width, and underwater slope still require visual inspection in-game.

@@ -91,7 +91,7 @@ def main() -> int:
 
         def read_resource(name: str):
             source_archive, member = members[name]
-            return source_read_resource(member)
+            return source_archive.extractfile(member)
         json_names = sorted(n for n in names if n.endswith(".json"))
         data: dict[str, object] = {}
 

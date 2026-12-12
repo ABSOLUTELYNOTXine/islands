@@ -92,8 +92,8 @@ def validate_presets():
             errors.append(f"{name}: Overworld must use minecraft:overworld dimension type")
         if generator.get("type") != "minecraft:noise":
             errors.append(f"{name}: Overworld generator must be minecraft:noise")
-        if generator.get("settings") != "islands:ocean_overworld":
-            errors.append(f"{name}: must use islands:ocean_overworld noise settings")
+        if generator.get("settings") != "minecraft:overworld":
+            errors.append(f"{name}: must use vanilla minecraft:overworld terrain settings")
 
         biome_source = generator.get("biome_source", {})
         if biome_source.get("type") != "minecraft:multi_noise":
@@ -145,135 +145,22 @@ def validate_presets():
             errors.append(f"{name}: End must retain the vanilla generator")
 
 
-def validate_ocean_noise_settings():
-    settings_path = RES / "data" / "islands" / "worldgen" / "noise_settings" / "ocean_overworld.json"
-    settings = read_json(settings_path, "ocean_overworld noise settings")
-    if settings is None:
-        return
+def validate_terrain_settings():
+    preset_dir = RES / "data" / "islands" / "worldgen" / "world_preset"
+    for preset_path in sorted(preset_dir.glob("*.json")):
+        preset = read_json(preset_path, f"{preset_path.stem} world preset")
+        if preset is None:
+            continue
+        generator = preset.get("dimensions", {}).get("minecraft:overworld", {}).get("generator", {})
+        if generator.get("settings") != "minecraft:overworld":
+            errors.append(f"{preset_path.stem}: terrain must use vanilla minecraft:overworld settings")
 
-    if settings.get("sea_level") != 63:
-        errors.append("Ocean terrain must preserve vanilla sea level 63")
-    noise = settings.get("noise", {})
-    if noise.get("min_y") != -64 or noise.get("height") != 384:
-        errors.append("Ocean terrain must preserve vanilla Overworld vertical noise range")
+    worldgen_dir = RES / "data" / "islands" / "worldgen"
+    if (worldgen_dir / "noise_settings").exists():
+        errors.append("Custom noise settings must be removed when reverting to vanilla terrain")
+    if (worldgen_dir / "density_function").exists():
+        errors.append("Custom terrain density functions must be removed when reverting to vanilla terrain")
 
-    router = settings.get("noise_router", {})
-    expected_router_refs = {
-        "continents": "minecraft:overworld/continents",
-        "depth": "minecraft:overworld/depth",
-        "initial_density_without_jaggedness": "islands:overworld/initial_density_without_jaggedness",
-        "final_density": "islands:overworld/final_density",
-    }
-    for key, expected in expected_router_refs.items():
-        if router.get(key) != expected:
-            errors.append(f"Ocean noise router {key} must reference {expected}")
-
-    for target in settings.get("spawn_target", []):
-        if target.get("continentalness") != [-0.11, 1]:
-            errors.append("Archipelago spawn targets must include island/land continentalness")
-
-    density_dir = RES / "data" / "islands" / "worldgen" / "density_function" / "overworld"
-    if not density_dir.is_dir():
-        errors.append("Missing custom overworld density-function directory")
-        return
-
-    actual_files = {path.name for path in density_dir.glob("*.json")}
-    if not EXPECTED_DENSITY_FUNCTIONS.issubset(actual_files):
-        errors.append("Missing required direct archipelago density files")
-
-    initial = read_json(
-        density_dir / "initial_density_without_jaggedness.json",
-        "deep-ocean and island base density",
-    )
-    if initial is not None:
-        if initial.get("type") != "minecraft:add":
-            errors.append("Base density must combine a vertical profile and terrain lift")
-        gradient = initial.get("argument1", {})
-        if (
-            gradient.get("type") != "minecraft:y_clamped_gradient"
-            or gradient.get("from_value") != 1
-            or gradient.get("from_y") != -64
-            or gradient.get("to_value") != -1
-            or gradient.get("to_y") != 128
-        ):
-            errors.append("Base density must use the calibrated -64 to 128 vertical profile")
-
-        terrain = initial.get("argument2", {})
-        lift = terrain.get("argument2", {})
-        group_mask = lift.get("argument1", {})
-        group_input = group_mask.get("input", {})
-        group_noise = group_input.get("argument2", {}).get("argument2", {})
-        island_lift = lift.get("argument2", {})
-        shapes = island_lift.get("argument2", {})
-        main = shapes.get("argument1", {})
-        satellite = shapes.get("argument2", {})
-        main_noise = main.get("spline", {}).get("coordinate", {})
-        satellite_noise = satellite.get("spline", {}).get("coordinate", {})
-        main_values = [
-            point.get("value")
-            for point in main.get("spline", {}).get("points", [])
-            if isinstance(point.get("value"), (int, float))
-        ]
-        satellite_values = [
-            point.get("value")
-            for point in satellite.get("spline", {}).get("points", [])
-            if isinstance(point.get("value"), (int, float))
-        ]
-
-        if terrain.get("argument1") != -0.12:
-            errors.append("Open ocean must retain a deep negative density baseline")
-        if (
-            group_mask.get("type") != "minecraft:clamp"
-            or group_mask.get("min") != 0
-            or group_mask.get("max") != 1
-            or group_input.get("type") != "minecraft:add"
-            or group_noise.get("type") != "minecraft:noise"
-            or group_noise.get("noise") != "minecraft:continentalness"
-            or group_noise.get("xz_scale") != 0.30
-        ):
-            errors.append("Archipelago groups must use a low-frequency continentalness mask")
-        if (
-            lift.get("type") != "minecraft:mul"
-            or island_lift.get("type") != "minecraft:add"
-            or island_lift.get("argument1") != 0.12
-            or shapes.get("type") != "minecraft:max"
-        ):
-            errors.append("Island elevation must be gated by archipelago groups")
-        if (
-            main.get("type") != "minecraft:spline"
-            or main_noise.get("type") != "minecraft:noise"
-            or main_noise.get("noise") != "minecraft:ridge"
-            or main_noise.get("xz_scale") != 0.65
-            or not main_values
-            or max(main_values) < 0.40
-        ):
-            errors.append("Main islands must reach a land-forming height")
-        if (
-            satellite.get("type") != "minecraft:spline"
-            or satellite_noise.get("type") != "minecraft:noise"
-            or satellite_noise.get("noise") != "minecraft:ridge"
-            or satellite_noise.get("xz_scale") != 2.2
-            or not satellite_values
-            or max(satellite_values) < 0.35
-        ):
-            errors.append("Satellite islands must have a lower but land-forming profile")
-
-    final_density = read_json(density_dir / "final_density.json", "final archipelago density")
-    if final_density is not None:
-        if (
-            final_density.get("type") != "minecraft:add"
-            or final_density.get("argument1") != "islands:overworld/initial_density_without_jaggedness"
-        ):
-            errors.append("Final density must start from the direct archipelago base profile")
-        detail = final_density.get("argument2", {})
-        detail_noise = detail.get("argument2", {})
-        if (
-            detail.get("type") != "minecraft:mul"
-            or detail.get("argument1") != 0.018
-            or detail_noise.get("type") != "minecraft:noise"
-            or detail_noise.get("noise") != "minecraft:ridge"
-        ):
-            errors.append("Final density must use subtle surface variation")
 
 def validate_custom_biomes():
     original_dir = RES / "data" / "minecraft" / "worldgen" / "biome"
@@ -336,22 +223,10 @@ def validate_no_legacy_generation():
     worldgen_dir = RES / "data" / "islands" / "worldgen"
     if worldgen_dir.exists():
         actual_children = {path.name for path in worldgen_dir.iterdir()}
-        if actual_children != {"world_preset", "noise_settings", "density_function", "biome"}:
+        if actual_children != {"world_preset", "biome"}:
             errors.append(
-                "Worldgen root must contain only world_preset, noise_settings, density_function and custom ocean biomes"
+                "Worldgen root must contain only world presets and custom ocean biome copies"
             )
-
-    noise_settings_dir = worldgen_dir / "noise_settings"
-    if noise_settings_dir.is_dir():
-        actual_settings = {path.name for path in noise_settings_dir.glob("*.json")}
-        if actual_settings != {"ocean_overworld.json"}:
-            errors.append("Only ocean_overworld.json may remain in custom noise_settings")
-
-    density_root = worldgen_dir / "density_function"
-    if density_root.is_dir():
-        actual_density_dirs = {path.name for path in density_root.iterdir()}
-        if actual_density_dirs != {"overworld"}:
-            errors.append("Only the custom overworld density-function directory may remain")
     assets_dir = RES / "assets" / "islands"
     if assets_dir.exists():
         actual_children = {path.name for path in assets_dir.iterdir()}
@@ -418,7 +293,7 @@ def main():
             'modLoader="lowcodefml"',
             'loaderVersion="[1,)"',
             'modId="islands"',
-            'version="1.21.1-1.1.1"',
+            'version="1.21.1-1.1.2"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -426,7 +301,7 @@ def main():
                 errors.append(f"NeoForge metadata missing {required}")
 
     validate_presets()
-    validate_ocean_noise_settings()
+    validate_terrain_settings()
     validate_custom_biomes()
     validate_world_preset_registration()
     validate_no_legacy_generation()
@@ -437,7 +312,7 @@ def main():
         if (
             'java-version: "21"' not in wf
             or "windows-2022" not in wf
-            or "islands-1.21.1-1.1.1" not in wf
+            or "islands-1.21.1-1.1.2" not in wf
         ):
             errors.append("Build workflow must use Windows, Java 21 and artifact version 1.1.0")
 
@@ -447,8 +322,8 @@ def main():
 
     print("Validated all 21 original Atoll feature files and all 9 original ocean biomes.")
     print("Every imported Atoll resource and pack.mcmeta is byte-identical to atoll.jar.")
-    print("Validated Basic, Tropical and Tiki presets and ocean-only noise settings.")
-    print("Validated deep-ocean baseline, grouped main/satellite islands and carver-free ocean biomes.")
+    print("Validated Basic, Tropical and Tiki presets with vanilla Overworld terrain settings.")
+    print("Validated vanilla terrain fallback and carver-free custom ocean biomes.")
 
 
 if __name__ == "__main__":

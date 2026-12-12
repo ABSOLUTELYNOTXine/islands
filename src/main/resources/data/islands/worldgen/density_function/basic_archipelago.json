@@ -59,7 +59,7 @@
     },
     "argument2": {
       "type": "minecraft:mul",
-      "argument1": 0.035,
+      "argument1": 0.018,
       "argument2": {
         "type": "minecraft:noise",
         "noise": "islands:basic_archipelago",

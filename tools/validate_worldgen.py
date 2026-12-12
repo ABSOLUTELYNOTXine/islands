@@ -43,10 +43,6 @@ EXPECTED_PRESET_BIOMES = {
     },
 }
 EXPECTED_PRESET_FILES = {f"{name}.json" for name in EXPECTED_PRESET_BIOMES}
-EXPECTED_DENSITY_FUNCTIONS = {
-    "final_density.json",
-    "initial_density_without_jaggedness.json",
-}
 errors = []
 
 
@@ -314,7 +310,7 @@ def main():
             or "windows-2022" not in wf
             or "islands-1.21.1-1.1.2" not in wf
         ):
-            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.1.0")
+            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.1.2")
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))

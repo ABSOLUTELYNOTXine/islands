@@ -1,10 +1,6 @@
 {
-  "feature": "islands:island_grass",
+  "feature": "islands:tiki_island_grass",
   "placement": [
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 8
-    },
     {
       "type": "minecraft:count",
       "count": 50
@@ -26,8 +22,7 @@
       "predicate": {
         "type": "minecraft:matching_blocks",
         "blocks": [
-          "minecraft:sand",
-          "minecraft:white_terracotta"
+          "minecraft:sand"
         ]
       }
     },

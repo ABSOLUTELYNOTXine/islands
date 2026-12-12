@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Restore byte-identical original Atoll resources
+        run: python tools/import_atoll_worldgen.py
+
       - name: Validate exact Atoll 1:1 world generation data
         run: python tools/validate_worldgen.py
 

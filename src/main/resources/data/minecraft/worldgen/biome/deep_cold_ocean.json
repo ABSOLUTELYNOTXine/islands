@@ -1,21 +1,23 @@
 {
   "carvers": {
-    "air": []
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
   },
   "downfall": 0.5,
   "effects": {
     "fog_color": 12638463,
     "mood_sound": {
       "block_search_extent": 8,
-      "offset": 2,
+      "offset": 2.0,
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000
     },
     "sky_color": 8103167,
-    "water_color": 2792847,
-    "water_fog_color": 935240,
-    "grass_color": 5744985,
-    "foliage_color": 4426826
+    "water_color": 4020182,
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -61,8 +63,7 @@
       "minecraft:underwater_magma",
       "minecraft:disk_sand",
       "minecraft:disk_clay",
-      "minecraft:disk_gravel",
-      "atoll:island_grass"
+      "minecraft:disk_gravel"
     ],
     [],
     [
@@ -78,10 +79,9 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_pumpkin",
-      "minecraft:warm_ocean_vegetation",
-      "minecraft:seagrass_warm",
-      "minecraft:sea_pickle",
-      "atoll:vegetation_tropical"
+      "minecraft:seagrass_deep_cold",
+      "minecraft:seagrass_simple",
+      "minecraft:kelp_cold"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -173,30 +173,18 @@
         "weight": 15
       },
       {
-        "type": "minecraft:pufferfish",
-        "maxCount": 3,
+        "type": "minecraft:salmon",
+        "maxCount": 5,
         "minCount": 1,
-        "weight": 5
-      },
-      {
-        "type": "minecraft:tropical_fish",
-        "maxCount": 8,
-        "minCount": 8,
-        "weight": 25
+        "weight": 15
       }
     ],
     "water_creature": [
       {
         "type": "minecraft:squid",
-        "maxCount": 2,
+        "maxCount": 4,
         "minCount": 1,
-        "weight": 10
-      },
-      {
-        "type": "minecraft:dolphin",
-        "maxCount": 2,
-        "minCount": 1,
-        "weight": 2
+        "weight": 3
       }
     ]
   },

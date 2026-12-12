@@ -1,21 +1,23 @@
 {
   "carvers": {
-    "air": []
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
   },
   "downfall": 0.5,
   "effects": {
     "fog_color": 12638463,
     "mood_sound": {
       "block_search_extent": 8,
-      "offset": 2,
+      "offset": 2.0,
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000
     },
     "sky_color": 8103167,
-    "water_color": 3123397,
-    "water_fog_color": 736594,
-    "grass_color": 8372052,
-    "foliage_color": 5610565
+    "water_color": 4159204,
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -61,8 +63,7 @@
       "minecraft:underwater_magma",
       "minecraft:disk_sand",
       "minecraft:disk_clay",
-      "minecraft:disk_gravel",
-      "atoll:island_grass"
+      "minecraft:disk_gravel"
     ],
     [],
     [
@@ -78,10 +79,9 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_pumpkin",
-      "minecraft:warm_ocean_vegetation",
-      "minecraft:seagrass_warm",
-      "minecraft:sea_pickle",
-      "atoll:vegetation_tropical"
+      "minecraft:seagrass_deep",
+      "minecraft:seagrass_simple",
+      "minecraft:kelp_cold"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -102,12 +102,6 @@
     "creature": [],
     "misc": [],
     "monster": [
-      {
-        "type": "minecraft:drowned",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      },
       {
         "type": "minecraft:spider",
         "maxCount": 4,
@@ -155,6 +149,12 @@
         "maxCount": 1,
         "minCount": 1,
         "weight": 5
+      },
+      {
+        "type": "minecraft:drowned",
+        "maxCount": 1,
+        "minCount": 1,
+        "weight": 5
       }
     ],
     "underground_water_creature": [
@@ -167,30 +167,24 @@
     ],
     "water_ambient": [
       {
-        "type": "minecraft:pufferfish",
-        "maxCount": 3,
-        "minCount": 1,
-        "weight": 15
-      },
-      {
-        "type": "minecraft:tropical_fish",
-        "maxCount": 8,
-        "minCount": 8,
-        "weight": 25
+        "type": "minecraft:cod",
+        "maxCount": 6,
+        "minCount": 3,
+        "weight": 10
       }
     ],
     "water_creature": [
       {
         "type": "minecraft:squid",
         "maxCount": 4,
-        "minCount": 4,
-        "weight": 10
+        "minCount": 1,
+        "weight": 1
       },
       {
         "type": "minecraft:dolphin",
         "maxCount": 2,
         "minCount": 1,
-        "weight": 2
+        "weight": 1
       }
     ]
   },

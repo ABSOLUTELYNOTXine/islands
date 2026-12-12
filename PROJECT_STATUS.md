@@ -5,43 +5,32 @@
 - Minecraft Java 1.21.1
 - NeoForge 21.1.x
 - Java 21
-- NeoForge lowcodefml data/resource-pack mod
+- NeoForge `lowcodefml` data/resource-pack mod
 
-## Tiki terrain correction
+## World-generation port
 
-The previous Tiki density profile used a high-frequency noise at `xz_scale: 0.06` and raised the seabed over a broad range of noise values. This produced an oversized underwater shelf with narrow peaks.
+The project now mirrors the original `atoll.jar` world-generation resources exactly.
 
-The revised Tiki profile:
+- 10 original Atoll configured features.
+- 11 original Atoll placed features.
+- 9 original vanilla ocean biome definitions.
+- Original `pack.mcmeta`.
+- All copied world-generation resources are byte-identical to the donor archive.
 
-- Uses `islands:tiki_islands` at `xz_scale: 0.012`, with weaker detail octaves.
-- Keeps the surrounding seabed at its deep-ocean baseline through most of the noise range.
-- Starts the uneven rise near the upper part of the island mask, then transitions into the island surface.
-- Has no independent rare-large-island layer.
-- Uses the terrain mask itself for island rarity; the previous 1-in-8 placed-feature filter has been removed.
+## Removed project-specific generation
 
-This Tiki terrain profile is authored for this project. The original Atoll JAR contains no noise settings, density functions, noise definitions or world presets, so its terrain shape cannot be copied from that archive.
+The Basic, Tropical and Tiki custom presets and all custom `islands:` world-generation resources were removed. Those presets, density functions, noise settings, biome variants and noise layers did not exist in the original Atoll archive, so keeping them would violate the 1:1 requirement.
 
-## Tiki Atoll feature compatibility
+The resulting mod uses normal Minecraft Overworld terrain and biome selection. Atoll adds its original features to the nine ocean biome definitions. It does not create an ocean-only world or replace the base terrain generator.
 
-- Original Atoll grass disk geometry is preserved: radius 4–8, half-height 2.
-- Original count and placement chain are preserved: 50 attempts, in-square, ocean-floor heightmap, Y offset, Y=65–76 and biome check.
-- A Tiki-specific configured-feature copy removes only `minecraft:white_terracotta` from the original target list.
-- The Tiki placed-feature predicate accepts sand only; no white-terracotta or terracotta island feature is used in Tiki.
-- Original tropical vegetation selector remains in use.
+Original biome carvers, surface settings, effects and spawners are retained exactly, including the original ocean cave and canyon carver configuration.
 
-## Other generation
+## Source
 
-- Basic and Tropical retain their existing island masks and rare-large-island layers.
-- All eleven custom biomes have empty air-carver lists.
-- The three terrain density functions do not reference vanilla cave/canyon density functions.
+Donor: `atoll.jar`
 
-## Atoll source facts
+SHA-256: `3bb2641f41015a148d005f7b9947c89053d6879caa7b3dadcaa26b1d4ec985d7`
 
-Donor: `ABSOLUTELYNOTXine/islands/main/atoll.jar`
+Run `python tools/import_atoll_worldgen.py` to re-copy the resources and `python tools/validate_worldgen.py` to verify every resource byte-for-byte.
 
-- 10 configured features and 11 placed features.
-- 9 ocean biome definitions.
-- No Java classes, noise settings, density functions, noise definitions or world presets.
-- Atoll features transform eligible pre-existing ocean-floor terrain; they do not create the base terrain from nothing.
-
-A successful CI build verifies static resources and packaging. A fresh in-game Tiki world is required to confirm the final shape and frequency.
+A successful CI build verifies resource parity and JAR packaging. An in-game test is still required to observe the generated world.

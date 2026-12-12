@@ -25,7 +25,7 @@ def require(condition: bool, message: str) -> None:
 
 def main() -> int:
     noise = load_json("data/islands/worldgen/noise_settings/tiki_atolls.json")
-    preset = load_json("data/islands/worldgen/world_preset/tiki_atolls.json")
+    preset = load_json("data/islands/worldgen/world_preset/tiki.json")
     normal = load_json("data/minecraft/tags/worldgen/world_preset/normal.json")
     for path in (
         "data/islands/worldgen/noise/tiki_atoll_layout.json",
@@ -76,8 +76,8 @@ def main() -> int:
     require(overworld.get("settings") == "islands:tiki_atolls", "Tiki Atolls preset must use the new noise settings")
     biome_ids = {entry.get("biome") for entry in overworld.get("biome_source", {}).get("biomes", [])}
     require(biome_ids == {"islands:tiki_lagoon", "islands:tiki_reef"}, "Tiki Atolls must use only the Lagoon and Reef biomes")
-    require("islands:tiki_atolls" in normal.get("values", []), "Tiki Atolls must appear in the normal world-preset selector")
-    require("islands:tiki" not in normal.get("values", []), "The legacy Tiki island-group preset must not remain selectable")
+    require("islands:tiki" in normal.get("values", []), "Tiki Atolls must appear in the normal world-preset selector")
+    require("islands:tiki_atolls" not in normal.get("values", []), "The legacy Tiki island-group preset must not remain selectable")
     print("Validated Tiki Atolls: world-seeded layout noise, irregular ring, one/two passages, shallow lagoon, softened shelf and preserved dimensions.")
     return 0
 

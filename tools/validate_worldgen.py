@@ -506,7 +506,7 @@ def main() -> int:
                     fail(f"{path}: Tiki beach band must extend 3 blocks above the earlier shoreline cutoffs")
 
         tag = data.get("data/minecraft/tags/worldgen/world_preset/normal.json")
-        required = {"islands:basic", "islands:tropical", "islands:tiki_atolls"}
+        required = {"islands:basic", "islands:tropical", "islands:tiki"}
         if not isinstance(tag, dict) or not required.issubset(set(tag.get("values", []))):
             fail("normal world_preset tag must include Basic, Tropical and Tiki")
 

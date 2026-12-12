@@ -309,7 +309,7 @@ def validate_no_legacy_generation():
         actual_children = {path.name for path in worldgen_dir.iterdir()}
         if actual_children != {"world_preset", "noise_settings", "density_function", "biome"}:
             errors.append(
-                "Worldgen root must contain only world_preset, noise_settings and density_function"
+                "Worldgen root must contain only world_preset, noise_settings, density_function and custom ocean biomes"
             )
 
     noise_settings_dir = worldgen_dir / "noise_settings"

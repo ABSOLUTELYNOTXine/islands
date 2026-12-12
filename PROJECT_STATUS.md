@@ -1,52 +1,39 @@
 # Project status
 
 ## Target
-
 - Minecraft Java 1.21.1
 - NeoForge 21.1.x
 - Java 21
-- NeoForge `lowcodefml` data/resource-pack mod
+- NeoForge lowcodefml data/resource-pack mod
 
-## Atoll data parity
-
-Copied byte-for-byte from `atoll.jar`:
-
-- 10 configured features.
-- 11 placed features.
-- 9 original vanilla ocean biome definitions.
+## Original Atoll donor
+The importer copies the following resources byte-for-byte from `atoll.jar`:
+- 10 configured features and 11 placed features.
+- All 9 original Minecraft ocean biome JSONs.
 - Original `pack.mcmeta`.
 
-The Atoll feature chains and original `minecraft:` ocean biome files are not edited.
+## Presets
+- Basic: all 9 ocean biomes.
+- Tropical: deep lukewarm, lukewarm and warm ocean.
+- Tiki: warm ocean only.
 
-## World types
+The presets use custom `islands:` ocean biome copies which preserve Atoll feature lists and biome effects while setting `carvers.air` to an empty list.
 
-- **Basic:** all 9 ocean biome variants.
-- **Tropical:** deep lukewarm, lukewarm and warm ocean.
-- **Tiki:** warm ocean only.
+## Terrain correction: 1.1.1
+Version 1.1.0 used a broken continents density range (-0.225 to -0.15), which remained in the underwater/coast band and could not produce the intended island heights. The in-game result was shallow underwater terrain with original Atoll gravel/coral decorations appearing across the seabed.
 
-The presets use custom `islands:` ocean biome copies that retain the original Atoll features, spawners, effects and settings. Their air carver lists are empty.
+Version 1.1.1 removes that custom continents/factor/offset coupling. The noise router now uses vanilla continentalness/depth for biome sampling, while two custom density functions directly build the terrain:
+- Deep-ocean baseline below sea level.
+- Low-frequency continentalness mask for sparse archipelago groups.
+- Medium-scale ridge profile for main islands.
+- Smaller-scale ridge profile for satellite islands.
+- Main island tops targeted near Y=70–75, compatible with original Atoll surface-feature placement around Y=65–76.
+- Sea level remains Y=63.
 
-## Sparse archipelago terrain
+Group spacing is tuned toward 600+ blocks of open water, but this is a noise target rather than a hard per-seed guarantee. A guaranteed minimum needs deterministic region/structure placement.
 
-The shared `islands:ocean_overworld` density router combines:
-
-- Low-frequency continentalness group envelope (`xz_scale 0.30`, broad base wavelength around 1,700 blocks).
-- Medium-frequency ridge field for one or two larger main islands.
-- Higher-frequency ridge field for smaller satellite islands.
-
-The thresholded group envelope is tuned for around 600+ blocks of open water between groups. This is a noise-based target, not a strict minimum-distance guarantee; the nearest group spacing can vary by seed. A hard guaranteed exclusion radius would need deterministic grid/structure placement.
-
-The original Atoll configured/placed features remain byte-identical and continue to decorate the generated island surfaces.
-
-## Surface caves and underwater canyons
-
-- Custom island ocean biomes set `carvers.air` to an empty list, disabling underwater cave and canyon carvers.
-- The custom noise router replaces `minecraft:overworld/caves/entrances` with `0.0`, suppressing noise-based surface cave entrances.
-- Other underground cave density functions remain available for enclosed cave pockets.
+## Cave handling
+Custom ocean biomes disable air carvers. The direct terrain density profile does not include vanilla noise-cave functions, so underwater caverns and surface-open noise caves are suppressed; enclosed vanilla noise caves are also absent.
 
 ## Validation
-
-- Atoll donor SHA-256: `3bb2641f41015a148d005f7b9947c89053d6879caa7b3dadcaa26b1d4ec985d7`
-- The importer preserves both the original Atoll files and the custom ocean biome variants.
-- The validator checks donor byte parity, the three preset biome selections, sparse group/core/satellite density references, no-air-carver variants, and disabled surface entrances.
-- CI verifies JSON/resource packaging. A fresh in-game world is still needed to judge actual island distribution and cave behaviour.
+CI checks donor byte parity, custom biome copies, preset registration and the new direct vertical density profile, then packages the resource JAR on Windows 2022. A fresh in-game world remains necessary to verify the generated shapes and spacing.

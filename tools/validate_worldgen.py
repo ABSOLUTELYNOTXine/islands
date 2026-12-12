@@ -137,6 +137,52 @@ for path in sorted(density_dir.glob("*.json")):
                 inspect(child)
     inspect(density)
 
+
+for name in ("basic", "tropical", "tiki"):
+    noise_path = noise_dir / f"{name}_archipelago.json"
+    noise = load(noise_path) if noise_path.exists() else None
+    if not noise:
+        errors.append(f"Missing {name} block-scale seabed noise")
+    else:
+        if noise.get("firstOctave") != 0:
+            errors.append(f"{noise_path.name} must use firstOctave 0; lower octaves expand the feature into kilometre-scale terrain")
+        if noise.get("amplitudes") != [1, 0.35, 0.12, 0.02]:
+            errors.append(f"{noise_path.name} must retain the broad platform and weak irregular detail octaves")
+
+    density_path = density_dir / f"{name}_archipelago.json"
+    density = load(density_path) if density_path.exists() else None
+    if not density:
+        errors.append(f"Missing {name} seabed density profile")
+        continue
+    used_scales = []
+    def collect_scales(node):
+        if isinstance(node, dict):
+            if node.get("type") == "minecraft:noise":
+                used_scales.append((node.get("noise"), node.get("xz_scale")))
+            for child in node.values():
+                collect_scales(child)
+        elif isinstance(node, list):
+            for child in node:
+                collect_scales(child)
+    collect_scales(density)
+    edge_term = density.get("argument2", {}).get("argument2", {})
+    if edge_term.get("type") != "minecraft:mul" or edge_term.get("argument1", 1) > 0.02:
+        errors.append(f"{density_path.name} edge variation must stay weak to keep 2–3 block rises uncommon")
+    expected = [
+        (f"islands:{name}_archipelago", 0.0067),
+        (f"islands:{name}_archipelago", 0.035),
+    ]
+    for noise_id, expected_scale in expected:
+        if (noise_id, expected_scale) not in used_scales:
+            errors.append(f"{density_path.name} must use {noise_id} at xz_scale {expected_scale}")
+    if any(scale is not None and (scale < 0.005 or scale > 0.05) for _, scale in used_scales):
+        errors.append(f"{density_path.name} contains a terrain scale outside the compact seabed profile")
+
+for path in sorted(biome_dir.glob("*.json")):
+    biome = load(path)
+    if biome and "minecraft:canyon" in biome.get("carvers", {}).get("air", []):
+        errors.append(f"{path.name} must not carve underwater canyons into the rebuilt seabed")
+
 normal_world_preset = RES / "data" / "minecraft" / "worldgen" / "world_preset" / "normal.json"
 if normal_world_preset.exists():
     errors.append("Do not replace minecraft:normal; register custom presets via the normal preset tag")

@@ -7,34 +7,32 @@
 - Java 21
 - NeoForge lowcodefml data/resource-pack mod
 
-## Current implementation
+## Atoll port
 
-- Three custom world presets are registered in the normal World Type selector: Basic, Tropical and Tiki.
-- Each preset has its own ocean-only noise settings and island-mask density profile.
-- Nether and End use the vanilla generators.
-- Eleven custom ocean, lagoon and reef biome definitions use the 1.21.1 vanilla biome data as their base.
-- Ten configured features and eleven placed features are ported from the inspected Atoll JAR.
-- Source island disk placement settings, beach settings, water-depth filters, counts and vegetation selectors are retained.
-- Tiki uses custom lagoon and reef biome effects.
-- English and Russian names are included.
-- NeoForge metadata uses `META-INF/neoforge.mods.toml`, `lowcodefml` and Minecraft 1.21.1 dependency bounds.
-- The pack metadata uses data pack format 48.
-- The build workflow packages the NeoForge JAR with Java 21 on `windows-2022`.
+- The donor source is `ABSOLUTELYNOTXine/islands/main/atoll.jar`.
+- Ten configured features and eleven placed features are ported into the `islands` namespace.
+- Feature disk radii, heights, placement counts, filters, water-depth rules and vegetation selectors are retained.
+- Eleven custom ocean, lagoon and reef biome files use 1.21.1 vanilla biome data as their base.
+- Donor Atoll does not include custom world presets, noise settings or an island-mask density function.
 
-## Donor audit
+## Seabed generator profile
 
-Donor: `ABSOLUTELYNOTXine/islands/atoll.jar`, fetched from `main`.
+The previous broad noise scales were incorrect and could make the raised terrain cover far more than the requested area. They have been replaced with a project-authored block-scale profile:
 
-- JAR blob SHA: `67a983875b731a4bd132106064a0eeae3cf1a038`.
-- The donor pack metadata uses data pack format 48.
-- It contains 10 configured features and 11 placed features, plus modified vanilla ocean biome JSON.
-- It does not contain custom world presets, noise settings or density functions.
-- Two donor biome files contain trailing commas. They are not copied directly; their feature references are merged into clean 1.21.1 biome data.
-- All custom resources are namespaced under `islands`; vanilla biome IDs are not replaced.
-- The placed stone filler is wired to its matching configured feature.
+- Main raised platform target: approximately 100×100 blocks.
+- Irregular transition around the platform: total raised footprint targeted at approximately 150×150 blocks.
+- Main shape: cubic spline driven by a two-dimensional noise field at block scale. The spline creates a raised central shelf and gradually fades toward the surrounding seabed.
+- Edge variation: the same field is sampled at a smaller scale to break up the transition.
+- Small surface variation: progressively weaker noise octaves produce occasional uneven 2–3-block changes instead of regular one-block terraces.
+- Approximate surrounding seabed level: Y=32; the raised shelf can approach the waterline at Y=63.
+- Underwater canyon carvers are removed from all custom ocean biomes.
 
-## Verification state
+The horizontal dimensions are tuned noise-profile targets rather than a hard geometric boundary. A fresh in-game test is needed to verify the 150×150 maximum in actual terrain.
 
-The static validator checks JSON syntax, NeoForge metadata, pack format, feature counts, internal registry references, the three world presets and all three dimensions. GitHub Actions packages the JAR using Java 21.
+## Verification
 
-**Still required:** launch the JAR in NeoForge 1.21.1 and inspect fresh Basic, Tropical and Tiki worlds. In-game terrain appearance, island frequency, spawn placement, biome transitions and underwater feature placement have not yet been accepted.
+Static validation checks Minecraft 1.21.1 metadata, data pack format 48, feature counts, registry references, profile noise scales, all three world presets and the absence of underwater canyon carvers.
+
+GitHub Actions packages the JAR using Java 21 on `windows-2022`.
+
+**Still required:** launch a fresh Basic, Tropical and Tiki world in NeoForge 1.21.1 and inspect the platform footprint, irregular seabed transition, island generation, biome transitions and underwater placement.

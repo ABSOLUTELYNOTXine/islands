@@ -6,11 +6,11 @@ showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.21.1-1.0.2"
+version="1.21.1-1.0.3"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Ocean-biome world presets using vanilla terrain and Atoll island features.
+Ocean-focused island world presets with cave-free terrain and Atoll island features.
 '''
 
 [[dependencies.islands]]

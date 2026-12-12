@@ -252,7 +252,7 @@
             }
           ]
         },
-        "settings": "minecraft:overworld"
+        "settings": "islands:basic"
       }
     },
     "minecraft:the_nether": {

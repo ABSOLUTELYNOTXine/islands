@@ -89,7 +89,7 @@ def main():
         print(f"Copied {len(biome_files)} original Minecraft ocean biome JSON files.")
         print("Copied original Atoll pack.mcmeta byte-for-byte.")
         print("Restored vanilla Overworld terrain settings and preserved custom carver-free ocean biome variants.")
-        print("Removed only obsolete legacy terrain files and custom biome copies.")
+        print("Removed all experimental terrain settings while retaining the custom biome copies.")
 
 
 if __name__ == "__main__":

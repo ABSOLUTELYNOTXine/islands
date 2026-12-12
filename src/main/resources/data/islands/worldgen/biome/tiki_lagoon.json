@@ -87,7 +87,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:seagrass_warm",
       "minecraft:kelp_warm",
-      "islands:vegetation_lukewarm"
+      "islands:vegetation_lukewarm",
+      "islands:vegetation_tropical"
     ],
     [
       "minecraft:freeze_top_layer"

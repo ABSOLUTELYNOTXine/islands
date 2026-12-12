@@ -1,26 +1,30 @@
 # Islands
 
-A data-driven **NeoForge 1.21.1** world-generation mod with three ocean-biome presets: Basic, Tropical and Tiki.
+A data-driven **NeoForge 1.21.1** world-generation mod with Basic, Tropical and Tiki ocean presets.
 
-## Island terrain
+## Tiki island form
 
-The three presets use ocean-focused terrain profiles rather than the vanilla continent-scale terrain shape.
+The source `atoll.jar` does not contain a Tiki world preset or a separate Tiki terrain generator. The closest original source for tropical islands is its `warm_ocean` feature set:
 
-- **Basic** — scattered islands with larger landforms possible but deliberately rare.
-- **Tropical** — scattered warm-ocean islands, also with a very rare larger-island layer.
-- **Tiki** — smaller, lower atoll-style islands only. It has no large-island noise layer.
+- `island_grass` is a Minecraft disk with radius 4–8 and half-height 2.
+- Tropical vegetation uses jungle trees (45%), jungle bushes (25%) and jungle grass as the default result.
+- Both Tiki biomes now use that same Atoll tropical feature-stage layout.
+- The Tiki-only placement reuses the original disk, makes three attempts per chunk and accepts sand only. It cannot produce the white-terracotta island type.
+- The Tiki terrain mask is project-authored and uses a smaller, higher-threshold island field. It has no rare-large-island or separate coastline-detail layer.
 
-The profiles use a vertical seabed baseline with compact two-dimensional island masks. Separate high-frequency detail perturbs shorelines. Basic and Tropical include a high-threshold, low-frequency term that can enlarge only a small number of island groups. Tiki omits that term completely.
+The custom Tiki biome IDs are included in the warm-ocean floor surface rule so their raised surfaces receive the correct sand base before the Atoll disk runs.
 
-## Cave removal
+## Other presets
 
-Air carvers are disabled in all eleven custom ocean biomes. The custom terrain density functions also avoid vanilla cave, cave-entrance, noodle, cheese and canyon density functions. This removes the large exposed cave openings shown in the recent test screenshots instead of merely hiding them with surface decoration.
+- **Basic** — compact ocean islands with larger landforms allowed only as rare outliers.
+- **Tropical** — compact warm-ocean islands with a separate rare-large layer.
+- **Tiki** — sparse tropical islands with the original Atoll disk silhouette and no white-terracotta islands.
+
+Air carvers remain disabled in all eleven custom ocean, lagoon and reef biomes. Custom terrain density functions do not call vanilla cave, cave entrance, noodle, cheese or canyon functions.
 
 ## Atoll resource port
 
-The source is `ABSOLUTELYNOTXine/islands/main/atoll.jar`. Its ten configured features and eleven placed features are retained, including disk sizes, placement counts, height ranges, block predicates, water-depth filters and vegetation selectors.
-
-The donor is a data-only feature/biome-decoration mod. It does not supply the separate island-world terrain profile, so the compact terrain mask is project-authored while the island surface features remain ported from the donor.
+The donor is `ABSOLUTELYNOTXine/islands/main/atoll.jar`. Its original configured and placed feature parameters are retained. The Tiki-only placed feature is an additional low-frequency wrapper around the original `island_grass` configured feature.
 
 ## Target and build
 
@@ -35,4 +39,4 @@ Run validation:
 python tools/validate_worldgen.py
 ```
 
-GitHub Actions validates the resources and packages the NeoForge JAR on `windows-2022`. Fresh in-game worlds are still needed to tune actual island spacing, maximum footprint and the lack of large Tiki landmasses.
+GitHub Actions validates the resources and packages the NeoForge JAR on `windows-2022`. Actual island rarity and footprint still need fresh in-game verification.

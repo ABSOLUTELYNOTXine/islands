@@ -62,7 +62,7 @@
       "minecraft:disk_sand",
       "minecraft:disk_clay",
       "minecraft:disk_gravel",
-      "islands:island_grass"
+      "islands:tiki_island_grass"
     ],
     [],
     [
@@ -81,7 +81,6 @@
       "minecraft:warm_ocean_vegetation",
       "minecraft:seagrass_warm",
       "minecraft:sea_pickle",
-      "islands:vegetation_lukewarm",
       "islands:vegetation_tropical"
     ],
     [

@@ -2254,7 +2254,9 @@
                       "biome_is": [
                         "minecraft:warm_ocean",
                         "minecraft:lukewarm_ocean",
-                        "minecraft:deep_lukewarm_ocean"
+                        "minecraft:deep_lukewarm_ocean",
+                        "islands:tiki_lagoon",
+                        "islands:tiki_reef"
                       ]
                     },
                     "then_run": {

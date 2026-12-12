@@ -62,10 +62,7 @@
       "minecraft:disk_sand",
       "minecraft:disk_clay",
       "minecraft:disk_gravel",
-      "islands:island_dirt",
-      "islands:island_terracotta",
-      "islands:island_terracotta_filler",
-      "islands:beach_sand"
+      "islands:tiki_island_grass"
     ],
     [],
     [
@@ -81,9 +78,9 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_pumpkin",
+      "minecraft:warm_ocean_vegetation",
       "minecraft:seagrass_warm",
-      "minecraft:kelp_warm",
-      "islands:vegetation_lukewarm",
+      "minecraft:sea_pickle",
       "islands:vegetation_tropical"
     ],
     [

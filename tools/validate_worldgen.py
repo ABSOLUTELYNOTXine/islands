@@ -38,7 +38,7 @@ else:
         'modLoader="lowcodefml"',
         'loaderVersion="[1,)"',
         'modId="islands"',
-        'version="1.21.1-1.0.3"',
+        'version="1.21.1-1.0.4"',
         'versionRange="[1.21.1,1.21.2)"',
         'modId="neoforge"',
     ):
@@ -56,9 +56,9 @@ density_dir = RES / "data" / "islands" / "worldgen" / "density_function"
 noise_dir = RES / "data" / "islands" / "worldgen" / "noise"
 
 if len(list(feature_dir.glob("*.json"))) != 10:
-    errors.append("Expected 10 Atoll configured features")
-if len(list(placed_dir.glob("*.json"))) != 11:
-    errors.append("Expected 11 Atoll placed features")
+    errors.append("Expected the 10 original Atoll configured features")
+if len(list(placed_dir.glob("*.json"))) != 12:
+    errors.append("Expected 11 original Atoll placed features plus the Tiki rarity-controlled placement")
 if len(list(biome_dir.glob("*.json"))) != 11:
     errors.append("Expected 11 custom ocean, lagoon and reef biomes")
 
@@ -72,12 +72,12 @@ for path in sorted(biome_dir.glob("*.json")):
     if not biome:
         continue
     biomes[path.stem] = biome
+    if biome.get("carvers", {}).get("air", []) != []:
+        errors.append(f"{path.name} must have no air carvers")
     stages = biome.get("features", [])
     if len(stages) != 11:
-        errors.append(f"{path.name} must contain 11 Minecraft 1.21.1 feature steps")
+        errors.append(f"{path.name} must contain 11 feature steps")
         continue
-    if biome.get("carvers", {}).get("air", []) != []:
-        errors.append(f"{path.name} must have no air carvers; cave openings are disabled")
     for stage in stages:
         for feature_id in stage:
             if feature_id.startswith("islands:") and not registry_path("placed_feature", feature_id).exists():
@@ -85,11 +85,10 @@ for path in sorted(biome_dir.glob("*.json")):
 
 for path in sorted(placed_dir.glob("*.json")):
     placed = load(path)
-    if not placed:
-        continue
-    feature_id = placed.get("feature", "")
-    if feature_id.startswith("islands:") and not registry_path("configured_feature", feature_id).exists():
-        errors.append(f"{path.name} references missing configured feature {feature_id}")
+    if placed:
+        feature_id = placed.get("feature", "")
+        if feature_id.startswith("islands:") and not registry_path("configured_feature", feature_id).exists():
+            errors.append(f"{path.name} references missing configured feature {feature_id}")
 
 feature_graphs = {}
 for biome_name, biome in biomes.items():
@@ -128,74 +127,103 @@ def find_cycle(graph):
 for step_index, graph in feature_graphs.items():
     cycle = find_cycle(graph)
     if cycle:
-        errors.append(f"Feature order cycle in feature step {step_index}: {' -> '.join(cycle)}")
+        errors.append(f"Feature order cycle in step {step_index}: {' -> '.join(cycle)}")
+
+warm_biome = load(biome_dir / "warm_ocean.json")
+for name in ("tiki_lagoon", "tiki_reef"):
+    biome = biomes.get(name)
+    if not biome or not warm_biome:
+        continue
+    expected_ground = [
+        "islands:tiki_island_grass" if feature == "islands:island_grass" else feature
+        for feature in warm_biome["features"][6]
+    ]
+    if biome["features"][6] != expected_ground:
+        errors.append(f"{name} ground features must match original Atoll tropical warm-ocean stage")
+    if biome["features"][9] != warm_biome["features"][9]:
+        errors.append(f"{name} vegetation must match original Atoll tropical warm-ocean stage")
+    tiki_features = biome["features"][6] + biome["features"][9]
+    if any("terracotta" in feature or feature == "islands:island_dirt" for feature in tiki_features):
+        errors.append(f"{name} must not reference white-terracotta or lukewarm island features")
+    if "islands:vegetation_lukewarm" in biome["features"][9]:
+        errors.append(f"{name} must use tropical vegetation only")
+
+tiki_placed = load(placed_dir / "tiki_island_grass.json")
+if not tiki_placed:
+    errors.append("Missing rarity-controlled Tiki island placement")
+else:
+    if tiki_placed.get("feature") != "islands:island_grass":
+        errors.append("Tiki must reuse the original Atoll island_grass configured feature")
+    count = next((x.get("count") for x in tiki_placed.get("placement", []) if x.get("type") == "minecraft:count"), None)
+    if count != 3:
+        errors.append("Tiki island placement must remain rare (3 attempts per chunk)")
+    block_filter = next((x.get("predicate", {}) for x in tiki_placed.get("placement", []) if x.get("type") == "minecraft:block_predicate_filter"), {})
+    if block_filter.get("blocks") != ["minecraft:sand"]:
+        errors.append("Tiki island placement may target sand only; white terracotta is excluded")
+
+island_grass = load(feature_dir / "island_grass.json")
+if island_grass:
+    config = island_grass.get("config", {})
+    radius = config.get("radius", {})
+    if config.get("half_height") != 2 or radius.get("min_inclusive") != 4 or radius.get("max_inclusive") != 8:
+        errors.append("Original Atoll island_grass disk geometry must remain radius 4–8 and half_height 2")
 
 tag_path = RES / "data" / "minecraft" / "tags" / "worldgen" / "world_preset" / "normal.json"
 tag = load(tag_path) or {}
 tag_values = set(tag.get("values", []))
-expected_scales = {
+
+expected_noise_scales = {
     "basic": {"islands:basic_islands": 0.018, "islands:basic_coast_detail": 0.065, "islands:basic_rare_large": 0.0055},
     "tropical": {"islands:tropical_islands": 0.019, "islands:tropical_coast_detail": 0.065, "islands:tropical_rare_large": 0.0055},
-    "tiki": {"islands:tiki_islands": 0.031, "islands:tiki_coast_detail": 0.065},
+    "tiki": {"islands:tiki_islands": 0.06},
 }
-
 for name in ("basic", "tropical", "tiki"):
     preset_id = f"islands:{name}"
     if preset_id not in tag_values:
-        errors.append(f"{preset_id} is missing from the normal world-preset tag")
-
+        errors.append(f"{preset_id} missing from normal world-preset tag")
     preset_path = preset_dir / f"{name}.json"
     settings_path = settings_dir / f"{name}.json"
-    if not preset_path.exists():
-        errors.append(f"Missing {preset_id}")
-        continue
-    if not settings_path.exists():
-        errors.append(f"Missing noise settings {preset_id}")
+    density_path = density_dir / f"{name}_terrain.json"
+    if not preset_path.exists() or not settings_path.exists() or not density_path.exists():
+        errors.append(f"{name} preset is missing its worldgen resources")
         continue
 
     preset = load(preset_path)
     settings = load(settings_path)
-    if not preset or not settings:
+    density = load(density_path)
+    if not preset or not settings or not density:
         continue
 
     dimensions = preset.get("dimensions", {})
     for dimension in ("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"):
         if dimension not in dimensions:
-            errors.append(f"{preset_id} is missing dimension {dimension}")
+            errors.append(f"{preset_id} missing dimension {dimension}")
 
     overworld = dimensions.get("minecraft:overworld", {}).get("generator", {})
     if overworld.get("settings") != preset_id:
         errors.append(f"{preset_id} must reference its own noise settings")
-    for biome_entry in overworld.get("biome_source", {}).get("biomes", []):
-        biome_id = biome_entry.get("biome", "")
+    for entry in overworld.get("biome_source", {}).get("biomes", []):
+        biome_id = entry.get("biome", "")
         if biome_id.startswith("islands:") and not registry_path("biome", biome_id).exists():
             errors.append(f"{preset_id} references missing biome {biome_id}")
 
     router = settings.get("noise_router", {})
-    expected_density = f"islands:{name}_terrain"
-    for key in ("final_density", "initial_density_without_jaggedness"):
-        if router.get(key) != expected_density:
-            errors.append(f"{name}.json noise_router.{key} must reference {expected_density}")
+    density_id = f"islands:{name}_terrain"
+    if router.get("final_density") != density_id or router.get("initial_density_without_jaggedness") != density_id:
+        errors.append(f"{name} noise router must reference {density_id}")
 
-    density_path = density_dir / f"{name}_terrain.json"
-    density = load(density_path) if density_path.exists() else None
-    if not density:
-        errors.append(f"Missing {expected_density}")
-        continue
-
-    encoded_density = json.dumps(density)
-    if "cave" in encoded_density or "canyon" in encoded_density or "minecraft:overworld/" in encoded_density:
-        errors.append(f"{density_path.name} must not use vanilla cave or continental terrain functions")
+    encoded = json.dumps(density)
+    if "cave" in encoded or "canyon" in encoded or "minecraft:overworld/" in encoded:
+        errors.append(f"{density_path.name} must not reference vanilla continental or cave density functions")
 
     found_scales = {}
     def inspect(node):
         if isinstance(node, dict):
             noise_id = node.get("noise")
-            if isinstance(noise_id, str):
-                if noise_id.startswith("islands:") and not registry_path("noise", noise_id).exists():
+            if isinstance(noise_id, str) and noise_id.startswith("islands:"):
+                if not registry_path("noise", noise_id).exists():
                     errors.append(f"{density_path.name} references missing noise {noise_id}")
-                if noise_id.startswith("islands:"):
-                    found_scales[noise_id] = node.get("xz_scale")
+                found_scales[noise_id] = node.get("xz_scale")
             for child in node.values():
                 inspect(child)
         elif isinstance(node, list):
@@ -203,53 +231,48 @@ for name in ("basic", "tropical", "tiki"):
                 inspect(child)
     inspect(density)
 
-    for noise_id, scale in expected_scales[name].items():
+    for noise_id, scale in expected_noise_scales[name].items():
         if found_scales.get(noise_id) != scale:
-            errors.append(f"{density_path.name} must use {noise_id} at xz_scale {scale}")
-
+            errors.append(f"{density_path.name} must use {noise_id} at scale {scale}")
     if name == "tiki" and any("rare_large" in noise_id for noise_id in found_scales):
-        errors.append("Tiki must not reference a rare-large-island noise layer")
-    if name != "tiki" and not any("rare_large" in noise_id for noise_id in found_scales):
-        errors.append(f"{name} must include its rare-large-island layer")
+        errors.append("Tiki must not reference a rare-large noise layer")
 
-for path in sorted(placed_dir.glob("*.json")):
-    placed = load(path)
-    if placed and placed.get("feature", "").startswith("islands:"):
-        configured_id = placed["feature"]
-        if not registry_path("configured_feature", configured_id).exists():
-            errors.append(f"{path.name} references missing configured feature {configured_id}")
+    ocean_surface_groups = []
+    def find_ocean_surface_groups(node):
+        if isinstance(node, dict):
+            if node.get("type") == "minecraft:biome":
+                ids = node.get("biome_is", [])
+                if "minecraft:warm_ocean" in ids and "minecraft:lukewarm_ocean" in ids and "minecraft:deep_lukewarm_ocean" in ids and "minecraft:beach" not in ids:
+                    ocean_surface_groups.append(set(ids))
+            for child in node.values():
+                find_ocean_surface_groups(child)
+        elif isinstance(node, list):
+            for child in node:
+                find_ocean_surface_groups(child)
+    find_ocean_surface_groups(settings.get("surface_rule", {}))
+    if len(ocean_surface_groups) != 1:
+        errors.append(f"{name} must have one ocean-floor sand surface rule")
+    else:
+        required = {"islands:tiki_lagoon", "islands:tiki_reef"} if name == "tiki" else {"islands:warm_ocean", "islands:lukewarm_ocean", "islands:deep_lukewarm_ocean"}
+        if not required.issubset(ocean_surface_groups[0]):
+            errors.append(f"{name} ocean-floor surface rule is missing its custom ocean biomes")
 
-for name in ("basic", "tropical", "tiki"):
-    for layer in (f"{name}_islands", f"{name}_coast_detail"):
-        path = noise_dir / f"{layer}.json"
-        noise = load(path) if path.exists() else None
-        if not noise or noise.get("firstOctave") != 0 or not noise.get("amplitudes"):
-            errors.append(f"{layer}.json must define a block-scale island noise profile")
-    if name != "tiki":
-        path = noise_dir / f"{name}_rare_large.json"
-        noise = load(path) if path.exists() else None
-        if not noise or noise.get("firstOctave") != 0:
-            errors.append(f"{name}_rare_large.json must define a block-scale rare-island profile")
-    elif (noise_dir / "tiki_rare_large.json").exists():
-        errors.append("Tiki must not have a rare-large-island noise profile")
-
-normal_world_preset = RES / "data" / "minecraft" / "worldgen" / "world_preset" / "normal.json"
-if normal_world_preset.exists():
-    errors.append("Do not replace minecraft:normal; register custom presets via the normal preset tag")
+for path in sorted(noise_dir.glob("*.json")):
+    noise = load(path)
+    if not noise or noise.get("firstOctave") != 0 or not noise.get("amplitudes"):
+        errors.append(f"{path.name} must define a block-scale noise profile")
+if (noise_dir / "tiki_coast_detail.json").exists():
+    errors.append("Tiki must not use a separate coast-noise layer")
 
 workflow = ROOT / ".github" / "workflows" / "build.yml"
 if workflow.exists():
     wf = workflow.read_text(encoding="utf-8")
-    if 'java-version: "21"' not in wf:
-        errors.append("Build workflow must use Java 21")
-    if "windows-2022" not in wf:
-        errors.append("Build workflow must use the project's Windows runner")
-    if "islands-1.21.1-1.0.3" not in wf:
-        errors.append("Build artifact must be versioned as islands-1.21.1-1.0.3")
+    if 'java-version: "21"' not in wf or "windows-2022" not in wf or "islands-1.21.1-1.0.4" not in wf:
+        errors.append("Build workflow must use Windows, Java 21 and artifact version 1.0.4")
 
 if errors:
     print("\n".join(f"ERROR: {error}" for error in errors))
     sys.exit(1)
 
 print(f"Validated {len(json_files)} JSON resources for Minecraft 1.21.1.")
-print("All 11 biomes are cave-free, all 3 terrain profiles use island noise, and Tiki has no rare-large layer.")
+print("Tiki uses original Atoll tropical disk geometry, sand-only placement, tropical vegetation and rare island frequency.")

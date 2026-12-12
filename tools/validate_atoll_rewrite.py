@@ -67,6 +67,7 @@ def main() -> int:
     require("channelRayMask" in java and "hasOppositeExit" in java, "Java generator must construct one or two directional exits")
     require("valueNoise" not in java and "layoutNoise.compute" in java, "Atoll layout must vary with the world seed")
     require(java.count("layoutNoise.compute(") == 1, "World-seeded cell layout noise must be sampled once per density evaluation")
+    require("spacing * 0.371" in java and "spacing * 0.619" in java, "Cell layout noise must be sampled off the exact grid lattice")
     require("smoothstep" in java and "shapeNoise.compute" in java, "Java generator must provide irregular boundaries and smoothed terrain transitions")
 
     dimensions = preset.get("dimensions", {})

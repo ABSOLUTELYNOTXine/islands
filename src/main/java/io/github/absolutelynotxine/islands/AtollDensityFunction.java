@@ -197,8 +197,8 @@ public record AtollDensityFunction(
             }
         }
 
-        int sampleX = (int) (closestGridX * (long) spacing);
-        int sampleZ = (int) (closestGridZ * (long) spacing);
+        int sampleX = (int) (closestGridX * (long) spacing + spacing * 0.371);
+        int sampleZ = (int) (closestGridZ * (long) spacing + spacing * 0.619);
         double layoutValue = layoutNoise.compute(new DensityFunction.SinglePointContext(sampleX, 0, sampleZ));
         long cellSeed = mix64(closestKey ^ Double.doubleToLongBits(layoutValue));
         double centerX = closestGridX * (double) spacing + (random(cellSeed ^ 0xD6E8FEB86659FD93L) - 0.5) * jitter;

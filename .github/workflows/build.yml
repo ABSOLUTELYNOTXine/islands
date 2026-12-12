@@ -33,10 +33,10 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
-          jar --create --file build/islands-1.21.1-1.0.3.jar -C src/main/resources .
+          jar --create --file build/islands-1.21.1-1.0.4.jar -C src/main/resources .
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: islands-1.21.1-1.0.3
-          path: build/islands-1.21.1-1.0.3.jar
+          name: islands-1.21.1-1.0.4
+          path: build/islands-1.21.1-1.0.4.jar

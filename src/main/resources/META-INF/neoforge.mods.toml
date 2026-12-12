@@ -1,26 +1,28 @@
 modLoader="lowcodefml"
-loaderVersion="[47,)"
+loaderVersion="[1,)"
 license="LicenseRef-Datapack"
+showAsResourcePack=false
+showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.0.0"
+version="1.21.1-1.0.1"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Ocean-only world presets with cool, tropical and Polynesian-inspired archipelagos.
+Ocean-only world presets with cool, tropical and Tiki archipelagos.
 '''
 
 [[dependencies.islands]]
-modId="forge"
-mandatory=true
-versionRange="[47,)"
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.islands]]
-modId="minecraft"
-mandatory=true
-versionRange="[1.20.1,1.20.2)"
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
 ordering="NONE"
 side="BOTH"

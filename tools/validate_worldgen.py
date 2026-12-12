@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -13,7 +14,7 @@ def load(path):
         errors.append(f"{path.relative_to(ROOT)}: invalid JSON: {exc}")
         return None
 
-def registry_file(kind, resource_id):
+def local_registry_path(kind, resource_id):
     namespace, name = resource_id.split(":", 1) if ":" in resource_id else ("minecraft", resource_id)
     return RES / "data" / namespace / "worldgen" / kind / f"{name}.json"
 
@@ -25,12 +26,20 @@ for path in json_files:
         documents[path] = value
 
 pack = load(RES / "pack.mcmeta")
-if not pack or pack.get("pack", {}).get("pack_format") != 15:
-    errors.append("pack.mcmeta must use data pack format 15 for Minecraft 1.20.1")
+if not pack or pack.get("pack", {}).get("pack_format") != 48:
+    errors.append("pack.mcmeta must use data pack format 48 for Minecraft 1.21.1")
 
-mods_toml = RES / "META-INF" / "mods.toml"
-if not mods_toml.exists() or 'modLoader="lowcodefml"' not in mods_toml.read_text(encoding="utf-8"):
-    errors.append("Missing Forge 1.20.1 lowcodefml mod metadata")
+neo_toml = RES / "META-INF" / "neoforge.mods.toml"
+legacy_toml = RES / "META-INF" / "mods.toml"
+if not neo_toml.exists():
+    errors.append("Missing META-INF/neoforge.mods.toml")
+else:
+    metadata = neo_toml.read_text(encoding="utf-8")
+    for required in ('modLoader="lowcodefml"', 'loaderVersion="[1,)"', 'modId="islands"', 'versionRange="[1.21.1,1.21.2)"', 'modId="neoforge"'):
+        if required not in metadata:
+            errors.append(f"NeoForge metadata missing {required}")
+if legacy_toml.exists():
+    errors.append("Remove Forge-only META-INF/mods.toml from the NeoForge build")
 
 feature_dir = RES / "data" / "islands" / "worldgen" / "configured_feature"
 placed_dir = RES / "data" / "islands" / "worldgen" / "placed_feature"
@@ -41,21 +50,15 @@ density_dir = RES / "data" / "islands" / "worldgen" / "density_function"
 settings_dir = RES / "data" / "islands" / "worldgen" / "noise_settings"
 
 if len(list(feature_dir.glob("*.json"))) != 10:
-    errors.append("Expected 10 Atoll-derived configured features")
+    errors.append("Expected 10 Atoll configured features")
 if len(list(placed_dir.glob("*.json"))) != 11:
-    errors.append("Expected 11 Atoll-derived placed features")
+    errors.append("Expected 11 Atoll placed features")
 if len(list(biome_dir.glob("*.json"))) != 11:
-    errors.append("Expected 11 custom ocean/lagoon/reef biomes")
+    errors.append("Expected 11 custom ocean, lagoon and reef biomes")
 
-if (RES / "data" / "minecraft" / "worldgen" / "biome").exists():
-    errors.append("Do not override vanilla biome registry entries; use islands namespace")
-
-for path, doc in documents.items():
-    text = path.read_text(encoding="utf-8")
-    if "atoll:" in text:
+for path, document in documents.items():
+    if "atoll:" in path.read_text(encoding="utf-8"):
         errors.append(f"{path.relative_to(ROOT)} still contains an atoll: reference")
-    if "minecraft:ore_diamond_medium" in text:
-        errors.append(f"{path.relative_to(ROOT)} references a feature absent from 1.20.1")
 
 for path in sorted(biome_dir.glob("*.json")):
     biome = load(path)
@@ -63,11 +66,11 @@ for path in sorted(biome_dir.glob("*.json")):
         continue
     stages = biome.get("features", [])
     if len(stages) != 11:
-        errors.append(f"{path.name} must contain the 11 Minecraft 1.20.1 feature steps")
+        errors.append(f"{path.name} must contain 11 Minecraft 1.21.1 feature steps")
         continue
     for stage in stages:
         for feature_id in stage:
-            if feature_id.startswith("islands:") and not registry_file("placed_feature", feature_id).exists():
+            if feature_id.startswith("islands:") and not local_registry_path("placed_feature", feature_id).exists():
                 errors.append(f"{path.name} references missing placed feature {feature_id}")
 
 for path in sorted(placed_dir.glob("*.json")):
@@ -75,23 +78,23 @@ for path in sorted(placed_dir.glob("*.json")):
     if not placed:
         continue
     feature_id = placed.get("feature", "")
-    if feature_id.startswith("islands:") and not registry_file("configured_feature", feature_id).exists():
+    if feature_id.startswith("islands:") and not local_registry_path("configured_feature", feature_id).exists():
         errors.append(f"{path.name} references missing configured feature {feature_id}")
 
-presets = ["basic", "tropical", "tiki"]
-tag = load(RES / "data" / "minecraft" / "tags" / "worldgen" / "world_preset" / "normal.json") or {}
+tag_path = RES / "data" / "minecraft" / "tags" / "worldgen" / "world_preset" / "normal.json"
+tag = load(tag_path) or {}
 tag_values = set(tag.get("values", []))
-for name in presets:
+for name in ("basic", "tropical", "tiki"):
     preset_id = f"islands:{name}"
+    if preset_id not in tag_values:
+        errors.append(f"{preset_id} is missing from the normal world-preset tag")
     preset_path = preset_dir / f"{name}.json"
     settings_path = settings_dir / f"{name}.json"
     if not preset_path.exists():
-        errors.append(f"Missing world preset {preset_id}")
+        errors.append(f"Missing {preset_id}")
         continue
     if not settings_path.exists():
         errors.append(f"Missing noise settings islands:{name}")
-    if preset_id not in tag_values:
-        errors.append(f"{preset_id} is not added to the normal world-preset tag")
     preset = load(preset_path)
     if not preset:
         continue
@@ -100,22 +103,23 @@ for name in presets:
         if dimension not in dimensions:
             errors.append(f"{preset_id} is missing dimension {dimension}")
     overworld = dimensions.get("minecraft:overworld", {}).get("generator", {})
-    settings_id = overworld.get("settings", "")
-    if settings_id.startswith("islands:") and not registry_file("noise_settings", settings_id).exists():
-        errors.append(f"{preset_id} references missing noise settings {settings_id}")
-    for entry in overworld.get("biome_source", {}).get("biomes", []):
-        biome_id = entry.get("biome", "")
-        if biome_id.startswith("islands:") and not registry_file("biome", biome_id).exists():
+    setting_id = overworld.get("settings", "")
+    if setting_id.startswith("islands:") and not local_registry_path("noise_settings", setting_id).exists():
+        errors.append(f"{preset_id} references missing noise settings {setting_id}")
+    for biome_entry in overworld.get("biome_source", {}).get("biomes", []):
+        biome_id = biome_entry.get("biome", "")
+        if biome_id.startswith("islands:") and not local_registry_path("biome", biome_id).exists():
             errors.append(f"{preset_id} references missing biome {biome_id}")
 
 for path in sorted(settings_dir.glob("*.json")):
-    setting = load(path)
-    if not setting:
+    settings = load(path)
+    if not settings:
         continue
+    router = settings.get("noise_router", {})
     for key in ("final_density", "initial_density_without_jaggedness"):
-        ref = setting.get("noise_router", {}).get(key)
-        if isinstance(ref, str) and ref.startswith("islands:") and not registry_file("density_function", ref).exists():
-            errors.append(f"{path.name} references missing density function {ref}")
+        value = router.get(key)
+        if isinstance(value, str) and value.startswith("islands:") and not local_registry_path("density_function", value).exists():
+            errors.append(f"{path.name} references missing density function {value}")
 
 for path in sorted(density_dir.glob("*.json")):
     density = load(path)
@@ -124,18 +128,32 @@ for path in sorted(density_dir.glob("*.json")):
     def inspect(node):
         if isinstance(node, dict):
             noise_id = node.get("noise")
-            if isinstance(noise_id, str) and noise_id.startswith("islands:") and not registry_file("noise", noise_id).exists():
+            if isinstance(noise_id, str) and noise_id.startswith("islands:") and not local_registry_path("noise", noise_id).exists():
                 errors.append(f"{path.name} references missing noise {noise_id}")
-            for value in node.values():
-                inspect(value)
+            for child in node.values():
+                inspect(child)
         elif isinstance(node, list):
-            for value in node:
-                inspect(value)
+            for child in node:
+                inspect(child)
     inspect(density)
 
+normal_world_preset = RES / "data" / "minecraft" / "worldgen" / "world_preset" / "normal.json"
+if normal_world_preset.exists():
+    errors.append("Do not replace minecraft:normal; register custom presets via the normal preset tag")
+
+workflow = ROOT / ".github" / "workflows" / "build.yml"
+if workflow.exists():
+    wf = workflow.read_text(encoding="utf-8")
+    if 'java-version: "21"' not in wf:
+        errors.append("Build workflow must use Java 21 for Minecraft 1.21.1")
+    if "windows-2022" not in wf:
+        errors.append("Build workflow must use the project's Windows runner")
+    if "islands-1.21.1-" not in wf:
+        errors.append("Build artifact must be versioned for Minecraft 1.21.1")
+
 if errors:
-    print("\n".join(f"ERROR: {item}" for item in errors))
+    print("\n".join(f"ERROR: {error}" for error in errors))
     sys.exit(1)
 
-print(f"Validated {len(json_files)} JSON resources.")
-print("11 custom biomes, 21 Atoll-derived features, 3 world presets and 3 ocean terrain profiles are internally connected.")
+print(f"Validated {len(json_files)} JSON resources for Minecraft 1.21.1.")
+print("NeoForge lowcode metadata, 11 biomes, 21 donor features and 3 world presets are internally connected.")

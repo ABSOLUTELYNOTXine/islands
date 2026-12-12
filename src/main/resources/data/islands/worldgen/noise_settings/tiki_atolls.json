@@ -45,9 +45,9 @@
         "ring_width_variation": 12,
         "land_height": 76,
         "lagoon_floor": 58,
-        "ocean_floor": -34,
+        "ocean_floor": 20,
         "shelf_width": 280,
-        "channel_width": 19,
+        "channel_width": 22,
         "seed": 913746251,
         "layout_noise": {
           "type": "minecraft:noise",

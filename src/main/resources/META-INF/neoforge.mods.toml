@@ -6,11 +6,11 @@ showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.21.1-1.1.1"
+version="1.21.1-1.1.2"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Original Atoll island features with grouped archipelagos and carver-free ocean biomes.
+Original Atoll island features with vanilla Overworld terrain and carver-free ocean biomes.
 '''
 
 [[dependencies.islands]]

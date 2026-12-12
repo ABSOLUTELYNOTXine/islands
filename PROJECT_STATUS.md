@@ -7,9 +7,9 @@
 - NeoForge lowcodefml data/resource-pack mod
 
 ## Original Atoll donor
-The importer copies the following resources byte-for-byte from `atoll.jar`:
+Copied byte-for-byte from `atoll.jar`:
 - 10 configured features and 11 placed features.
-- All 9 original Minecraft ocean biome JSONs.
+- All 9 original Minecraft ocean biome definitions.
 - Original `pack.mcmeta`.
 
 ## Presets
@@ -19,21 +19,13 @@ The importer copies the following resources byte-for-byte from `atoll.jar`:
 
 The presets use custom `islands:` ocean biome copies which preserve Atoll feature lists and biome effects while setting `carvers.air` to an empty list.
 
-## Terrain correction: 1.1.1
-Version 1.1.0 used a broken continents density range (-0.225 to -0.15), which remained in the underwater/coast band and could not produce the intended island heights. The in-game result was shallow underwater terrain with original Atoll gravel/coral decorations appearing across the seabed.
+## Terrain fallback: 1.1.2
+The custom terrain experiments in 1.1.0 and 1.1.1 failed in-game: they produced only underwater hills and no dry islands after extensive exploration. The experimental density functions and custom noise settings have therefore been removed.
 
-Version 1.1.1 removes that custom continents/factor/offset coupling. The noise router now uses vanilla continentalness/depth for biome sampling, while two custom density functions directly build the terrain:
-- Deep-ocean baseline below sea level.
-- Low-frequency continentalness mask for sparse archipelago groups.
-- Medium-scale ridge profile for main islands.
-- Smaller-scale ridge profile for satellite islands.
-- Main island tops targeted near Y=70–75, compatible with original Atoll surface-feature placement around Y=65–76.
-- Sea level remains Y=63.
+All three presets now use vanilla `minecraft:overworld` noise settings. The project retains the three ocean world presets and original Atoll biome-decoration features, but no longer attempts custom sparse archipelago generation.
 
-Group spacing is tuned toward 600+ blocks of open water, but this is a noise target rather than a hard per-seed guarantee. A guaranteed minimum needs deterministic region/structure placement.
-
-## Cave handling
-Custom ocean biomes disable air carvers. The direct terrain density profile does not include vanilla noise-cave functions, so underwater caverns and surface-open noise caves are suppressed; enclosed vanilla noise caves are also absent.
+## Caves
+Custom ocean biomes still disable biome air carvers, including underwater cave/canyon carvers. Vanilla Overworld noise-based underground caves return with the vanilla terrain setting.
 
 ## Validation
-CI checks donor byte parity, custom biome copies, preset registration and the new direct vertical density profile, then packages the resource JAR on Windows 2022. A fresh in-game world remains necessary to verify the generated shapes and spacing.
+CI checks donor byte parity, custom biome copies, preset registration and vanilla terrain settings, then packages the resource JAR on Windows 2022. It does not replace an in-game test.

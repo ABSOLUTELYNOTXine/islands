@@ -31,6 +31,8 @@ LEGACY_GENERATION_PATHS = (
     RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "basic.json",
     RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "tiki.json",
     RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "tropical.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function",
 )
 
 
@@ -86,8 +88,8 @@ def main():
         print(f"Copied {len(feature_files)} original Atoll feature JSON files.")
         print(f"Copied {len(biome_files)} original Minecraft ocean biome JSON files.")
         print("Copied original Atoll pack.mcmeta byte-for-byte.")
-        print("Preserved direct archipelago density settings and custom carver-free ocean biome variants.")
-        print("Removed only obsolete legacy terrain files and custom biome copies.")
+        print("Restored vanilla Overworld terrain settings and preserved custom carver-free ocean biome variants.")
+        print("Removed all experimental terrain settings while retaining the custom biome copies.")
 
 
 if __name__ == "__main__":

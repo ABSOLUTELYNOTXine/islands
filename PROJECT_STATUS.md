@@ -17,7 +17,7 @@ The function:
 - varies outer radius and ring width per cell; the default ring is about 88 blocks thick before coastline transitions;
 - adds broad and fine world-seeded noise to the ring edges;
 - builds a lagoon floor near Y=58, an outer ocean floor near Y=20 and a land ring around Y=76;
-- creates one outlet or two near-opposite outlets;
+- creates one outlet or two near-opposite outlets with about 44 blocks of clear passage width;
 - bends the outlets slightly instead of producing perfectly straight cuts;
 - blends the inner shore, outer shore and surrounding shelf;
 - keeps two softened external-shelf ledges of about 1.5 and 1.2 blocks with widened transitions.

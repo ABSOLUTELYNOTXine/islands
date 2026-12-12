@@ -16,7 +16,7 @@ The old two-mask island-group density composition is no longer used by the Tiki 
 
 - Atolls are placed on a deterministic, jittered grid with world-seed variation in cell positions and dimensions.
 - The ring is irregular at both broad and local scales.
-- Each atoll has one opening or two approximately opposite openings.
+- Each atoll has one opening or two approximately opposite openings. Their unobstructed core is about 44 blocks wide, with eased margins.
 - The lagoon floor stays around Y=58 with sea level at Y=63, so the water remains shallow across the centre. The outer ocean floor descends to about Y=20, leaving a clearly deeper open-ocean gap beyond the reef shelf.
 - Inner and outer shorelines blend smoothly into the ring and lagoon.
 - The surrounding reef shelf descends over a broad distance. Two softened ledges remain in the shelf profile, about 1.5 and 1.2 blocks high with wider transitions, rather than the old abrupt density terraces.

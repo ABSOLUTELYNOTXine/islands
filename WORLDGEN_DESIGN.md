@@ -20,11 +20,11 @@ The inner shore rises gradually from the lagoon floor to the land ring. The same
 
 ## Passages
 
-Each atoll chooses one passage or two passages. The two-passage case points the openings in approximately opposite directions, with a small angular offset. Each passage has a broad, slightly meandering corridor. The land ring is removed along that corridor and its floor gradually descends from the lagoon into the surrounding ocean.
+Each atoll chooses one passage or two passages. The two-passage case points the openings in approximately opposite directions, with a small angular offset. Each passage has a broad, slightly meandering corridor with a 22-block half-width (about 44 blocks of clear core) and softened edges. The land ring is removed along that corridor and its floor gradually descends from the lagoon into the surrounding ocean.
 
 ## Reef shelf
 
-The shelf starts outside the outer beach and descends toward the deep-ocean floor over a broad horizontal distance. The previous hard density terraces are replaced by two much smaller and wider transitions. Their contribution is limited to about one block each, rather than a sequence of abrupt steps.
+The shelf starts outside the outer beach and descends toward the deep-ocean floor over a broad horizontal distance. The previous hard density terraces are replaced by two much smaller and wider transitions. Their contributions are about 1.5 and 1.2 blocks, with wider gradients rather than abrupt steps.
 
 The shelf remains local to an atoll. It does not turn the entire world into one continuous shallow platform.
 

@@ -22,9 +22,16 @@ EXPECTED_OCEAN_BIOMES = {
 
 LEGACY_GENERATION_PATHS = (
     RESOURCES / "data" / "islands" / "worldgen" / "biome",
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "basic_terrain.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tiki_terrain.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tropical_terrain.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "basic_archipelago.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tiki_archipelago.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tropical_archipelago.json",
     RESOURCES / "data" / "islands" / "worldgen" / "noise",
-    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings",
+    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "basic.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "tiki.json",
+    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "tropical.json",
 )
 
 
@@ -80,8 +87,8 @@ def main():
         print(f"Copied {len(feature_files)} original Atoll feature JSON files.")
         print(f"Copied {len(biome_files)} original Minecraft ocean biome JSON files.")
         print("Copied original Atoll pack.mcmeta byte-for-byte.")
-        print("Preserved Basic, Tropical and Tiki world-preset wrappers.")
-        print("Removed obsolete custom biome and noise-generation resources.")
+        print("Preserved the custom ocean_overworld noise settings and density functions.")
+        print("Removed only obsolete legacy terrain files and custom biome copies.")
 
 
 if __name__ == "__main__":

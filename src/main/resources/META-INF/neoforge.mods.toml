@@ -6,11 +6,11 @@ showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.21.1-1.0.5"
+version="1.21.1-1.0.6"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Ocean-focused island presets with Atoll tropical island geometry with chunk-level rarity control.
+Ocean-focused island presets with original Atoll placement features and a separate sparse Tiki terrain mask.
 '''
 
 [[dependencies.islands]]

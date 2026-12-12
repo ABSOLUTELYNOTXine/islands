@@ -1,0 +1,18 @@
+name: Export Atoll source ZIP
+on:
+  push:
+    branches:
+      - analysis/export-atoll-source-zip
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atoll-source-zip
+          path: atoll.zip
+          if-no-files-found: error
+          retention-days: 1

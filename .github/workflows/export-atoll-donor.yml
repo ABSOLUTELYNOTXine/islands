@@ -1,0 +1,18 @@
+name: Export Atoll donor JAR
+on:
+  push:
+    branches:
+      - analysis/export-atoll-donor
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atoll-donor-jar
+          path: atoll.jar
+          if-no-files-found: error
+          retention-days: 1

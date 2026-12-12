@@ -64,7 +64,7 @@ def main() -> int:
     require(90 <= initial.get("shelf_width", 0) <= 135, "Outer shelf must remain broad but not inflate the atoll footprint")
     require(14 <= initial.get("channel_half_width", 0) <= 19, "Passages must be broad, not narrow cracks")
     require("PASSAGE_FLOOR = 62.0" in java, "Passage floor must leave exactly one block of water at sea level 63")
-    require("sandbarMask" in java and "passageFloor + sandbarMask" in java, "Passages must contain occasional shallow sand bars")
+    require("sandbarMask" in java and "PASSAGE_FLOOR + sandbarMask * 1.5" in java, "Passages must contain occasional shallow sand bars")
     require("smoothstep(outerRadius - 3.0, outerRadius + 30.0" in java, "Passages must ease into the outer reef shelf")
     require("hasOppositeExit" in java and "channelRayMask" in java, "Atolls must generate one or two natural passages")
     require("layoutNoise.compute(" in java and java.count("layoutNoise.compute(") == 1, "Atoll layout noise must be sampled once per density evaluation")

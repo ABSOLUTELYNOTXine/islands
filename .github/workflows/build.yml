@@ -23,7 +23,7 @@ jobs:
       - name: Restore byte-identical original Atoll resources
         run: python tools/import_atoll_worldgen.py
 
-      - name: Validate grouped archipelagos and carver-free ocean biomes
+      - name: Validate vanilla terrain fallback and carver-free ocean biomes
         run: python tools/validate_worldgen.py
 
       - name: Set up Java 21
@@ -36,10 +36,10 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
-          jar --create --file build/islands-1.21.1-1.1.1.jar -C src/main/resources .
+          jar --create --file build/islands-1.21.1-1.1.2.jar -C src/main/resources .
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: islands-1.21.1-1.1.1
-          path: build/islands-1.21.1-1.1.1.jar
+          name: islands-1.21.1-1.1.2
+          path: build/islands-1.21.1-1.1.2.jar

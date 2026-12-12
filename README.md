@@ -1,59 +1,46 @@
 # Islands
 
-A NeoForge 1.21.1 mod combining the original Atoll island features with three sparse ocean-archipelago presets.
-
-## Original Atoll resources
-
-The donor is `atoll.jar` in this repository. The importer copies these files without changing their bytes:
-
-- 10 configured features and 11 placed features under `data/atoll/worldgen`.
-- All 9 original ocean biome definitions under `data/minecraft/worldgen/biome`.
-- The original `pack.mcmeta`.
-
-The validator compares every imported resource byte-for-byte against the donor archive.
+NeoForge 1.21.1 mod that ports the original Atoll island features into three ocean world presets.
 
 ## World types
 
-- **Basic:** all 9 ocean biome variants.
-- **Tropical:** deep lukewarm, lukewarm and warm ocean only.
+- **Basic:** all nine ocean biomes.
+- **Tropical:** deep lukewarm, lukewarm and warm ocean.
 - **Tiki:** warm ocean only.
 
-The presets now use `islands:` ocean biome copies. These retain the original Atoll biome features, spawners, effects and settings, but have air carvers disabled.
+Presets use custom `islands:` ocean biome copies. They preserve original Atoll features, spawners and effects, while disabling all air carvers.
 
-## Sparse archipelago layout
+## Terrain profile (1.1.1)
 
-The terrain density function now combines three scales:
+Version 1.1.0 had a broken terrain profile: its custom continentalness output stayed between -0.225 and -0.15, which is still the ocean/coast band. It could not create the intended land elevation, leaving shallow underwater terrain. The original Atoll features then appeared on the seabed, producing the gravel/coral patches instead of islands.
 
-- A low-frequency group envelope decides where an archipelago can exist.
-- A medium-scale field shapes one or two larger main islands.
-- A smaller field adds several lower satellite islands around the main landmass.
+Version 1.1.1 replaces that setup with a direct vertical density profile:
 
-The group envelope uses Minecraft's continentalness noise at `xz_scale: 0.30`, corresponding to a broad spatial wavelength of roughly 1,700 blocks in the source noise. Thresholding that field aims for archipelago groups with roughly 600+ blocks of open ocean between group centers, while keeping each group locally connected.
+- Open ocean floor sits well below sea level.
+- A low-frequency continentalness mask limits archipelago group locations.
+- A medium-scale ridge spline forms the main islands.
+- A smaller-scale ridge spline adds satellite islands.
+- The elevation curve is calibrated so main island tops form near Y=70–75, close to the Y=65–76 band used by original Atoll surface features. Sea level remains Y=63.
 
-**Spacing caveat:** this is a continuous noise field, not a hard geometric exclusion grid. Its exact nearest-neighbour distance can vary with world seed; it is tuned around the requested 600-block spacing, but it cannot mathematically guarantee that no two groups will ever appear closer. A strict guaranteed radius would require deterministic region/structure placement rather than density noise alone.
-
-The original Atoll feature files are unchanged. They continue to handle their original surface dressing and vegetation on generated island terrain.
+The field is tuned for sparse groups and around 600+ blocks of open water between group centers. Noise generation cannot guarantee that exact minimum for every seed; a strict exclusion radius requires deterministic region/structure placement.
 
 ## Caves and canyons
 
-The custom ocean biome variants have an empty `carvers.air` list, disabling underwater cave/canyon carvers, including ravines. The ocean noise settings also redirect the cave-entrance density function to a constant zero, preventing noise-based cave entrances from opening onto the surface.
+The custom ocean biome variants have an empty `carvers.air` list. The direct terrain density profile also excludes the vanilla noise-cave functions. This prevents underwater cave/canyon carving and surface-open noise caves, but it also means enclosed vanilla noise caves are absent in these presets.
 
-The remaining underground cave density functions are retained, so enclosed underground cave pockets can still form without surface entrances. The original `minecraft:` Atoll biome files remain untouched and byte-identical to the donor.
+## Donor and validation
 
-## Source and validation
+The donor archive is `atoll.jar`. The importer and validator ensure that all 21 original Atoll configured/placed feature files, all nine original Minecraft ocean biome files, and `pack.mcmeta` remain byte-identical to the donor.
 
-- Donor: `atoll.jar`
-- Donor SHA-256: `3bb2641f41015a148d005f7b9947c89053d6879caa7b3dadcaa26b1d4ec985d7`
-- Minecraft Java Edition 1.21.1
+- Minecraft Java 1.21.1
 - NeoForge 21.1.x
 - Java 21
-- NeoForge `lowcodefml` data/resource-pack mod
 
-Run the importer and validator:
+Run locally:
 
 ```powershell
 python tools/import_atoll_worldgen.py
 python tools/validate_worldgen.py
 ```
 
-GitHub Actions validates the Atoll resource parity, sparse terrain references, custom biome variants and preset registration, then packages the JAR on `windows-2022`. CI does not replace an in-game terrain test.
+GitHub Actions validates the resource data and packages the JAR on Windows. Passing CI proves JSON/resource packaging, not the visual result; a fresh in-game world is still required for terrain verification.

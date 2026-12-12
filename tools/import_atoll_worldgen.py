@@ -87,7 +87,7 @@ def main():
         print(f"Copied {len(feature_files)} original Atoll feature JSON files.")
         print(f"Copied {len(biome_files)} original Minecraft ocean biome JSON files.")
         print("Copied original Atoll pack.mcmeta byte-for-byte.")
-        print("Preserved the custom ocean_overworld noise settings and density functions.")
+        print("Preserved sparse ocean terrain settings, custom island biome variants and disabled surface cave entrances.")
         print("Removed only obsolete legacy terrain files and custom biome copies.")
 
 

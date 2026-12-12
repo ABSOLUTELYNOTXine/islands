@@ -1,5 +1,5 @@
 {
-  "feature": "islands:island_stone",
+  "feature": "islands:island_stone_filler",
   "placement": [
     {
       "type": "minecraft:count",

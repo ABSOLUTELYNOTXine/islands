@@ -39,10 +39,10 @@
       "atoll": {
         "type": "islands:atoll_surface",
         "spacing": 320,
-        "base_radius": 50,
-        "radius_variation": 4,
+        "base_radius": 45,
+        "radius_variation": 1.5,
         "ring_width": 30,
-        "ring_width_variation": 3,
+        "ring_width_variation": 1.5,
         "land_height": 76,
         "lagoon_floor": 58,
         "ocean_floor": 20,
@@ -66,7 +66,7 @@
           "xz_scale": 1,
           "y_scale": 0
         },
-        "channel_half_width": 7
+        "channel_half_width": 7.5
       }
     },
     "erosion": 0,
@@ -75,10 +75,10 @@
     "initial_density_without_jaggedness": {
       "type": "islands:atoll_surface",
       "spacing": 320,
-      "base_radius": 50,
-      "radius_variation": 4,
+      "base_radius": 45,
+      "radius_variation": 1.5,
       "ring_width": 30,
-      "ring_width_variation": 3,
+      "ring_width_variation": 1.5,
       "land_height": 76,
       "lagoon_floor": 58,
       "ocean_floor": 20,
@@ -102,15 +102,15 @@
         "xz_scale": 1,
         "y_scale": 0
       },
-      "channel_half_width": 7
+      "channel_half_width": 7.5
     },
     "final_density": {
       "type": "islands:atoll_surface",
       "spacing": 320,
-      "base_radius": 50,
-      "radius_variation": 4,
+      "base_radius": 45,
+      "radius_variation": 1.5,
       "ring_width": 30,
-      "ring_width_variation": 3,
+      "ring_width_variation": 1.5,
       "land_height": 76,
       "lagoon_floor": 58,
       "ocean_floor": 20,
@@ -134,7 +134,7 @@
         "xz_scale": 1,
         "y_scale": 0
       },
-      "channel_half_width": 7
+      "channel_half_width": 7.5
     },
     "vein_toggle": 0,
     "vein_ridged": 0,

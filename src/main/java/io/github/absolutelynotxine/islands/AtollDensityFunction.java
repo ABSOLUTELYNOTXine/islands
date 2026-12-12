@@ -30,15 +30,15 @@ public record AtollDensityFunction(
 
     public static final MapCodec<AtollDensityFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.intRange(280, 400).optionalFieldOf("spacing", 320).forGetter(AtollDensityFunction::spacing),
-            Codec.doubleRange(42.0, 60.0).optionalFieldOf("base_radius", 50.0).forGetter(AtollDensityFunction::baseRadius),
-            Codec.doubleRange(1.0, 8.0).optionalFieldOf("radius_variation", 4.0).forGetter(AtollDensityFunction::radiusVariation),
+            Codec.doubleRange(40.0, 50.0).optionalFieldOf("base_radius", 45.0).forGetter(AtollDensityFunction::baseRadius),
+            Codec.doubleRange(0.5, 4.0).optionalFieldOf("radius_variation", 1.5).forGetter(AtollDensityFunction::radiusVariation),
             Codec.doubleRange(25.0, 35.0).optionalFieldOf("ring_width", 30.0).forGetter(AtollDensityFunction::ringWidth),
-            Codec.doubleRange(0.0, 5.0).optionalFieldOf("ring_width_variation", 3.0).forGetter(AtollDensityFunction::ringWidthVariation),
+            Codec.doubleRange(0.0, 3.0).optionalFieldOf("ring_width_variation", 1.5).forGetter(AtollDensityFunction::ringWidthVariation),
             Codec.doubleRange(68.0, 88.0).optionalFieldOf("land_height", 76.0).forGetter(AtollDensityFunction::landHeight),
             Codec.doubleRange(56.0, 60.0).optionalFieldOf("lagoon_floor", 58.0).forGetter(AtollDensityFunction::lagoonFloor),
             Codec.doubleRange(0.0, 32.0).optionalFieldOf("ocean_floor", 20.0).forGetter(AtollDensityFunction::oceanFloor),
             Codec.doubleRange(60.0, 90.0).optionalFieldOf("shelf_width", 75.0).forGetter(AtollDensityFunction::shelfWidth),
-            Codec.doubleRange(5.0, 9.0).optionalFieldOf("channel_half_width", 7.0).forGetter(AtollDensityFunction::channelHalfWidth),
+            Codec.doubleRange(5.0, 10.0).optionalFieldOf("channel_half_width", 7.5).forGetter(AtollDensityFunction::channelHalfWidth),
             Codec.LONG.optionalFieldOf("seed", 913746251L).forGetter(AtollDensityFunction::seed),
             DensityFunction.DIRECT_CODEC.fieldOf("layout_noise").forGetter(AtollDensityFunction::layoutNoise),
             DensityFunction.DIRECT_CODEC.fieldOf("shape_noise").forGetter(AtollDensityFunction::shapeNoise),
@@ -106,12 +106,12 @@ public record AtollDensityFunction(
 
         double outerRadius = baseRadius
                 + centered(random(cell.seed ^ 0x3C6EF372FE94F82BL)) * radiusVariation
-                + shape * 2.0
-                + detail * 1.0;
+                + shape * 1.25
+                + detail * 0.6;
 
         double widthNoise = centered(random(cell.seed ^ 0xA54FF53A5F1D36F1L));
         double localRingWidth = ringWidth + widthNoise * ringWidthVariation;
-        double innerEdge = outerRadius - localRingWidth + shape * 0.8 + detail * 0.4;
+        double innerEdge = outerRadius - localRingWidth + shape * 0.5 + detail * 0.25;
 
         double shoreWidth = Math.max(4.0, localRingWidth * 0.16);
         double lagoonSurface = lagoonFloor + detail * 0.20;
@@ -146,16 +146,16 @@ public record AtollDensityFunction(
         boolean hasOppositeExit = random(cellSeed ^ 0xA4093822299F31D0L) < 0.78;
         double oppositeSkew = (random(cellSeed ^ 0x082EFA98EC4E6C89L) - 0.5) * 0.12;
         double phase = random(cellSeed ^ 0x452821E638D01377L) * TWO_PI;
-        double widthJitter = centered(random(cellSeed ^ 0xBE5466CF34E90C6CL)) * 2.0;
+        double widthJitter = centered(random(cellSeed ^ 0xBE5466CF34E90C6CL)) * 2.5;
         double startRadius = innerEdge - shoreWidth;
         if (distance < startRadius) {
             return 0.0;
         }
 
-        double firstHalfWidth = Math.max(5.0, Math.min(9.0, channelHalfWidth + widthJitter));
+        double firstHalfWidth = Math.max(5.0, Math.min(10.0, channelHalfWidth + widthJitter));
         double mask = channelRayMask(dx, dz, exitAngle, phase, firstHalfWidth, startRadius, shape, detail);
         if (hasOppositeExit) {
-            double secondHalfWidth = Math.max(5.0, Math.min(9.0, channelHalfWidth - widthJitter));
+            double secondHalfWidth = Math.max(5.0, Math.min(10.0, channelHalfWidth - widthJitter));
             mask = Math.max(mask, channelRayMask(dx, dz, exitAngle + Math.PI + oppositeSkew, phase + 1.7, secondHalfWidth, startRadius, shape, detail));
         }
         return mask;
@@ -180,13 +180,13 @@ public record AtollDensityFunction(
         boolean hasOppositeExit = random(cellSeed ^ 0xA4093822299F31D0L) < 0.78;
         double oppositeSkew = (random(cellSeed ^ 0x082EFA98EC4E6C89L) - 0.5) * 0.12;
         double phase = random(cellSeed ^ 0x452821E638D01377L) * TWO_PI;
-        double widthJitter = centered(random(cellSeed ^ 0xBE5466CF34E90C6CL)) * 2.0;
+        double widthJitter = centered(random(cellSeed ^ 0xBE5466CF34E90C6CL)) * 2.5;
         double startRadius = innerEdge - shoreWidth;
 
-        double firstHalfWidth = Math.max(5.0, Math.min(9.0, channelHalfWidth + widthJitter));
+        double firstHalfWidth = Math.max(5.0, Math.min(10.0, channelHalfWidth + widthJitter));
         double mask = channelSandbarRayMask(dx, dz, exitAngle, phase, firstHalfWidth, startRadius, cellSeed, 0L);
         if (hasOppositeExit) {
-            double secondHalfWidth = Math.max(5.0, Math.min(9.0, channelHalfWidth - widthJitter));
+            double secondHalfWidth = Math.max(5.0, Math.min(10.0, channelHalfWidth - widthJitter));
             mask = Math.max(mask, channelSandbarRayMask(dx, dz, exitAngle + Math.PI + oppositeSkew, phase + 1.7, secondHalfWidth, startRadius, cellSeed, 1L));
         }
         return mask;

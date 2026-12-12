@@ -5,13 +5,13 @@
 The PNG on the repository `main` branch is the visual reference. The previous implementation was far too large: it used a 190-256 block outer diameter, a 42-block land rim and a 32-block clear passage. Those dimensions are retired.
 
 The new target is a compact atoll:
-- outer radius around 50 blocks, with moderate seed-based variation;
-- outer diameter usually around 90-110 blocks;
+- outer radius around 45 blocks, with small seed-based variation;
+- outer diameter generally around 85-95 blocks;
 - the full land rim is 25-35 blocks wide;
-- a curved quarter of the rim is roughly 70-80 blocks long at this radius;
+- in the common two-opposite-outlet layout, each remaining land arc is approximately 70-80 blocks long between the channel edges;
 - centres are about 320 blocks apart, leaving open deep water between local reef shelves.
 
-The ring is not a perfect circle. Broad and fine noise deform both shores, while each world seed changes the position and proportions of the atoll cells.
+The segment length is derived from the middle of the rim: half its circumference, minus the width of the two radial openings. It is not guessed from the outer diameter. The ring is not a perfect circle. Broad and fine noise deform both shores, while each world seed changes the position and proportions of the atoll cells.
 
 ## Lagoon and land
 

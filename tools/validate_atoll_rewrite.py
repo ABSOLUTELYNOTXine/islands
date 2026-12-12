@@ -56,14 +56,14 @@ def main() -> int:
     require(spawn_range[0] >= 0.85, "Tiki spawn search must prefer the dry ring")
 
     require(280 <= initial.get("spacing", 0) <= 400, "Atoll spacing must retain compact separation")
-    require(42 <= initial.get("base_radius", 0) <= 60, "Atoll radius must remain at the compact reference scale")
-    require(initial.get("radius_variation", 999) <= 8, "Atoll sizes must vary only moderately around the compact reference scale")
+    require(40 <= initial.get("base_radius", 0) <= 50, "Atoll radius must match the 70-80 block land-segment target")
+    require(initial.get("radius_variation", 999) <= 4, "Atoll sizes must vary only moderately around the compact reference scale")
     require(25 <= initial.get("ring_width", 0) <= 35, "The land rim must remain 25 to 35 blocks wide")
     require(56 <= initial.get("lagoon_floor", 999) <= 60, "Lagoon floor must retain shallow water")
     require(initial.get("land_height", 0) > 63, "Atoll ring must emerge above sea level")
     require(initial.get("ocean_floor", 999) <= 24 and initial.get("ocean_floor", 999) < initial.get("lagoon_floor", 0) - 24, "Outer ocean must be substantially deeper than lagoon")
     require(60 <= initial.get("shelf_width", 0) <= 90, "Outer shelf must stay smooth without inflating the atoll footprint")
-    require(5 <= initial.get("channel_half_width", 0) <= 9, "Passage clear width must stay around 10 to 18 blocks")
+    require(5 <= initial.get("channel_half_width", 0) <= 10, "Passage clear width must stay around 10 to 20 blocks")
     require("PASSAGE_FLOOR = 62.0" in java, "Passage floor must leave exactly one block of water at sea level 63")
     require("sandbarMask" in java and "PASSAGE_FLOOR + sandbarMask * 1.0" in java and "channelSandbarRayMask" in java, "Passages must contain sparse, compact sand obstacles")
     require("smoothstep(outerRadius - 2.0, outerRadius + 22.0" in java, "Passages must ease into the outer reef shelf")
@@ -100,7 +100,7 @@ def main() -> int:
     biomes = {entry.get("biome") for entry in generator.get("biome_source", {}).get("biomes", [])}
     require(biomes == {"islands:tiki_lagoon", "islands:tiki_reef"}, "Tiki must use Lagoon and Reef biomes")
     require("islands:tiki" in normal.get("values", []) and "islands:tiki_atolls" not in normal.get("values", []), "Keep the existing Tiki preset ID")
-    print("Validated compact Tiki atolls, 25-35 block rim, one/two 10-18 block passages with sparse sand obstacles, custom spheroid jungle trees, lagoon, softened reef shelf and vanilla dimensions.")
+    print("Validated compact Tiki atolls, 25-35 block rim, two-exit land arcs around 70-80 blocks and 10-20 block passages with sparse sand obstacles, custom spheroid jungle trees, lagoon, softened reef shelf and vanilla dimensions.")
     return 0
 
 

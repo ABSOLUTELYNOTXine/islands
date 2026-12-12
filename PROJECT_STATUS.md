@@ -12,10 +12,10 @@
 
 The old large-scale Tiki ring has been reduced to a compact geometry based on the PNG stored on `main`.
 
-- Outer radius is approximately 50 blocks with moderate variation.
-- Outer diameter is generally around 90-110 blocks.
+- Outer radius is approximately 45 blocks with small variation.
+- Outer diameter is generally around 85-95 blocks.
 - Land rim target is 25-35 blocks wide.
-- A quarter of the ring is approximately 70-80 blocks along its arc.
+- With two opposite passages, each remaining land arc is approximately 70-80 blocks long between the passage edges.
 - Atoll centres are about 320 blocks apart.
 - Lagoon floor is near Y=58, land is near Y=76, sea level is Y=63 and deep ocean floor is near Y=20.
 - The external reef shelf is about 75 blocks wide and its remaining two ledges are softened and reduced.

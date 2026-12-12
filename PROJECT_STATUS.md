@@ -16,13 +16,13 @@ The function:
 - chooses a deterministic jittered grid cell for each horizontal position, with per-world variation sampled from the Minecraft noise system;
 - varies outer radius and ring width per cell;
 - adds broad and fine world-seeded noise to the ring edges;
-- builds a lagoon floor near Y=58 and a land ring around Y=76;
+- builds a lagoon floor near Y=58, an outer ocean floor near Y=20 and a land ring around Y=76;
 - creates one outlet or two near-opposite outlets;
 - bends the outlets slightly instead of producing perfectly straight cuts;
 - blends the inner shore, outer shore and surrounding shelf;
-- keeps two small, softened ledges in the external shelf.
+- keeps two softened external-shelf ledges of about 1.5 and 1.2 blocks with widened transitions.
 
-The new preset is `islands:tiki_atolls`. A separate `islands:atoll_continents` density type samples the terrain profile at a fixed reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, and the normal world-preset tag no longer exposes the legacy `islands:tiki` generator.
+The new preset is `islands:tiki_atolls`. A separate `islands:atoll_continents` density type samples the terrain profile at the fixed Y=30 reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, and the normal world-preset tag no longer exposes the legacy `islands:tiki` generator.
 
 ## Retained source material
 

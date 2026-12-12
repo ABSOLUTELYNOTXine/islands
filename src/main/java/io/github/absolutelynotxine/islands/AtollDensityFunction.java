@@ -34,7 +34,7 @@ public record AtollDensityFunction(
             Codec.doubleRange(2.0, 20.0).optionalFieldOf("ring_width_variation", 12.0).forGetter(AtollDensityFunction::ringWidthVariation),
             Codec.doubleRange(68.0, 88.0).optionalFieldOf("land_height", 76.0).forGetter(AtollDensityFunction::landHeight),
             Codec.doubleRange(56.0, 60.0).optionalFieldOf("lagoon_floor", 58.0).forGetter(AtollDensityFunction::lagoonFloor),
-            Codec.doubleRange(-48.0, -8.0).optionalFieldOf("ocean_floor", -34.0).forGetter(AtollDensityFunction::oceanFloor),
+            Codec.doubleRange(-48.0, 32.0).optionalFieldOf("ocean_floor", 20.0).forGetter(AtollDensityFunction::oceanFloor),
             Codec.doubleRange(180.0, 420.0).optionalFieldOf("shelf_width", 280.0).forGetter(AtollDensityFunction::shelfWidth),
             Codec.doubleRange(12.0, 36.0).optionalFieldOf("channel_width", 19.0).forGetter(AtollDensityFunction::channelWidth),
             Codec.LONG.optionalFieldOf("seed", 913746251L).forGetter(AtollDensityFunction::seed),
@@ -122,8 +122,8 @@ public record AtollDensityFunction(
         double shelfTransition = smoothstep(outerRadius + 4.0, outerRadius + shelfWidth, distance);
 
         double shelfSurface = lerp(lagoonSurface, oceanFloor, shelfTransition);
-        double firstLedge = smoothstep(outerRadius + shelfWidth * 0.18, outerRadius + shelfWidth * 0.27, distance) * 0.9;
-        double secondLedge = smoothstep(outerRadius + shelfWidth * 0.54, outerRadius + shelfWidth * 0.66, distance) * 0.7;
+        double firstLedge = smoothstep(outerRadius + shelfWidth * 0.14, outerRadius + shelfWidth * 0.27, distance) * 1.5;
+        double secondLedge = smoothstep(outerRadius + shelfWidth * 0.54, outerRadius + shelfWidth * 0.74, distance) * 1.2;
         shelfSurface -= firstLedge + secondLedge;
 
         double surface = lerp(lagoonSurface, landSurface, innerTransition);

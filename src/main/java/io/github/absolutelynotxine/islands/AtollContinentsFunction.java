@@ -14,7 +14,7 @@ public record AtollContinentsFunction(DensityFunction atoll) implements DensityF
 
     @Override
     public double compute(FunctionContext context) {
-        double value = atoll.compute(new SinglePointContext(context.blockX(), 0, context.blockZ()));
+        double value = atoll.compute(new SinglePointContext(context.blockX(), 30, context.blockZ()));
         return Math.max(-1.0, Math.min(1.0, value));
     }
 

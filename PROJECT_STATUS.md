@@ -7,19 +7,24 @@
 - Java 21
 - NeoForge lowcodefml data/resource-pack mod
 
-## Tiki tropical island revision
+## Tiki island frequency correction
 
-- Original Atoll has no Tiki world preset or separate Tiki terrain generator.
-- Its tropical `warm_ocean` feature flow uses `island_grass`, a disk with radius 4–8 and half-height 2, plus tropical vegetation: 45% jungle tree, 25% jungle bush, default jungle grass.
-- Both Tiki biomes now use the same stage-6 and stage-9 feature layout as the Atoll tropical warm-ocean biome.
-- A Tiki-only placed-feature wrapper reuses the original `island_grass` configured feature, makes 3 attempts per chunk, and filters to sand only.
-- Tiki no longer references `island_dirt`, `island_terracotta`, `island_terracotta_filler`, `beach_sand` or lukewarm vegetation.
-- Its island mask uses a higher threshold and smaller scale to make islands smaller and rarer; it has no rare-large or coastline-detail noise layer.
-- Tiki Lagoon/Reef biome IDs were added to the warm-ocean surface rule so their raised surfaces use sand before the Atoll disk feature runs.
+The previous Tiki wrapper incorrectly changed the original Atoll placed-feature count from 50 to 3, and changed its block filter. This reduced the number of overlapping disk placements and made islands appear as tiny patches. That was the wrong way to make islands rare.
+
+The new Tiki placement restores the original Atoll tropical island chain in full:
+
+- Original `island_grass` configured disk: radius 4–8, half-height 2.
+- Original placed-feature count: 50 attempts.
+- Original in-square, ocean-floor heightmap, Y offset, block filter, absolute height range Y=65–76 and biome check.
+- No changes to the original placement chain.
+
+The only additional Tiki modifier is `minecraft:rarity_filter` with chance 8, inserted before the original chain. It gates the island group by chunk; it does not change the island size or the number of placements in an eligible chunk. Approximately one in eight chunks passes this filter.
+
+Tiki biomes continue to use the Atoll tropical vegetation stage and do not include the separate white-terracotta or lukewarm island features.
 
 ## Other generation
 
-- Basic and Tropical retain their current compact island masks and rare-large-island layers.
+- Basic and Tropical retain their compact island masks and rare-large-island layers.
 - All eleven custom biomes have empty air-carver lists.
 - The three terrain density functions avoid vanilla cave and continental density-function references.
 
@@ -27,7 +32,7 @@
 
 - Donor: `ABSOLUTELYNOTXine/islands/main/atoll.jar`.
 - Ten original configured features and eleven original placed features remain intact.
-- One extra Tiki-specific placed feature controls rarity while reusing the donor's original configured island disk.
-- Static validation checks the Tiki feature stages against the Atoll tropical warm-ocean stages, verifies the disk geometry, excludes white terracotta from Tiki placement and checks surface-rule coverage.
+- The Tiki wrapper is validated against the original Atoll `island_grass` placement chain; the only allowed difference is the first 1-in-8 chunk rarity filter.
+- Validation checks original disk radius, half-height, count 50, and all original placement modifiers.
 
-A successful CI build verifies static resources and packaging. A fresh in-game test is still required to verify actual Tiki island frequency and footprint.
+A successful CI build verifies static resources and packaging. A fresh in-game Tiki world is required to verify the final island frequency.

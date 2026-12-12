@@ -10,7 +10,7 @@ Three world-seeded Minecraft noise fields control per-cell variation, broad coas
 
 A jittered grid places one atoll centre per large cell. The cell noise gives each atoll a repeatable radius, ring width, orientation, passage count and noise phases. Neighbouring atolls are separated by deeper ocean gaps while their outer shelves remain broad.
 
-The outer and inner ring edges combine low-frequency and fine noise. This avoids a perfect circle without turning the atoll into unrelated blobs. The ring width varies from cell to cell.
+The outer and inner ring edges combine low-frequency and fine noise. This avoids a perfect circle without turning the atoll into unrelated blobs. The ring width varies from cell to cell around an 88-block default. Inner and outer shore transitions each span roughly one quarter of the local ring width, leaving a broad but clearly defined land rim between them.
 
 ## Lagoon
 

@@ -30,7 +30,7 @@ public record AtollDensityFunction(
             Codec.intRange(1024, 4096).optionalFieldOf("spacing", 1408).forGetter(AtollDensityFunction::spacing),
             Codec.doubleRange(160.0, 320.0).optionalFieldOf("base_radius", 218.0).forGetter(AtollDensityFunction::baseRadius),
             Codec.doubleRange(4.0, 48.0).optionalFieldOf("radius_variation", 26.0).forGetter(AtollDensityFunction::radiusVariation),
-            Codec.doubleRange(48.0, 112.0).optionalFieldOf("ring_width", 74.0).forGetter(AtollDensityFunction::ringWidth),
+            Codec.doubleRange(48.0, 112.0).optionalFieldOf("ring_width", 88.0).forGetter(AtollDensityFunction::ringWidth),
             Codec.doubleRange(2.0, 20.0).optionalFieldOf("ring_width_variation", 12.0).forGetter(AtollDensityFunction::ringWidthVariation),
             Codec.doubleRange(68.0, 88.0).optionalFieldOf("land_height", 76.0).forGetter(AtollDensityFunction::landHeight),
             Codec.doubleRange(56.0, 60.0).optionalFieldOf("lagoon_floor", 58.0).forGetter(AtollDensityFunction::lagoonFloor),
@@ -113,7 +113,7 @@ public record AtollDensityFunction(
         double localRingWidth = ringWidth + widthNoise * ringWidthVariation;
         double innerEdge = outerRadius - localRingWidth + shape * 4.0 + detail * 2.0;
 
-        double shoreWidth = Math.max(10.0, localRingWidth * 0.18);
+        double shoreWidth = Math.max(18.0, localRingWidth * 0.25);
         double lagoonSurface = lagoonFloor + detail * 0.20;
         double landSurface = landHeight + shape * 1.7 + detail * 0.7;
 

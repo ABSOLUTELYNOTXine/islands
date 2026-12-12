@@ -14,7 +14,7 @@ The former Tiki two-scale island-group density field is retained only as legacy 
 
 The function:
 - chooses a deterministic jittered grid cell for each horizontal position, with per-world variation sampled from the Minecraft noise system;
-- varies outer radius and ring width per cell;
+- varies outer radius and ring width per cell; the default ring is about 88 blocks thick before coastline transitions;
 - adds broad and fine world-seeded noise to the ring edges;
 - builds a lagoon floor near Y=58, an outer ocean floor near Y=20 and a land ring around Y=76;
 - creates one outlet or two near-opposite outlets;

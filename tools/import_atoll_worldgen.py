@@ -16,14 +16,14 @@ BIOME_ALIASES = {
 
 def parse_source_json(raw):
     text = raw.decode("utf-8")
-    text = re.sub(r",\\s*([}\\]])", r"\\1", text)
+    text = re.sub(r",\s*([}\]])", r"\1", text)
     return json.loads(text)
 
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps(value, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 

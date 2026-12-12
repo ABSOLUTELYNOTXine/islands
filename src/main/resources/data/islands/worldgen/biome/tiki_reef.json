@@ -85,7 +85,8 @@
       "minecraft:warm_ocean_vegetation",
       "minecraft:seagrass_warm",
       "minecraft:sea_pickle",
-      "islands:vegetation_tropical"
+      "islands:vegetation_tropical",
+      "islands:vegetation_lukewarm"
     ],
     [
       "minecraft:freeze_top_layer"

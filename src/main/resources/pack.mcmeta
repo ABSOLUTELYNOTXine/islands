@@ -1,6 +1,6 @@
 {
-  "pack": {
-    "description": "Islands ocean world presets and Atoll-derived archipelagos",
-    "pack_format": 48
-  }
+    "pack": {
+        "description": "turns land in oceans into mini islands",
+        "pack_format":48
+    }
 }

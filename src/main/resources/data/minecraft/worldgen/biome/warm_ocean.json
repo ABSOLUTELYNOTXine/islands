@@ -1,19 +1,25 @@
 {
   "carvers": {
-    "air": []
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
   },
   "downfall": 0.5,
   "effects": {
     "fog_color": 12638463,
+    "foliage_color": 6337076,
+    "grass_color": 8833614,
     "mood_sound": {
       "block_search_extent": 8,
-      "offset": 2,
+      "offset": 2.0,
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000
     },
     "sky_color": 8103167,
-    "water_color": 4020182,
-    "water_fog_color": 329011
+    "water_color": 4445678,
+    "water_fog_color": 270131
   },
   "features": [
     [],
@@ -59,7 +65,8 @@
       "minecraft:underwater_magma",
       "minecraft:disk_sand",
       "minecraft:disk_clay",
-      "minecraft:disk_gravel"
+      "minecraft:disk_gravel",
+      "atoll:island_grass"
     ],
     [],
     [
@@ -70,14 +77,15 @@
       "minecraft:glow_lichen",
       "minecraft:trees_water",
       "minecraft:flower_default",
-      "minecraft:patch_grass_badlands",
+      "minecraft:patch_grass_jungle",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_pumpkin",
-      "minecraft:seagrass_deep_cold",
-      "minecraft:seagrass_simple",
-      "minecraft:kelp_cold"
+      "minecraft:warm_ocean_vegetation",
+      "minecraft:seagrass_warm",
+      "minecraft:sea_pickle",
+      "atoll:vegetation_tropical"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -95,9 +103,40 @@
       }
     ],
     "axolotls": [],
-    "creature": [],
+    "creature": [
+        {
+        "type": "minecraft:chicken",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 100
+      },
+      {
+        "type": "minecraft:pig",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 100
+      },
+      {
+        "type": "minecraft:parrot",
+        "maxCount": 6,
+        "minCount": 4,
+        "weight": 200
+      },
+      {
+        "type": "minecraft:turtle",
+        "maxCount": 6,
+        "minCount": 2,
+        "weight": 50
+      }
+      ],
     "misc": [],
     "monster": [
+      {
+        "type": "minecraft:drowned",
+        "maxCount": 1,
+        "minCount": 1,
+        "weight": 5
+      },
       {
         "type": "minecraft:spider",
         "maxCount": 4,
@@ -145,12 +184,6 @@
         "maxCount": 1,
         "minCount": 1,
         "weight": 5
-      },
-      {
-        "type": "minecraft:drowned",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
       }
     ],
     "underground_water_creature": [
@@ -163,24 +196,30 @@
     ],
     "water_ambient": [
       {
-        "type": "minecraft:cod",
-        "maxCount": 6,
-        "minCount": 3,
+        "type": "minecraft:pufferfish",
+        "maxCount": 3,
+        "minCount": 1,
         "weight": 15
       },
       {
-        "type": "minecraft:salmon",
-        "maxCount": 5,
-        "minCount": 1,
-        "weight": 15
+        "type": "minecraft:tropical_fish",
+        "maxCount": 8,
+        "minCount": 8,
+        "weight": 25
       }
     ],
     "water_creature": [
       {
         "type": "minecraft:squid",
         "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:dolphin",
+        "maxCount": 2,
         "minCount": 1,
-        "weight": 3
+        "weight": 2
       }
     ]
   },

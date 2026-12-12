@@ -1,9 +1,10 @@
 plugins {
-    id 'java'
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
-group = 'io.github.absolutelynotxine'
-version = '1.0.0'
+version = mod_version
+group = mod_group_id
 
 base {
     archivesName = 'islands-neoforge-1.21.1'
@@ -15,24 +16,54 @@ java {
     }
 }
 
+neoForge {
+    version = neo_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'islands'
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'islands'
+        }
+    }
+
+    mods {
+        islands {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
 def resourcesTarGz = layout.projectDirectory.file('resources/worldgen-resources.tar.gz')
 def resourcesOverridesTarGz = layout.projectDirectory.file('resources/worldgen-overrides.tar.gz')
+def generatedWorldgenResources = layout.buildDirectory.dir('generated/merged-worldgen-resources')
 
-tasks.named('processResources') {
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+def mergeWorldgenResources = tasks.register('mergeWorldgenResources', Sync) {
     from(tarTree(resourcesTarGz))
     from(tarTree(resourcesOverridesTarGz))
+    from('src/main/resources')
+    into(generatedWorldgenResources)
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+sourceSets.main.resources.setSrcDirs([])
+
+tasks.named('processResources') {
+    from(mergeWorldgenResources)
 }
 
 tasks.named('jar') {
-    archiveVersion = project.version.toString()
-    archiveClassifier = ''
     manifest {
         attributes(
-            'Implementation-Title': 'Islands',
-            'Implementation-Version': project.version,
-            'Minecraft-Version': '1.21.1',
-            'NeoForge-Version': '21.1.x'
+                'Implementation-Title': 'Islands',
+                'Implementation-Version': project.version.toString(),
+                'Minecraft-Version': '1.21.1',
+                'NeoForge-Version': neo_version
         )
     }
 }

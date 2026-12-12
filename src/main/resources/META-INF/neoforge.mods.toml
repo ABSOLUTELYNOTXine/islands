@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="islands"
+version="1.1.0"
+displayName="Islands"
+description='''
+Ocean world presets with deterministic, procedurally shaped tropical atolls.
+The Tiki Atolls preset generates irregular reef rings, shallow lagoons and one or two ocean passages.
+'''
+
+[[dependencies.islands]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.islands]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

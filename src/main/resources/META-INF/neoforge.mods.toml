@@ -6,11 +6,11 @@ showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.21.1-1.0.1"
+version="1.21.1-1.0.2"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Ocean-only world presets with cool, tropical and Tiki archipelagos.
+Ocean-biome world presets using vanilla terrain and Atoll island features.
 '''
 
 [[dependencies.islands]]

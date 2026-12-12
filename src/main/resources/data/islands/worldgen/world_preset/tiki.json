@@ -63,7 +63,7 @@
             }
           ]
         },
-        "settings": "islands:tiki"
+        "settings": "minecraft:overworld"
       }
     },
     "minecraft:the_nether": {

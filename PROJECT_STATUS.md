@@ -7,32 +7,28 @@
 - Java 21
 - NeoForge lowcodefml data/resource-pack mod
 
+## Terrain-generation reset
+
+- Removed all project-authored `noise_settings`, `density_function` and `noise` resources.
+- Basic, Tropical and Tiki now all use the vanilla `minecraft:overworld` terrain generator.
+- There is no synthetic raised seabed platform or separate island-mask noise profile.
+- The terrain shape now comes from the same vanilla Overworld noise system used by the original Atoll data-only mod.
+
 ## Atoll port
 
-- The donor source is `ABSOLUTELYNOTXine/islands/main/atoll.jar`.
-- Ten configured features and eleven placed features are ported into the `islands` namespace.
-- Feature disk radii, heights, placement counts, filters, water-depth rules and vegetation selectors are retained.
-- Eleven custom ocean, lagoon and reef biome files use 1.21.1 vanilla biome data as their base.
-- Donor Atoll does not include custom world presets, noise settings or an island-mask density function.
+- Donor: `ABSOLUTELYNOTXine/islands/main/atoll.jar`.
+- Ten configured features and eleven placed features are retained under the `islands` namespace.
+- Disk radii, heights, placement counts, block predicates, water-depth filters and vegetation selectors are retained from the donor resources.
+- Eleven ocean, lagoon and reef biome definitions use Minecraft 1.21.1 biome data as their base.
+- The donor does not contain custom terrain noise settings, world presets, or Tiki biomes.
+- The Tiki Lagoon and Tiki Reef biomes remain project-specific variants using the same Atoll feature-placement approach.
 
-## Seabed generator profile
+## Tiki loading fix
 
-The previous broad noise scales were incorrect and could make the raised terrain cover far more than the requested area. They have been replaced with a project-authored block-scale profile:
-
-- Main raised platform target: approximately 100×100 blocks.
-- Irregular transition around the platform: total raised footprint targeted at approximately 150×150 blocks.
-- Main shape: cubic spline driven by a two-dimensional noise field at block scale. The spline creates a raised central shelf and gradually fades toward the surrounding seabed.
-- Edge variation: the same field is sampled at a smaller scale to break up the transition.
-- Small surface variation: progressively weaker noise octaves produce occasional uneven 2–3-block changes instead of regular one-block terraces.
-- Approximate surrounding seabed level: Y=32; the raised shelf can approach the waterline at Y=63.
-- Underwater canyon carvers are removed from all custom ocean biomes.
-
-The horizontal dimensions are tuned noise-profile targets rather than a hard geometric boundary. A fresh in-game test is needed to verify the 150×150 maximum in actual terrain.
+The latest log showed a fatal `Feature order cycle found` during the first chunk generation. The cycle came from the Tiki Lagoon and Tiki Reef biomes listing the shared vegetation features in opposite orders. Their stage-9 feature order is now aligned, and the validator checks all biome feature stages for ordering cycles.
 
 ## Verification
 
-Static validation checks Minecraft 1.21.1 metadata, data pack format 48, feature counts, registry references, profile noise scales, all three world presets and the absence of underwater canyon carvers.
+Static validation checks the 1.21.1 data pack format, NeoForge metadata, configured/placed feature references, biome feature ordering, all three presets and their use of vanilla Overworld terrain settings.
 
-GitHub Actions packages the JAR using Java 21 on `windows-2022`.
-
-**Still required:** launch a fresh Basic, Tropical and Tiki world in NeoForge 1.21.1 and inspect the platform footprint, irregular seabed transition, island generation, biome transitions and underwater placement.
+A successful GitHub Actions build verifies resource validation and JAR packaging. A fresh in-game test is still required to confirm Tiki world creation and actual island distribution.

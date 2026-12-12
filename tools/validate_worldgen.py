@@ -169,7 +169,7 @@ for name in ("basic", "tropical", "tiki"):
     if edge_term.get("type") != "minecraft:mul" or edge_term.get("argument1", 1) > 0.02:
         errors.append(f"{density_path.name} edge variation must stay weak to keep 2–3 block rises uncommon")
     expected = [
-        (f"islands:{name}_archipelago", 0.01),
+        (f"islands:{name}_archipelago", 0.0067),
         (f"islands:{name}_archipelago", 0.035),
     ]
     for noise_id, expected_scale in expected:

@@ -15,7 +15,7 @@
         "coordinate": {
           "type": "minecraft:noise",
           "noise": "islands:tiki_archipelago",
-          "xz_scale": 0.01,
+          "xz_scale": 0.0067,
           "y_scale": 0
         },
         "points": [
@@ -32,12 +32,12 @@
           {
             "location": -0.18,
             "derivative": 0.42,
-            "value": -0.015
+            "value": 0.2
           },
           {
             "location": 0.02,
             "derivative": 0.78,
-            "value": 0.19
+            "value": 0.34
           },
           {
             "location": 0.24,

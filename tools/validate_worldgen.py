@@ -208,9 +208,8 @@ def validate_ocean_noise_settings():
         ):
             errors.append("Ocean continentalness mapping does not match the expected bounded noise profile")
         try:
-            shifted = inner["argument2"]["argument2"]["argument"]["type"]
-            scale = inner["argument2"]["argument2"]["argument"]["argument"]["xz_scale"]
-            if shifted != "minecraft:shifted_noise" or scale != 0.75:
+            shifted = inner["argument2"]["argument2"]["argument"]
+            if shifted.get("type") != "minecraft:shifted_noise" or shifted.get("xz_scale") != 0.75:
                 errors.append("Ocean continentalness noise must use shifted_noise at xz_scale 0.75")
         except (KeyError, TypeError):
             errors.append("Ocean continentalness noise structure is incomplete")

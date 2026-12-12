@@ -76,6 +76,7 @@ def main() -> int:
     tree_java = (ROOT / tree_path).read_text(encoding="utf-8")
     require("for (int y = -1; y <= 1; y++)" in tree_java, "Spheroid foliage must use three vertical layers")
     require("(y == 0) ? 3 : 2" in tree_java, "Spheroid foliage radius must match the supplied pattern")
+    require("x == 0 && z == 0 && y <= 0" in tree_java, "The top foliage layer must close the canopy while lower centre blocks preserve the trunk")
     require("ax == 3 && az == 3 || ax + az > 4" in tree_java and "ax == 2 && az == 2" in tree_java, "Spheroid foliage corner trimming must match the supplied pattern")
     require("Blocks.JUNGLE_LOG" in tree_java and "Blocks.JUNGLE_LEAVES" in tree_java, "Tiki trees must use jungle wood and foliage")
     require("LeavesBlock.PERSISTENT" in tree_java, "Custom foliage must not decay")

@@ -50,7 +50,7 @@ public final class TikiSpheroidTreeFeature extends Feature<NoneFeatureConfigurat
                     if (y == 0 ? (ax == 3 && az == 3 || ax + az > 4) : (ax == 2 && az == 2)) {
                         continue;
                     }
-                    if (x == 0 && z == 0) {
+                    if (x == 0 && z == 0 && y <= 0) {
                         continue;
                     }
                     BlockPos pos = new BlockPos(cx + x, cy + y, cz + z);

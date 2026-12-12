@@ -15,6 +15,7 @@ public final class IslandsMod {
 
     static {
         DENSITY_FUNCTION_TYPES.register("atoll_surface", () -> AtollDensityFunction.CODEC.codec());
+        DENSITY_FUNCTION_TYPES.register("atoll_continents", () -> AtollContinentsFunction.CODEC.codec());
     }
 
     public IslandsMod(IEventBus modEventBus) {

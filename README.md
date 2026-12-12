@@ -22,7 +22,7 @@ The old two-mask island-group density composition is no longer used by the Tiki 
 - The surrounding reef shelf descends over a broad distance. Two small, softened ledges remain in the shelf profile rather than the old abrupt density terraces.
 - Each passage cuts through the ring and gradually descends into the open ocean.
 
-The custom density type is registered as `islands:atoll_surface` and is referenced directly by the Tiki Atolls noise settings. Three world-seeded Minecraft noise fields control cell variation and coastline irregularity. The density field is horizontal in shape and vertical in profile, allowing the land, lagoon floor, passages and seabed to remain connected.
+The custom density type is registered as `islands:atoll_surface` and is referenced directly by the Tiki Atolls noise settings. Three world-seeded Minecraft noise fields control cell variation and coastline irregularity. A second registered function, `islands:atoll_continents`, samples the same atoll field at a fixed reference height, so Lagoon and Reef biome boundaries follow the atoll and its shelf instead of an unrelated noise map. The terrain density remains vertical while biome continentalness is horizontal.
 
 ## Original Atoll vegetation
 

@@ -35,10 +35,39 @@
       "y_scale": 0
     },
     "continents": {
-      "type": "minecraft:noise",
-      "noise": "islands:tiki_archipelago_mask",
-      "xz_scale": 1,
-      "y_scale": 0
+      "type": "islands:atoll_continents",
+      "atoll": {
+        "type": "islands:atoll_surface",
+        "spacing": 1408,
+        "base_radius": 218,
+        "radius_variation": 26,
+        "ring_width": 74,
+        "ring_width_variation": 12,
+        "land_height": 76,
+        "lagoon_floor": 58,
+        "ocean_floor": -34,
+        "shelf_width": 280,
+        "channel_width": 19,
+        "seed": 913746251,
+        "layout_noise": {
+          "type": "minecraft:noise",
+          "noise": "islands:tiki_atoll_layout",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "shape_noise": {
+          "type": "minecraft:noise",
+          "noise": "islands:tiki_atoll_shape",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "detail_noise": {
+          "type": "minecraft:noise",
+          "noise": "islands:tiki_atoll_detail",
+          "xz_scale": 1,
+          "y_scale": 0
+        }
+      }
     },
     "erosion": 0,
     "depth": 0,

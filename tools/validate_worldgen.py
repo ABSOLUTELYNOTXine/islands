@@ -132,9 +132,19 @@ def main() -> int:
         for member in overlay_archive.getmembers():
             if member.isfile():
                 members[member.name] = (overlay_archive, member)
-        names = set(members)
+
+        source_resources = ROOT / "src" / "main" / "resources"
+        source_files = {
+            path.relative_to(source_resources).as_posix(): path
+            for path in source_resources.rglob("*")
+            if path.is_file()
+        }
+        names = set(members) | set(source_files)
 
         def read_resource(name: str):
+            source_path = source_files.get(name)
+            if source_path is not None:
+                return source_path.open("rb")
             source_archive, member = members[name]
             return source_archive.extractfile(member)
         json_names = sorted(n for n in names if n.endswith(".json"))
@@ -510,7 +520,7 @@ def main() -> int:
 
     print(
         f"Validated {len(json_names)} JSON resources; pack format 48; world preset references, "
-        "Tiki group spacing, occasional shelf steps, lagoon jungle vegetation/tints, extended beaches, "
+        "legacy Basic/Tropical/Tiki data, merged Tiki Atolls resources, lagoon vegetation, "
         "land soil, canyon-free ocean biomes, and sandy seabeds are valid."
     )
     return 0

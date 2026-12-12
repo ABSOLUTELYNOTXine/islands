@@ -6,11 +6,11 @@ showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.21.1-1.1.0"
+version="1.21.1-1.1.1"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Original Atoll island features with sparse archipelagos and no underwater cave/canyon carvers.
+Original Atoll island features with grouped archipelagos and carver-free ocean biomes.
 '''
 
 [[dependencies.islands]]

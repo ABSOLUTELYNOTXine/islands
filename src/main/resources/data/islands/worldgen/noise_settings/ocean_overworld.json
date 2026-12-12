@@ -24,8 +24,8 @@
       "xz_scale": 1,
       "y_scale": 0.5
     },
-    "continents": "islands:overworld/continents",
-    "depth": "islands:overworld/depth",
+    "continents": "minecraft:overworld/continents",
+    "depth": "minecraft:overworld/depth",
     "erosion": "minecraft:overworld/erosion",
     "final_density": "islands:overworld/final_density",
     "fluid_level_floodedness": {
@@ -139,8 +139,8 @@
   "spawn_target": [
     {
       "continentalness": [
-        -0.225,
-        -0.155
+        -0.11,
+        1
       ],
       "depth": 0,
       "erosion": [
@@ -163,8 +163,8 @@
     },
     {
       "continentalness": [
-        -0.225,
-        -0.155
+        -0.11,
+        1
       ],
       "depth": 0,
       "erosion": [

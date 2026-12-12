@@ -57,6 +57,7 @@ def main() -> int:
 
     require(480 <= initial.get("spacing", 0) <= 640, "Atoll centre spacing must keep the new small-scale layout")
     require(88 <= initial.get("base_radius", 0) <= 136, "Atoll outer radius must stay close to the reference scale")
+    require(initial.get("radius_variation", 999) <= 10, "Atoll sizes must vary only moderately around the reference scale")
     require(32 <= initial.get("ring_width", 0) <= 52, "The land rim must not become excessively wide")
     require(56 <= initial.get("lagoon_floor", 999) <= 60, "Lagoon floor must retain shallow water")
     require(initial.get("land_height", 0) > 63, "Atoll ring must emerge above sea level")

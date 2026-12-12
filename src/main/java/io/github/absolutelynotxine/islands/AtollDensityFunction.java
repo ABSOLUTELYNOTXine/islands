@@ -31,7 +31,7 @@ public record AtollDensityFunction(
     public static final MapCodec<AtollDensityFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.intRange(320, 1024).optionalFieldOf("spacing", 560).forGetter(AtollDensityFunction::spacing),
             Codec.doubleRange(80.0, 160.0).optionalFieldOf("base_radius", 112.0).forGetter(AtollDensityFunction::baseRadius),
-            Codec.doubleRange(4.0, 28.0).optionalFieldOf("radius_variation", 16.0).forGetter(AtollDensityFunction::radiusVariation),
+            Codec.doubleRange(4.0, 20.0).optionalFieldOf("radius_variation", 8.0).forGetter(AtollDensityFunction::radiusVariation),
             Codec.doubleRange(28.0, 64.0).optionalFieldOf("ring_width", 42.0).forGetter(AtollDensityFunction::ringWidth),
             Codec.doubleRange(2.0, 12.0).optionalFieldOf("ring_width_variation", 6.0).forGetter(AtollDensityFunction::ringWidthVariation),
             Codec.doubleRange(68.0, 88.0).optionalFieldOf("land_height", 76.0).forGetter(AtollDensityFunction::landHeight),
@@ -106,8 +106,8 @@ public record AtollDensityFunction(
 
         double outerRadius = baseRadius
                 + centered(random(cell.seed ^ 0x3C6EF372FE94F82BL)) * radiusVariation
-                + shape * 10.0
-                + detail * 4.0;
+                + shape * 6.0
+                + detail * 2.5;
 
         double widthNoise = centered(random(cell.seed ^ 0xA54FF53A5F1D36F1L));
         double localRingWidth = ringWidth + widthNoise * ringWidthVariation;

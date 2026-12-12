@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -14,20 +14,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
-      - name: Import original Atoll worldgen files
-        if: github.event_name == 'push'
-        shell: pwsh
-        run: |
-          python tools/import_atoll_worldgen.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/main/resources/data/atoll src/main/resources/data/islands/worldgen/biome
-          git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) {
-            git commit -m "Import original Atoll worldgen resources"
-            git push origin "HEAD:$env:GITHUB_REF_NAME"
-          }
 
       - name: Set up Python
         uses: actions/setup-python@v5

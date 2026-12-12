@@ -63,7 +63,7 @@
             }
           ]
         },
-        "settings": "minecraft:overworld"
+        "settings": "islands:tropical"
       }
     },
     "minecraft:the_nether": {

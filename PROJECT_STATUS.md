@@ -7,28 +7,33 @@
 - Java 21
 - NeoForge lowcodefml data/resource-pack mod
 
-## Terrain-generation reset
+## Island terrain revision
 
-- Removed all project-authored `noise_settings`, `density_function` and `noise` resources.
-- Basic, Tropical and Tiki now all use the vanilla `minecraft:overworld` terrain generator.
-- There is no synthetic raised seabed platform or separate island-mask noise profile.
-- The terrain shape now comes from the same vanilla Overworld noise system used by the original Atoll data-only mod.
+The vanilla continental terrain profile produced continuous landmasses in the latest screenshots. The project now uses three purpose-built ocean terrain profiles:
+
+- Basic uses compact island masks plus a high-threshold rare-large-island layer.
+- Tropical uses a similar compact mask and its own rare-large-island layer.
+- Tiki uses a smaller-scale and lower-height island mask and has no rare-large-island layer.
+- All three use a seabed baseline around Y=32 with islands rising toward/above sea level at Y=63.
+- Coastline detail is added by a weaker, higher-frequency noise layer.
+
+These noise settings are project-authored terrain-shape controls; they are not claimed to be present in the Atoll donor.
+
+## Cave removal
+
+- All eleven ocean/lagoon/reef biomes have empty air-carver lists.
+- The custom final and initial density functions do not call vanilla cave, cave entrance, noodle, cheese or canyon density functions.
+- This addresses both biome air carvers and the noise-router cave system responsible for large exposed openings.
 
 ## Atoll port
 
 - Donor: `ABSOLUTELYNOTXine/islands/main/atoll.jar`.
-- Ten configured features and eleven placed features are retained under the `islands` namespace.
-- Disk radii, heights, placement counts, block predicates, water-depth filters and vegetation selectors are retained from the donor resources.
-- Eleven ocean, lagoon and reef biome definitions use Minecraft 1.21.1 biome data as their base.
-- The donor does not contain custom terrain noise settings, world presets, or Tiki biomes.
-- The Tiki Lagoon and Tiki Reef biomes remain project-specific variants using the same Atoll feature-placement approach.
-
-## Tiki loading fix
-
-The latest log showed a fatal `Feature order cycle found` during the first chunk generation. The cycle came from the Tiki Lagoon and Tiki Reef biomes listing the shared vegetation features in opposite orders. Their stage-9 feature order is now aligned, and the validator checks all biome feature stages for ordering cycles.
+- Ten configured features and eleven placed features remain ported under `islands`.
+- Feature disk radii, heights, counts, block predicates, water-depth rules and vegetation selectors are retained.
+- Tiki Lagoon and Tiki Reef remain project-specific variants using the same ported feature placement system.
 
 ## Verification
 
-Static validation checks the 1.21.1 data pack format, NeoForge metadata, configured/placed feature references, biome feature ordering, all three presets and their use of vanilla Overworld terrain settings.
+Static validation checks JSON structure, NeoForge 1.21.1 metadata, all feature references and feature ordering, all three custom noise settings, the cave-free density functions, and the absence of a rare-large-island layer in Tiki.
 
-A successful GitHub Actions build verifies resource validation and JAR packaging. A fresh in-game test is still required to confirm Tiki world creation and actual island distribution.
+A successful GitHub Actions build confirms validation and JAR packaging. Actual island distribution, spacing, large-island rarity and Tiki size limits still require a fresh in-game generation test.

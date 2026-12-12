@@ -3,38 +3,38 @@
 ## Active rewrite branch
 
 - Branch: `feature/tiki-atoll-rewrite`
-- Target: Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
-- Distribution: JavaFML mod with a custom registered density function
-- Current presets: Basic, Tropical, Tiki
+- Target: Minecraft 1.21.1 / NeoForge 21.1.268 / Java 21
+- Distribution: JavaFML mod with registered density functions and a custom tree feature
+- Presets: Basic, Tropical, Tiki
 - CI: GitHub Actions on `windows-2022`
 
-## Generator architecture
+## Tiki atoll generator
 
-The former Tiki two-scale island-group density field is retained only as legacy source material. Tiki Atolls uses `islands:atoll_surface`, registered in `BuiltInRegistries.DENSITY_FUNCTION_TYPE`.
+The old large-scale Tiki ring has been reduced to a compact geometry based on the PNG stored on `main`.
 
-The function:
-- chooses a deterministic jittered grid cell for each horizontal position, with per-world variation sampled from the Minecraft noise system;
-- varies outer radius and ring width per cell; the outer diameter is usually 190–256 blocks with a 42-block default rim;
-- adds broad and fine world-seeded noise to the ring edges;
-- builds a lagoon floor near Y=58, a one-block-deep passage floor near Y=62, an outer ocean floor near Y=20 and a land ring around Y=76;
-- creates one outlet or two near-opposite outlets with about 32 blocks of clear passage core plus softened banks;
-- bends the outlets slightly instead of producing perfectly straight cuts;
-- blends the inner shore, outer shore and surrounding shelf;
-- keeps two softened external-shelf ledges of about 1.25 and 1.0 blocks with widened transitions.
+- Outer radius is approximately 50 blocks with moderate variation.
+- Outer diameter is generally around 90-110 blocks.
+- Land rim target is 25-35 blocks wide.
+- A quarter of the ring is approximately 70-80 blocks along its arc.
+- Atoll centres are about 320 blocks apart.
+- Lagoon floor is near Y=58, land is near Y=76, sea level is Y=63 and deep ocean floor is near Y=20.
+- The external reef shelf is about 75 blocks wide and its remaining two ledges are softened and reduced.
 
-The existing `islands:tiki` world preset now uses the new `islands:tiki_atolls` noise settings. A separate `islands:atoll_continents` density type samples and normalizes the terrain profile at the fixed Y=30 reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. The spawn target favours the high continentalness values of the dry ring. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, while preserving the existing Tiki entry in the normal world-preset selector. The old island-group density field remains unused by this preset.
+The density function creates one passage or two approximately opposite passages. Clear passage width varies around 10-20 blocks. The passage floor stays at Y=62, leaving exactly one block of water below sea level Y=63. Small isolated sand obstacles rise to the waterline without sealing the channel.
 
-## Retained source material
+## Tiki vegetation
 
-- `resources/worldgen-resources.tar.gz` remains the original Atoll-derived resource baseline.
-- `resources/worldgen-overrides.tar.gz` remains the last verified Tiki vegetation and biome overlay.
-- `src/main/resources` is merged after both archives and supplies the new noise settings, world preset, preset tag and JavaFML metadata.
-- Basic and Tropical keep their previous noise settings and biome resources.
+Tiki Lagoon uses a custom registered spheroid tree feature with jungle logs and persistent jungle leaves. Its three foliage layers follow the supplied 7-by-7 centre layer and 5-by-5 upper/lower layer trimming pattern.
 
-## Vegetation provenance
+The Tiki vegetation selector keeps jungle bushes, melon patches and jungle grass, but selects the custom spheroid tree instead of the vanilla jungle tree. The duplicate vanilla `minecraft:trees_jungle` biome feature is removed only from Tiki Lagoon during vegetal decoration.
 
-The supplied `atoll.jar` tropical selector uses `minecraft:jungle_tree` and `minecraft:jungle_bush`, with `minecraft:patch_grass_jungle` as its default. Lukewarm Ocean separately uses `minecraft:trees_savanna` and the lukewarm bush selector. Tiki keeps its jungle-oriented biome setup rather than reintroducing the savanna tree set.
+## Preserved content
+
+- Existing Basic and Tropical world generation remain unchanged.
+- Existing Tiki preset ID and normal world-preset menu entry remain unchanged.
+- The Nether and End keep vanilla generators.
+- Original Atoll resource archives remain unchanged.
 
 ## Validation boundary
 
-CI validates the original resource baseline, new preset and noise settings, custom density codec configuration, biome references, lagoon depth range, ring dimensions, passage settings and preserved Nether/End dimensions. In-game inspection is still required for actual appearance, including the number and placement of openings, ring continuity, sand coverage, beach width, shelf smoothing and vegetation density.
+CI checks JSON and references, compact geometry limits, one-block-deep passages, sand obstacles, custom feature registration, custom foliage geometry and preserved dimensions. Build success does not prove the final world appearance. The new terrain and tree density still require a fresh in-game test against the PNG.

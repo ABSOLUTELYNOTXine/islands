@@ -1,39 +1,44 @@
 # Tiki Atolls world-generation design
 
-## Terrain field
+## Reference scale
 
-The Tiki preset no longer uses the old archipelago mask plus local island mask as its terrain equation. The preset uses one registered density function, `islands:atoll_surface`, which evaluates a target surface height for each X/Z position and converts it into a vertical density.
+The PNG on the repository `main` branch is the visual reference. The previous implementation was far too large: it used a 190-256 block outer diameter, a 42-block land rim and a 32-block clear passage. Those dimensions are retired.
 
-Three world-seeded Minecraft noise fields control per-cell variation, broad coastline shape and finer edge detail. The layout sample is deliberately offset from the exact grid lattice so different world seeds produce different cell positions and atoll parameters. A separate `islands:atoll_continents` function samples the same atoll at the fixed Y=30 reference height and normalizes that value, making the Lagoon/Reef biome boundary follow the atoll and outer shelf without changing with vertical biome sampling. Lagoon water remains positive but lower than the dry ring, allowing the world preset's spawn target to prefer the raised land rim. This prevents unrelated biome noise from cutting across the lagoon and ring.
+The new target is a compact atoll:
+- outer radius around 50 blocks, with moderate seed-based variation;
+- outer diameter usually around 90-110 blocks;
+- the full land rim is 25-35 blocks wide;
+- a curved quarter of the rim is roughly 70-80 blocks long at this radius;
+- centres are about 320 blocks apart, leaving open deep water between local reef shelves.
 
-## Atoll placement and shape
+The ring is not a perfect circle. Broad and fine noise deform both shores, while each world seed changes the position and proportions of the atoll cells.
 
-A jittered grid places one compact atoll centre per large cell. The target outer diameter is approximately 190–256 blocks, with the radius varying by world seed; the old roughly 500-block footprint is no longer used. The cell noise gives each atoll a repeatable radius, ring width, orientation, passage count and noise phases. Neighbouring atolls are separated by deeper ocean gaps while their outer shelves remain broad.
+## Lagoon and land
 
-The outer and inner ring edges combine low-frequency and fine noise. This avoids a perfect circle without turning the atoll into unrelated blobs. The ring width varies from cell to cell around a 42-block default. Inner and outer shore transitions each span about 18% of the local ring width, leaving a substantial dry forested rim between them.
+Sea level is Y=63. The lagoon floor is near Y=58, keeping its open water shallow. The land ring rises around Y=76. Inner and outer banks use smooth transitions so the ring does not become a vertical wall or a broad flat disk.
 
-## Lagoon
+The inner lagoon remains a single shallow basin. Its floor must not become a deep central pit.
 
-Sea level is Y=63. The lagoon target floor is Y=58 with only small horizontal variation. The outer deep-ocean floor is around Y=20, roughly 43 blocks below sea level. This keeps the open water in the centre shallow instead of creating a deep central basin.
+## Ocean passages
 
-The inner shore rises gradually from the lagoon floor to the land ring. The same surface profile controls the full vertical mass, so the floor and ring do not float independently.
+Each atoll has one opening or two openings placed approximately opposite each other. Their direction bends slightly.
 
-## Passages
+The clear water channel is intended to vary around 10, 15 and up to 20 blocks wide. The core width is controlled independently of the softened banks, so the old 32-block channel plus extra bank width cannot return.
 
-Each atoll chooses one passage or two passages. The two-passage case points the openings in approximately opposite directions, with a small angular offset. Each passage has a broad, slightly meandering corridor with a 16-block half-width (about 32 blocks of clear core) and softened banks. Its floor is held near Y=62 against sea level Y=63, so the passage has one water block over sand. Small, sparse sandbars rise slightly above that floor. Only after the passage clears the atoll does it blend down into the outer reef shelf and deeper ocean.
+The ordinary passage floor is exactly Y=62 under sea level Y=63: one block of water over sand. Sparse, small sand obstacles rise to the waterline inside the channel. They are isolated patches, mostly offset from the centre, rather than continuous bars that seal the passage. The channel blends into the shallow outer reef only after it has cleared the island rim.
 
 ## Reef shelf
 
-The shelf starts outside the outer beach and descends toward the deep-ocean floor over roughly 110 horizontal blocks. The previous hard density terraces are replaced by two much smaller and wider transitions. Their contributions are about 1.5 and 1.2 blocks, with wider gradients rather than abrupt steps.
+The shelf extends roughly 75 blocks outward from the atoll edge, then descends to the deep ocean floor near Y=20. The two residual seabed ledges are less than one block high and use wide transitions. There must be no abrupt vertical terraces or a world-wide shallow platform.
 
-The shelf remains local to an atoll. It does not turn the entire world into one continuous shallow platform.
+## Vegetation
 
-## Surfaces and vegetation
+Tiki Lagoon keeps its jungle-oriented feature selector, including jungle bushes, melon patches and jungle grass. The duplicate vanilla `minecraft:trees_jungle` placed feature is removed from this biome so it cannot compete with the custom trees.
 
-The Tiki surface rule places grass on elevated land, dirt below dry land, and sand on beaches and underwater floors. Existing Tiki Lagoon and Tiki Reef biome features remain the vegetation and decoration source.
+Tiki's tree uses jungle logs and persistent jungle leaves. The canopy uses the supplied three-layer spheroid profile: a 7-by-7 centre layer with the specified corner trimming, and two 5-by-5 outer layers with their corners trimmed. The trunk passes through the canopy centre. This is a compact custom tree, not a vanilla jungle tree with a different name.
 
-The supplied Atoll JAR uses the tropical selector entries `minecraft:jungle_tree` and `minecraft:jungle_bush`. It uses `minecraft:trees_savanna` in Lukewarm Ocean, so Tiki Lagoon keeps its jungle adaptation rather than inheriting savanna trees.
+## Presets and verification
 
-## Verification
+Only the existing Basic, Tropical and Tiki presets remain. The existing Tiki preset ID and the vanilla Nether and End dimensions are preserved.
 
-The JSON validator checks the new preset, router and density parameters. The Java build verifies that the custom codec and mod registration compile. The final shape still needs a fresh in-game world test: visual review must confirm ring continuity, one/two outlet frequency, channel width, one-block passage depth, sandbar frequency, lagoon depth, shoreline smoothness, sand layers, shelf transitions and tree density.
+The validator checks resource references, density parameters, passage depth and width, the custom tree registry and foliage shape, vegetation selection, and the biome modifier. A fresh in-game world is still required to judge the final silhouette, channel placement, tree spacing and visual resemblance to the PNG.

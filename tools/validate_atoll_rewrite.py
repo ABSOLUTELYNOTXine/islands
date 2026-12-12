@@ -55,22 +55,40 @@ def main() -> int:
     spawn_range = noise.get("spawn_target", [{}])[0].get("continentalness", [0.0, 0.0])
     require(spawn_range[0] >= 0.85, "Tiki spawn search must prefer the dry ring")
 
-    require(480 <= initial.get("spacing", 0) <= 640, "Atoll centre spacing must keep the new small-scale layout")
-    require(88 <= initial.get("base_radius", 0) <= 136, "Atoll outer radius must stay close to the reference scale")
-    require(initial.get("radius_variation", 999) <= 10, "Atoll sizes must vary only moderately around the reference scale")
-    require(32 <= initial.get("ring_width", 0) <= 52, "The land rim must not become excessively wide")
+    require(280 <= initial.get("spacing", 0) <= 400, "Atoll spacing must retain compact separation")
+    require(42 <= initial.get("base_radius", 0) <= 60, "Atoll radius must remain at the compact reference scale")
+    require(initial.get("radius_variation", 999) <= 8, "Atoll sizes must vary only moderately around the compact reference scale")
+    require(25 <= initial.get("ring_width", 0) <= 35, "The land rim must remain 25 to 35 blocks wide")
     require(56 <= initial.get("lagoon_floor", 999) <= 60, "Lagoon floor must retain shallow water")
     require(initial.get("land_height", 0) > 63, "Atoll ring must emerge above sea level")
     require(initial.get("ocean_floor", 999) <= 24 and initial.get("ocean_floor", 999) < initial.get("lagoon_floor", 0) - 24, "Outer ocean must be substantially deeper than lagoon")
-    require(90 <= initial.get("shelf_width", 0) <= 135, "Outer shelf must remain broad but not inflate the atoll footprint")
-    require(14 <= initial.get("channel_half_width", 0) <= 19, "Passages must be broad, not narrow cracks")
+    require(60 <= initial.get("shelf_width", 0) <= 90, "Outer shelf must stay smooth without inflating the atoll footprint")
+    require(5 <= initial.get("channel_half_width", 0) <= 9, "Passage clear width must stay around 10 to 18 blocks")
     require("PASSAGE_FLOOR = 62.0" in java, "Passage floor must leave exactly one block of water at sea level 63")
-    require("sandbarMask" in java and "PASSAGE_FLOOR + sandbarMask * 1.5" in java, "Passages must contain occasional shallow sand bars")
-    require("smoothstep(outerRadius - 3.0, outerRadius + 30.0" in java, "Passages must ease into the outer reef shelf")
+    require("sandbarMask" in java and "PASSAGE_FLOOR + sandbarMask * 1.0" in java and "channelSandbarRayMask" in java, "Passages must contain sparse, compact sand obstacles")
+    require("smoothstep(outerRadius - 2.0, outerRadius + 22.0" in java, "Passages must ease into the outer reef shelf")
     require("hasOppositeExit" in java and "channelRayMask" in java, "Atolls must generate one or two natural passages")
     require("layoutNoise.compute(" in java and java.count("layoutNoise.compute(") == 1, "Atoll layout noise must be sampled once per density evaluation")
     require("spacing * 0.371" in java and "spacing * 0.619" in java, "Cell noise must be sampled off the exact grid lattice")
-    require("Math.max(6.0, localRingWidth * 0.18)" in java, "Shore transitions must leave a dry land rim")
+    require("Math.max(4.0, localRingWidth * 0.16)" in java, "Shore transitions must leave a dry land rim")
+
+    tree_path = "src/main/java/io/github/absolutelynotxine/islands/TikiSpheroidTreeFeature.java"
+    tree_java = (ROOT / tree_path).read_text(encoding="utf-8")
+    require("for (int y = -1; y <= 1; y++)" in tree_java, "Spheroid foliage must use three vertical layers")
+    require("(y == 0) ? 3 : 2" in tree_java, "Spheroid foliage radius must match the supplied pattern")
+    require("ax == 3 && az == 3 || ax + az > 4" in tree_java and "ax == 2 && az == 2" in tree_java, "Spheroid foliage corner trimming must match the supplied pattern")
+    require("Blocks.JUNGLE_LOG" in tree_java and "Blocks.JUNGLE_LEAVES" in tree_java, "Tiki trees must use jungle wood and foliage")
+    require("LeavesBlock.PERSISTENT" in tree_java, "Custom foliage must not decay")
+    mod_java = (ROOT / "src/main/java/io/github/absolutelynotxine/islands/IslandsMod.java").read_text(encoding="utf-8")
+    require('FEATURES.register("tiki_spheroid_tree"' in mod_java, "Custom spheroid tree feature must be registered")
+    tree_config = load_json("data/islands/worldgen/configured_feature/tiki_spheroid_tree.json")
+    require(tree_config.get("type") == "islands:tiki_spheroid_tree", "Tiki spheroid tree configured feature is missing")
+    vegetation = load_json("data/islands/worldgen/configured_feature/vegetation_tiki.json")
+    selected = [entry.get("feature") for entry in vegetation.get("config", {}).get("features", [])]
+    require("islands:tiki_spheroid_tree" in selected and "minecraft:jungle_tree" not in selected, "Tiki vegetation selector must use only the custom spheroid tree")
+    modifier = load_json("data/islands/neoforge/biome_modifier/remove_vanilla_jungle_trees.json")
+    require(modifier.get("type") == "neoforge:remove_features" and modifier.get("features") == "minecraft:trees_jungle", "Vanilla jungle tree duplication must be removed from Tiki")
+    require(modifier.get("steps") == ["vegetal_decoration"], "Vanilla tree removal must be limited to vegetation decoration")
 
     dimensions = preset.get("dimensions", {})
     require(set(dimensions) == {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}, "Tiki must preserve the vanilla Nether and End")
@@ -79,7 +97,7 @@ def main() -> int:
     biomes = {entry.get("biome") for entry in generator.get("biome_source", {}).get("biomes", [])}
     require(biomes == {"islands:tiki_lagoon", "islands:tiki_reef"}, "Tiki must use Lagoon and Reef biomes")
     require("islands:tiki" in normal.get("values", []) and "islands:tiki_atolls" not in normal.get("values", []), "Keep the existing Tiki preset ID")
-    print("Validated compact Tiki atolls, world-seeded ring variation, one/two shallow sand-bottom passages, lagoon, softened reef shelf and vanilla dimensions.")
+    print("Validated compact Tiki atolls, 25-35 block rim, one/two 10-18 block passages with sparse sand obstacles, custom spheroid jungle trees, lagoon, softened reef shelf and vanilla dimensions.")
     return 0
 
 

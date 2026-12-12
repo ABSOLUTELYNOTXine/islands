@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "default": {
+      "feature": "minecraft:patch_grass_jungle",
+      "placement": [
+        {
+          "type": "minecraft:count",
+          "count": 25
+        },
+        {
+          "type": "minecraft:in_square"
+        },
+        {
+          "type": "minecraft:heightmap",
+          "heightmap": "WORLD_SURFACE_WG"
+        }
+      ]
+    },
+    "features": [
+      {
+        "chance": 0.45,
+        "feature": "islands:tiki_spheroid_tree"
+      },
+      {
+        "chance": 0.35,
+        "feature": "minecraft:jungle_bush"
+      },
+      {
+        "chance": 0.12,
+        "feature": {
+          "feature": "minecraft:patch_melon",
+          "placement": [
+            {
+              "type": "minecraft:rarity_filter",
+              "chance": 6
+            },
+            {
+              "type": "minecraft:in_square"
+            },
+            {
+              "type": "minecraft:heightmap",
+              "heightmap": "MOTION_BLOCKING"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

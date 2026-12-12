@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "islands:tiki_lagoon",
+  "features": "minecraft:trees_jungle",
+  "steps": [
+    "vegetal_decoration"
+  ]
+}

@@ -90,7 +90,7 @@
             }
           ]
         },
-        "settings": "islands:ocean_overworld"
+        "settings": "minecraft:overworld"
       }
     },
     "minecraft:the_nether": {

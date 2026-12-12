@@ -83,6 +83,9 @@ def main() -> int:
     require('FEATURES.register("tiki_spheroid_tree"' in mod_java, "Custom spheroid tree feature must be registered")
     tree_config = load_json("data/islands/worldgen/configured_feature/tiki_spheroid_tree.json")
     require(tree_config.get("type") == "islands:tiki_spheroid_tree", "Tiki spheroid tree configured feature is missing")
+    placed_tree = load_json("data/islands/worldgen/placed_feature/tiki_spheroid_tree.json")
+    require(placed_tree.get("feature") == "islands:tiki_spheroid_tree", "Tiki spheroid tree placed feature must point to its configured feature")
+    require(placed_tree.get("placement") == [], "Tiki spheroid tree placement is inherited from the vegetation selector")
     vegetation = load_json("data/islands/worldgen/configured_feature/vegetation_tiki.json")
     selected = [entry.get("feature") for entry in vegetation.get("config", {}).get("features", [])]
     require("islands:tiki_spheroid_tree" in selected and "minecraft:jungle_tree" not in selected, "Tiki vegetation selector must use only the custom spheroid tree")

@@ -170,7 +170,7 @@ def validate_ocean_noise_settings():
 
     for target in settings.get("spawn_target", []):
         if target.get("continentalness") != [-0.11, 1]:
-            errors.append("Archipelago spawn targets must include the land/island continentalness range")
+            errors.append("Archipelago spawn targets must include island/land continentalness")
 
     density_dir = RES / "data" / "islands" / "worldgen" / "density_function" / "overworld"
     if not density_dir.is_dir():
@@ -179,12 +179,15 @@ def validate_ocean_noise_settings():
 
     actual_files = {path.name for path in density_dir.glob("*.json")}
     if not EXPECTED_DENSITY_FUNCTIONS.issubset(actual_files):
-        errors.append("Missing one or more custom archipelago density files")
+        errors.append("Missing required direct archipelago density files")
 
-    initial = read_json(density_dir / "initial_density_without_jaggedness.json", "deep-ocean and island base density")
+    initial = read_json(
+        density_dir / "initial_density_without_jaggedness.json",
+        "deep-ocean and island base density",
+    )
     if initial is not None:
         if initial.get("type") != "minecraft:add":
-            errors.append("Archipelago base density must add a vertical gradient to its island height profile")
+            errors.append("Base density must combine a vertical profile and terrain lift")
         gradient = initial.get("argument1", {})
         if (
             gradient.get("type") != "minecraft:y_clamped_gradient"
@@ -193,59 +196,67 @@ def validate_ocean_noise_settings():
             or gradient.get("to_value") != -1
             or gradient.get("to_y") != 128
         ):
-            errors.append("Archipelago base density must use the calibrated -64 to 128 vertical profile")
+            errors.append("Base density must use the calibrated -64 to 128 vertical profile")
 
         terrain = initial.get("argument2", {})
-        gated_lift = terrain.get("argument2", {})
-        gate = gated_lift.get("argument1", {})
-        gate_input = gate.get("input", {})
-        group_noise = gate_input.get("argument2", {}).get("argument2", {})
-        island_lift = gated_lift.get("argument2", {})
-        local_shapes = island_lift.get("argument2", {})
-        core = local_shapes.get("argument1", {})
-        satellites = local_shapes.get("argument2", {})
-        core_noise = core.get("spline", {}).get("coordinate", {})
-        satellite_noise = satellites.get("spline", {}).get("coordinate", {})
-        core_values = [p.get("value") for p in core.get("spline", {}).get("points", []) if isinstance(p.get("value"), (int, float))]
-        satellite_values = [p.get("value") for p in satellites.get("spline", {}).get("points", []) if isinstance(p.get("value"), (int, float))]
+        lift = terrain.get("argument2", {})
+        group_mask = lift.get("argument1", {})
+        group_input = group_mask.get("input", {})
+        group_noise = group_input.get("argument2", {}).get("argument2", {})
+        island_lift = lift.get("argument2", {})
+        shapes = island_lift.get("argument2", {})
+        main = shapes.get("argument1", {})
+        satellite = shapes.get("argument2", {})
+        main_noise = main.get("spline", {}).get("coordinate", {})
+        satellite_noise = satellite.get("spline", {}).get("coordinate", {})
+        main_values = [
+            point.get("value")
+            for point in main.get("spline", {}).get("points", [])
+            if isinstance(point.get("value"), (int, float))
+        ]
+        satellite_values = [
+            point.get("value")
+            for point in satellite.get("spline", {}).get("points", [])
+            if isinstance(point.get("value"), (int, float))
+        ]
 
         if terrain.get("argument1") != -0.12:
-            errors.append("Open-ocean density baseline must remain below sea level")
+            errors.append("Open ocean must retain a deep negative density baseline")
         if (
-            gate.get("type") != "minecraft:clamp"
-            or gate.get("min") != 0
-            or gate.get("max") != 1
-            or gate_input.get("type") != "minecraft:add"
+            group_mask.get("type") != "minecraft:clamp"
+            or group_mask.get("min") != 0
+            or group_mask.get("max") != 1
+            or group_input.get("type") != "minecraft:add"
             or group_noise.get("type") != "minecraft:noise"
             or group_noise.get("noise") != "minecraft:continentalness"
             or group_noise.get("xz_scale") != 0.30
         ):
-            errors.append("Archipelago groups must use the low-frequency continentalness envelope")
+            errors.append("Archipelago groups must use a low-frequency continentalness mask")
         if (
-            gated_lift.get("type") != "minecraft:mul"
+            lift.get("type") != "minecraft:mul"
             or island_lift.get("type") != "minecraft:add"
             or island_lift.get("argument1") != 0.12
-            or local_shapes.get("type") != "minecraft:max"
+            or shapes.get("type") != "minecraft:max"
         ):
-            errors.append("Island elevation must rise only inside the group envelope")
+            errors.append("Island elevation must be gated by archipelago groups")
         if (
-            core.get("type") != "minecraft:spline"
-            or core_noise.get("type") != "minecraft:noise"
-            or core_noise.get("noise") != "minecraft:ridge"
-            or core_noise.get("xz_scale") != 0.65
-            or not core_values
-            or max(core_values) < 0.4
+            main.get("type") != "minecraft:spline"
+            or main_noise.get("type") != "minecraft:noise"
+            or main_noise.get("noise") != "minecraft:ridge"
+            or main_noise.get("xz_scale") != 0.65
+            or not main_values
+            or max(main_values) < 0.40
         ):
-            errors.append("Main islands must have a land-forming medium-scale height profile")
+            errors.append("Main islands must reach a land-forming height")
         if (
-            satellites.get("type") != "minecraft:spline"
+            satellite.get("type") != "minecraft:spline"
             or satellite_noise.get("type") != "minecraft:noise"
             or satellite_noise.get("noise") != "minecraft:ridge"
             or satellite_noise.get("xz_scale") != 2.2
             or not satellite_values
             or max(satellite_values) < 0.35
         ):
-            errors.append("Satellite islands must have a smaller, lower-frequency height profile")
+            errors.append("Satellite islands must have a lower but land-forming profile")
 
     final_density = read_json(density_dir / "final_density.json", "final archipelago density")
     if final_density is not None:
@@ -253,7 +264,7 @@ def validate_ocean_noise_settings():
             final_density.get("type") != "minecraft:add"
             or final_density.get("argument1") != "islands:overworld/initial_density_without_jaggedness"
         ):
-            errors.append("Final density must start from the validated archipelago base density")
+            errors.append("Final density must start from the direct archipelago base profile")
         detail = final_density.get("argument2", {})
         detail_noise = detail.get("argument2", {})
         if (
@@ -262,7 +273,7 @@ def validate_ocean_noise_settings():
             or detail_noise.get("type") != "minecraft:noise"
             or detail_noise.get("noise") != "minecraft:ridge"
         ):
-            errors.append("Final terrain must use subtle surface irregularity without vanilla continent/cave shaping")
+            errors.append("Final density must use subtle surface variation")
 
 def validate_custom_biomes():
     original_dir = RES / "data" / "minecraft" / "worldgen" / "biome"

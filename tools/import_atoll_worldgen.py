@@ -21,7 +21,6 @@ EXPECTED_OCEAN_BIOMES = {
 }
 
 LEGACY_GENERATION_PATHS = (
-    RESOURCES / "data" / "islands" / "worldgen" / "biome",
     RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "basic_terrain.json",
     RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tiki_terrain.json",
     RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tropical_terrain.json",

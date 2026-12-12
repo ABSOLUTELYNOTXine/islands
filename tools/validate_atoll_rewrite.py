@@ -63,6 +63,7 @@ def main() -> int:
     require(initial.get("channel_width", 0) >= 18, "The ocean passages must remain broad enough to read as natural openings")
     require("channelRayMask" in java and "hasOppositeExit" in java, "Java generator must construct one or two directional exits")
     require("valueNoise" not in java and "layoutNoise.compute" in java, "Atoll layout must vary with the world seed")
+    require(java.count("layoutNoise.compute(") == 1, "World-seeded cell layout noise must be sampled once per density evaluation")
     require("smoothstep" in java and "shapeNoise.compute" in java, "Java generator must provide irregular boundaries and smoothed terrain transitions")
 
     dimensions = preset.get("dimensions", {})

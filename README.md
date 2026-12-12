@@ -16,13 +16,13 @@ The old two-mask island-group density composition is no longer used by the Tiki 
 
 - Atolls are placed on a deterministic, jittered grid with world-seed variation in cell positions and dimensions.
 - The ring is irregular at both broad and local scales.
-- Each atoll has one opening or two approximately opposite openings. Their unobstructed core is about 44 blocks wide, with eased margins.
-- The lagoon floor stays around Y=58 with sea level at Y=63, so the water remains shallow across the centre. The outer ocean floor descends to about Y=20, leaving a clearly deeper open-ocean gap beyond the reef shelf.
+- Each atoll has one opening or two approximately opposite openings. The islands are now about 190–256 blocks across rather than roughly 500. The passages have a shallow sand floor with one water block at sea level, plus occasional small raised sandbars.
+- The lagoon floor stays around Y=58 with sea level at Y=63, so the centre remains about five blocks deep. Passage floors stay near Y=62, leaving one water block above the sand. Outside the reef shelf, the ocean floor descends to about Y=20.
 - Inner and outer shorelines blend smoothly into the ring and lagoon.
-- The surrounding reef shelf descends over a broad distance. Two softened ledges remain in the shelf profile, about 1.5 and 1.2 blocks high with wider transitions, rather than the old abrupt density terraces.
-- Each passage cuts through the ring and gradually descends into the open ocean.
+- The surrounding reef shelf descends over about 110 blocks. Two softened ledges remain in the shelf profile, about 1.25 and 1.0 blocks high with wider transitions.
+- Each passage cuts through the ring as a shallow, sand-bottomed opening, then gradually descends into the deeper ocean beyond the atoll.
 
-The custom density type is registered as `islands:atoll_surface` and is referenced directly by the Tiki Atolls noise settings. Three world-seeded Minecraft noise fields control cell variation and coastline irregularity. A second registered function, `islands:atoll_continents`, samples and normalizes the same atoll field at a fixed reference height, so Lagoon and Reef biome boundaries follow the atoll and its shelf instead of an unrelated noise map. Spawn search targets the higher continentalness values of the dry ring. The terrain density remains vertical while biome continentalness is horizontal.
+The custom density type is registered as `islands:atoll_surface` and is referenced directly by the Tiki noise settings. Three world-seeded Minecraft noise fields control cell variation and coastline irregularity. A second registered function, `islands:atoll_continents`, samples and normalizes the same atoll field at a fixed reference height, so Lagoon and Reef biome boundaries follow the atoll and its shelf instead of an unrelated noise map. Spawn search targets the higher continentalness values of the dry ring. The terrain density remains vertical while biome continentalness is horizontal.
 
 ## Original Atoll vegetation
 

@@ -38,15 +38,15 @@
       "type": "islands:atoll_continents",
       "atoll": {
         "type": "islands:atoll_surface",
-        "spacing": 1408,
-        "base_radius": 218,
-        "radius_variation": 26,
-        "ring_width": 88,
-        "ring_width_variation": 12,
+        "spacing": 560,
+        "base_radius": 112,
+        "radius_variation": 16,
+        "ring_width": 42,
+        "ring_width_variation": 6,
         "land_height": 76,
         "lagoon_floor": 58,
         "ocean_floor": 20,
-        "shelf_width": 280,
+        "shelf_width": 110,
         "seed": 913746251,
         "layout_noise": {
           "type": "minecraft:noise",
@@ -66,7 +66,7 @@
           "xz_scale": 1,
           "y_scale": 0
         },
-        "channel_half_width": 22
+        "channel_half_width": 16
       }
     },
     "erosion": 0,
@@ -74,15 +74,15 @@
     "ridges": 0,
     "initial_density_without_jaggedness": {
       "type": "islands:atoll_surface",
-      "spacing": 1408,
-      "base_radius": 218,
-      "radius_variation": 26,
-      "ring_width": 88,
-      "ring_width_variation": 12,
+      "spacing": 560,
+      "base_radius": 112,
+      "radius_variation": 16,
+      "ring_width": 42,
+      "ring_width_variation": 6,
       "land_height": 76,
       "lagoon_floor": 58,
       "ocean_floor": 20,
-      "shelf_width": 280,
+      "shelf_width": 110,
       "seed": 913746251,
       "layout_noise": {
         "type": "minecraft:noise",
@@ -102,19 +102,19 @@
         "xz_scale": 1,
         "y_scale": 0
       },
-      "channel_half_width": 22
+      "channel_half_width": 16
     },
     "final_density": {
       "type": "islands:atoll_surface",
-      "spacing": 1408,
-      "base_radius": 218,
-      "radius_variation": 26,
-      "ring_width": 88,
-      "ring_width_variation": 12,
+      "spacing": 560,
+      "base_radius": 112,
+      "radius_variation": 16,
+      "ring_width": 42,
+      "ring_width_variation": 6,
       "land_height": 76,
       "lagoon_floor": 58,
       "ocean_floor": 20,
-      "shelf_width": 280,
+      "shelf_width": 110,
       "seed": 913746251,
       "layout_noise": {
         "type": "minecraft:noise",
@@ -134,7 +134,7 @@
         "xz_scale": 1,
         "y_scale": 0
       },
-      "channel_half_width": 22
+      "channel_half_width": 16
     },
     "vein_toggle": 0,
     "vein_ridged": 0,

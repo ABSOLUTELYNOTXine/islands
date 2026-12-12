@@ -25,18 +25,20 @@ public record AtollDensityFunction(
     private static final long X_SALT = 0x9E3779B97F4A7C15L;
     private static final long Z_SALT = 0xC2B2AE3D27D4EB4FL;
     private static final double TWO_PI = Math.PI * 2.0;
+    private static final double SEA_LEVEL = 63.0;
+    private static final double PASSAGE_FLOOR = 62.0;
 
     public static final MapCodec<AtollDensityFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.intRange(1024, 4096).optionalFieldOf("spacing", 1408).forGetter(AtollDensityFunction::spacing),
-            Codec.doubleRange(160.0, 320.0).optionalFieldOf("base_radius", 218.0).forGetter(AtollDensityFunction::baseRadius),
-            Codec.doubleRange(4.0, 48.0).optionalFieldOf("radius_variation", 26.0).forGetter(AtollDensityFunction::radiusVariation),
-            Codec.doubleRange(48.0, 112.0).optionalFieldOf("ring_width", 88.0).forGetter(AtollDensityFunction::ringWidth),
-            Codec.doubleRange(2.0, 20.0).optionalFieldOf("ring_width_variation", 12.0).forGetter(AtollDensityFunction::ringWidthVariation),
+            Codec.intRange(320, 1024).optionalFieldOf("spacing", 560).forGetter(AtollDensityFunction::spacing),
+            Codec.doubleRange(80.0, 160.0).optionalFieldOf("base_radius", 112.0).forGetter(AtollDensityFunction::baseRadius),
+            Codec.doubleRange(4.0, 28.0).optionalFieldOf("radius_variation", 16.0).forGetter(AtollDensityFunction::radiusVariation),
+            Codec.doubleRange(28.0, 64.0).optionalFieldOf("ring_width", 42.0).forGetter(AtollDensityFunction::ringWidth),
+            Codec.doubleRange(2.0, 12.0).optionalFieldOf("ring_width_variation", 6.0).forGetter(AtollDensityFunction::ringWidthVariation),
             Codec.doubleRange(68.0, 88.0).optionalFieldOf("land_height", 76.0).forGetter(AtollDensityFunction::landHeight),
             Codec.doubleRange(56.0, 60.0).optionalFieldOf("lagoon_floor", 58.0).forGetter(AtollDensityFunction::lagoonFloor),
-            Codec.doubleRange(-48.0, 32.0).optionalFieldOf("ocean_floor", 20.0).forGetter(AtollDensityFunction::oceanFloor),
-            Codec.doubleRange(180.0, 420.0).optionalFieldOf("shelf_width", 280.0).forGetter(AtollDensityFunction::shelfWidth),
-            Codec.doubleRange(12.0, 36.0).optionalFieldOf("channel_half_width", 22.0).forGetter(AtollDensityFunction::channelHalfWidth),
+            Codec.doubleRange(0.0, 32.0).optionalFieldOf("ocean_floor", 20.0).forGetter(AtollDensityFunction::oceanFloor),
+            Codec.doubleRange(70.0, 180.0).optionalFieldOf("shelf_width", 110.0).forGetter(AtollDensityFunction::shelfWidth),
+            Codec.doubleRange(10.0, 24.0).optionalFieldOf("channel_half_width", 16.0).forGetter(AtollDensityFunction::channelHalfWidth),
             Codec.LONG.optionalFieldOf("seed", 913746251L).forGetter(AtollDensityFunction::seed),
             DensityFunction.DIRECT_CODEC.fieldOf("layout_noise").forGetter(AtollDensityFunction::layoutNoise),
             DensityFunction.DIRECT_CODEC.fieldOf("shape_noise").forGetter(AtollDensityFunction::shapeNoise),
@@ -102,18 +104,16 @@ public record AtollDensityFunction(
         double shape = clampNoise(shapeNoise.compute(noiseContext));
         double detail = clampNoise(detailNoise.compute(noiseContext));
 
-        double coarseEdge = shape;
-        double fineEdge = detail;
         double outerRadius = baseRadius
                 + centered(random(cell.seed ^ 0x3C6EF372FE94F82BL)) * radiusVariation
-                + coarseEdge * 10.0
-                + fineEdge * 4.0;
+                + shape * 10.0
+                + detail * 4.0;
 
         double widthNoise = centered(random(cell.seed ^ 0xA54FF53A5F1D36F1L));
         double localRingWidth = ringWidth + widthNoise * ringWidthVariation;
-        double innerEdge = outerRadius - localRingWidth + shape * 4.0 + detail * 2.0;
+        double innerEdge = outerRadius - localRingWidth + shape * 3.0 + detail * 1.5;
 
-        double shoreWidth = Math.max(18.0, localRingWidth * 0.25);
+        double shoreWidth = Math.max(6.0, localRingWidth * 0.18);
         double lagoonSurface = lagoonFloor + detail * 0.20;
         double landSurface = landHeight + shape * 1.7 + detail * 0.7;
 
@@ -122,8 +122,8 @@ public record AtollDensityFunction(
         double shelfTransition = smoothstep(outerRadius + 4.0, outerRadius + shelfWidth, distance);
 
         double shelfSurface = lerp(lagoonSurface, oceanFloor, shelfTransition);
-        double firstLedge = smoothstep(outerRadius + shelfWidth * 0.14, outerRadius + shelfWidth * 0.27, distance) * 1.5;
-        double secondLedge = smoothstep(outerRadius + shelfWidth * 0.54, outerRadius + shelfWidth * 0.74, distance) * 1.2;
+        double firstLedge = smoothstep(outerRadius + shelfWidth * 0.14, outerRadius + shelfWidth * 0.29, distance) * 1.25;
+        double secondLedge = smoothstep(outerRadius + shelfWidth * 0.54, outerRadius + shelfWidth * 0.76, distance) * 1.0;
         shelfSurface -= firstLedge + secondLedge;
 
         double surface = lerp(lagoonSurface, landSurface, innerTransition);
@@ -131,8 +131,11 @@ public record AtollDensityFunction(
 
         double channelMask = channelMask(dx, dz, distance, innerEdge, shoreWidth, cell.seed, shape, detail);
         if (channelMask > 0.0) {
-            double channelTransition = smoothstep(innerEdge - shoreWidth, outerRadius + shelfWidth * 0.80, distance);
-            double channelSurface = lerp(lagoonSurface, oceanFloor, channelTransition);
+            double sandbarSignal = shape * 0.35 + detail * 0.65;
+            double sandbarMask = smoothstep(0.60, 0.88, sandbarSignal);
+            double passageFloor = PASSAGE_FLOOR + sandbarMask * 1.5;
+            double passageExit = smoothstep(outerRadius - 3.0, outerRadius + 30.0, distance);
+            double channelSurface = lerp(passageFloor, shelfSurface, passageExit);
             surface = lerp(surface, channelSurface, channelMask);
         }
 
@@ -144,7 +147,7 @@ public record AtollDensityFunction(
         boolean hasOppositeExit = random(cellSeed ^ 0xA4093822299F31D0L) < 0.78;
         double oppositeSkew = (random(cellSeed ^ 0x082EFA98EC4E6C89L) - 0.5) * 0.12;
         double phase = random(cellSeed ^ 0x452821E638D01377L) * TWO_PI;
-        double widthJitter = random(cellSeed ^ 0xBE5466CF34E90C6CL) * 5.0 - 2.5;
+        double widthJitter = random(cellSeed ^ 0xBE5466CF34E90C6CL) * 3.0 - 1.5;
         double startRadius = innerEdge - shoreWidth;
         if (distance < startRadius) {
             return 0.0;
@@ -165,10 +168,10 @@ public record AtollDensityFunction(
             return 0.0;
         }
 
-        double centerline = Math.sin(along * 0.014 + phase) * 3.0 + shape * 1.2 + detail * 0.6;
+        double centerline = Math.sin(along * 0.020 + phase) * 2.0 + shape * 1.0 + detail * 0.5;
         double crossTrack = Math.abs(-dx * sin + dz * cos - centerline);
-        double corridor = 1.0 - smoothstep(halfWidth, halfWidth + 8.0, crossTrack);
-        return corridor * smoothstep(startRadius, startRadius + 5.0, along);
+        double corridor = 1.0 - smoothstep(halfWidth, halfWidth + 7.0, crossTrack);
+        return corridor * smoothstep(startRadius, startRadius + 4.0, along);
     }
 
     private AtollCell nearestCell(int x, int z) {

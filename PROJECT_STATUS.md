@@ -14,13 +14,13 @@ The former Tiki two-scale island-group density field is retained only as legacy 
 
 The function:
 - chooses a deterministic jittered grid cell for each horizontal position, with per-world variation sampled from the Minecraft noise system;
-- varies outer radius and ring width per cell; the default ring is about 88 blocks thick before coastline transitions;
+- varies outer radius and ring width per cell; the outer diameter is usually 190–256 blocks with a 42-block default rim;
 - adds broad and fine world-seeded noise to the ring edges;
-- builds a lagoon floor near Y=58, an outer ocean floor near Y=20 and a land ring around Y=76;
-- creates one outlet or two near-opposite outlets with about 44 blocks of clear passage width;
+- builds a lagoon floor near Y=58, a one-block-deep passage floor near Y=62, an outer ocean floor near Y=20 and a land ring around Y=76;
+- creates one outlet or two near-opposite outlets with about 32 blocks of clear passage core plus softened banks;
 - bends the outlets slightly instead of producing perfectly straight cuts;
 - blends the inner shore, outer shore and surrounding shelf;
-- keeps two softened external-shelf ledges of about 1.5 and 1.2 blocks with widened transitions.
+- keeps two softened external-shelf ledges of about 1.25 and 1.0 blocks with widened transitions.
 
 The existing `islands:tiki` world preset now uses the new `islands:tiki_atolls` noise settings. A separate `islands:atoll_continents` density type samples and normalizes the terrain profile at the fixed Y=30 reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. The spawn target favours the high continentalness values of the dry ring. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, while preserving the existing Tiki entry in the normal world-preset selector. The old island-group density field remains unused by this preset.
 

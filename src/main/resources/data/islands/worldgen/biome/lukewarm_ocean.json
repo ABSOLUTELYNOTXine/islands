@@ -60,10 +60,10 @@
       "minecraft:disk_sand",
       "minecraft:disk_clay",
       "minecraft:disk_gravel",
-      "islands:island_dirt",
-      "islands:island_terracotta",
-      "islands:island_terracotta_filler",
-      "islands:beach_sand"
+      "atoll:island_dirt",
+      "atoll:island_terracotta",
+      "atoll:island_terracotta_filler",
+      "atoll:beach_sand"
     ],
     [],
     [
@@ -81,7 +81,7 @@
       "minecraft:patch_pumpkin",
       "minecraft:seagrass_warm",
       "minecraft:kelp_warm",
-      "islands:vegetation_lukewarm"
+      "atoll:vegetation_lukewarm"
     ],
     [
       "minecraft:freeze_top_layer"

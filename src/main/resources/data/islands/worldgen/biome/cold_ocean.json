@@ -60,9 +60,9 @@
       "minecraft:disk_sand",
       "minecraft:disk_clay",
       "minecraft:disk_gravel",
-      "islands:island_stone",
-      "islands:island_stone_filler",
-      "islands:beach_gravel"
+      "atoll:island_stone",
+      "atoll:island_stone_filler",
+      "atoll:beach_gravel"
     ],
     [],
     [
@@ -81,7 +81,7 @@
       "minecraft:seagrass_cold",
       "minecraft:seagrass_simple",
       "minecraft:kelp_cold",
-      "islands:vegetation_cold"
+      "atoll:vegetation_cold"
     ],
     [
       "minecraft:freeze_top_layer"

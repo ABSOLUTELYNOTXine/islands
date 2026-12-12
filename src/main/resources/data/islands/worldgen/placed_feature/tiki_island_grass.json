@@ -2,8 +2,12 @@
   "feature": "islands:island_grass",
   "placement": [
     {
+      "type": "minecraft:rarity_filter",
+      "chance": 8
+    },
+    {
       "type": "minecraft:count",
-      "count": 3
+      "count": 50
     },
     {
       "type": "minecraft:in_square"
@@ -22,7 +26,8 @@
       "predicate": {
         "type": "minecraft:matching_blocks",
         "blocks": [
-          "minecraft:sand"
+          "minecraft:sand",
+          "minecraft:white_terracotta"
         ]
       }
     },

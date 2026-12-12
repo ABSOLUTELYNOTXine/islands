@@ -2,29 +2,29 @@
 
 A data-driven **NeoForge 1.21.1** world-generation mod with Basic, Tropical and Tiki ocean presets.
 
-## Tiki island form
+## Tiki island generation
 
-The source `atoll.jar` does not contain a Tiki world preset or a separate Tiki terrain generator. The closest original source for tropical islands is its `warm_ocean` feature set:
+Tiki uses the original Atoll tropical warm-ocean island feature without shrinking the island shape:
 
-- `island_grass` is a Minecraft disk with radius 4–8 and half-height 2.
-- Tropical vegetation uses jungle trees (45%), jungle bushes (25%) and jungle grass as the default result.
-- Both Tiki biomes now use that same Atoll tropical feature-stage layout.
-- The Tiki-only placement reuses the original disk, makes three attempts per chunk and accepts sand only. It cannot produce the white-terracotta island type.
-- The Tiki terrain mask is project-authored and uses a smaller, higher-threshold island field. It has no rare-large-island or separate coastline-detail layer.
+- The original `island_grass` configured disk remains radius **4–8** with half-height **2**.
+- Its original placed-feature chain is preserved: **50 placement attempts**, in-square distribution, ocean-floor heightmap, original vertical offset, original block filter, original Y=65–76 range and biome check.
+- The only Tiki-specific change is a `minecraft:rarity_filter` with chance `8`, placed before the original chain. This makes only about one in eight chunks eligible for an island group; in an eligible chunk, the original 50 attempts and original disk geometry are unchanged.
+- Tropical vegetation remains the original Atoll selector: 45% jungle trees, 25% jungle bushes and default jungle grass.
+- Tiki uses no `island_terracotta`, `island_terracotta_filler`, or lukewarm island features, so the separate white-terracotta island type is not generated.
 
-The custom Tiki biome IDs are included in the warm-ocean floor surface rule so their raised surfaces receive the correct sand base before the Atoll disk runs.
+The Atoll source has no Tiki preset or separate Tiki terrain generator. Tiki uses its original tropical island feature layout with a frequency-only wrapper.
 
 ## Other presets
 
 - **Basic** — compact ocean islands with larger landforms allowed only as rare outliers.
 - **Tropical** — compact warm-ocean islands with a separate rare-large layer.
-- **Tiki** — sparse tropical islands with the original Atoll disk silhouette and no white-terracotta islands.
+- **Tiki** — original Atoll tropical island geometry and distribution inside eligible chunks, with island groups appearing less often.
 
 Air carvers remain disabled in all eleven custom ocean, lagoon and reef biomes. Custom terrain density functions do not call vanilla cave, cave entrance, noodle, cheese or canyon functions.
 
 ## Atoll resource port
 
-The donor is `ABSOLUTELYNOTXine/islands/main/atoll.jar`. Its original configured and placed feature parameters are retained. The Tiki-only placed feature is an additional low-frequency wrapper around the original `island_grass` configured feature.
+The donor is `ABSOLUTELYNOTXine/islands/main/atoll.jar`. Its original configured and placed feature parameters are retained. The Tiki-only placement wrapper adds only the chunk rarity filter; the original placement chain remains identical.
 
 ## Target and build
 
@@ -39,4 +39,4 @@ Run validation:
 python tools/validate_worldgen.py
 ```
 
-GitHub Actions validates the resources and packages the NeoForge JAR on `windows-2022`. Actual island rarity and footprint still need fresh in-game verification.
+GitHub Actions validates the resources and packages the NeoForge JAR on `windows-2022`. Actual island group frequency still needs fresh in-game verification.

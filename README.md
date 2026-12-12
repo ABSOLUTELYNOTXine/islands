@@ -1,24 +1,32 @@
 # Islands
 
-A NeoForge 1.21.1 wrapper around the original Atoll 1.21 world-generation resources.
+A NeoForge 1.21.1 mod that combines the original Atoll island-generation data with three selectable ocean-biome world presets.
 
-## Exact Atoll generation
+## Original Atoll generation
 
-The donor is `atoll.jar` in this repository. The world-generation data is copied directly from that archive:
+The donor is `atoll.jar` in this repository. The importer copies these source resources without changing their bytes:
 
-- All **10 configured features** and **11 placed features** under `data/atoll/worldgen`.
-- All **9 original vanilla ocean biome definitions** under `data/minecraft/worldgen/biome`.
+- 10 configured features and 11 placed features under `data/atoll/worldgen`.
+- All 9 original vanilla ocean biome definitions under `data/minecraft/worldgen/biome`.
 - The original `pack.mcmeta`.
 
-The importer copies the source resource bytes without editing them. The validator checks every copied file byte-for-byte against `atoll.jar`.
+The validator compares every imported resource byte-for-byte against the donor archive.
 
-## What this means in-game
+## World types
 
-Atoll is not an independent terrain generator and does not ship a custom world preset, noise settings, noise definitions or density functions. It uses the normal Minecraft Overworld terrain and biome source, then adds its island and vegetation features to the nine ocean biomes.
+The mod provides three selectable presets:
 
-For a strict 1:1 port, the previous Basic, Tropical and Tiki custom presets, biome variants, terrain masks, noise layers and density functions have been removed. Keeping those would make the result different from the original Atoll generator.
+- **Basic** uses all 9 original Atoll ocean biome definitions.
+- **Tropical** uses only deep lukewarm, lukewarm and warm ocean biomes.
+- **Tiki** uses only the original warm ocean biome, so lukewarm-ocean generation cannot appear in this preset.
 
-This also means this mod does **not** create an ocean-only world. It applies Atoll's original island generation to ocean biomes in a normal Overworld. Ocean cave and canyon carvers, biome effects, spawners and all other settings remain exactly as defined by the original Atoll biome files.
+All three presets use Minecraft's original `minecraft:overworld` noise settings. Island shapes, placement attempts, block filters, height limits, vegetation features, biome settings, carvers and spawners therefore come from the original Atoll/Minecraft resources rather than project-authored replacements.
+
+The preset definitions are small wrappers around those exact resources. They are not copied from Atoll, because the original Atoll archive does not contain Basic, Tropical or Tiki world presets.
+
+## Important terrain distinction
+
+Atoll itself keeps the normal Overworld terrain generator. These presets keep that same terrain generator and change the biome source to the selected ocean biomes. They do not add a separate ocean-only noise generator. Adding an ocean-only terrain profile would require custom noise settings and would no longer be a 1:1 copy of Atoll's terrain generation, because Atoll does not ship such settings.
 
 ## Source and validation
 
@@ -35,7 +43,7 @@ Re-import the original resources:
 python tools/import_atoll_worldgen.py
 ```
 
-Validate exact source parity:
+Validate source parity and all three presets:
 
 ```powershell
 python tools/validate_worldgen.py

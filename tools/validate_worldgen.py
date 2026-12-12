@@ -187,10 +187,11 @@ def main() -> int:
         else:
             toml = read_resource(toml_path).read().decode("utf-8")
             for required in (
-                'modLoader="lowcodefml"',
+                'modLoader="javafml"',
                 'loaderVersion="[1,)"',
                 'modId="islands"',
-                'version="1.0.0"',
+                'version="1.1.0"',
+                'versionRange="[21.1.268,)"',
                 'versionRange="[1.21.1]"',
             ):
                 if required not in toml:

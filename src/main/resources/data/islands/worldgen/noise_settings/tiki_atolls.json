@@ -145,7 +145,7 @@
   "spawn_target": [
     {
       "continentalness": [
-        0.15,
+        0.85,
         1
       ],
       "depth": 0,

@@ -4,7 +4,7 @@
 
 Tiki Atolls no longer uses the old archipelago mask plus local island mask as its terrain equation. The preset uses one registered density function, `islands:atoll_surface`, which evaluates a target surface height for each X/Z position and converts it into a vertical density.
 
-Three world-seeded Minecraft noise fields control per-cell variation, broad coastline shape and finer edge detail. A separate `islands:atoll_continents` function samples the same atoll at the fixed Y=30 reference height, making the Lagoon/Reef biome boundary follow the atoll and outer shelf without changing with vertical biome sampling. This prevents unrelated biome noise from cutting across the lagoon and ring.
+Three world-seeded Minecraft noise fields control per-cell variation, broad coastline shape and finer edge detail. A separate `islands:atoll_continents` function samples the same atoll at the fixed Y=30 reference height and normalizes that value, making the Lagoon/Reef biome boundary follow the atoll and outer shelf without changing with vertical biome sampling. Lagoon water remains positive but lower than the dry ring, allowing the world preset's spawn target to prefer the raised land rim. This prevents unrelated biome noise from cutting across the lagoon and ring.
 
 ## Atoll placement and shape
 

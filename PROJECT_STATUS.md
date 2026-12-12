@@ -22,7 +22,7 @@ The function:
 - blends the inner shore, outer shore and surrounding shelf;
 - keeps two softened external-shelf ledges of about 1.5 and 1.2 blocks with widened transitions.
 
-The new preset is `islands:tiki_atolls`. A separate `islands:atoll_continents` density type samples the terrain profile at the fixed Y=30 reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, and the normal world-preset tag no longer exposes the legacy `islands:tiki` generator.
+The new preset is `islands:tiki_atolls`. A separate `islands:atoll_continents` density type samples and normalizes the terrain profile at the fixed Y=30 reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. The spawn target favours the high continentalness values of the dry ring. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, and the normal world-preset tag no longer exposes the legacy `islands:tiki` generator.
 
 ## Retained source material
 

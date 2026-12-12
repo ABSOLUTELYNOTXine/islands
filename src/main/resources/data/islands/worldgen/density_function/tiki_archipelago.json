@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_value": 1,
+    "from_y": -64,
+    "to_value": -1,
+    "to_y": 168
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.19,
+    "argument2": {
+      "type": "minecraft:noise",
+      "noise": "islands:tiki_archipelago",
+      "xz_scale": 0.014,
+      "y_scale": 0
+    }
+  }
+}

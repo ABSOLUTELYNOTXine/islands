@@ -346,7 +346,7 @@ def main():
             errors.append("Build workflow must use Windows, Java 21 and artifact version 1.0.9")
 
     if errors:
-        print("\\n".join(f"ERROR: {error}" for error in errors))
+        print("\n".join(f"ERROR: {error}" for error in errors))
         sys.exit(1)
 
     print("Validated all 21 original Atoll feature files and all 9 original ocean biomes.")

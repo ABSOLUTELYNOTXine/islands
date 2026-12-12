@@ -1,10 +1,10 @@
 # Islands
 
-A NeoForge 1.21.1 mod that combines the original Atoll island-generation data with three selectable ocean-biome world presets.
+A NeoForge 1.21.1 mod combining the original Atoll island features with three dedicated ocean-world presets.
 
-## Original Atoll generation
+## Original Atoll resources
 
-The donor is `atoll.jar` in this repository. The importer copies these source resources without changing their bytes:
+The donor is `atoll.jar` in this repository. The importer copies these files without changing their bytes:
 
 - 10 configured features and 11 placed features under `data/atoll/worldgen`.
 - All 9 original vanilla ocean biome definitions under `data/minecraft/worldgen/biome`.
@@ -14,39 +14,36 @@ The validator compares every imported resource byte-for-byte against the donor a
 
 ## World types
 
-The mod provides three selectable presets:
+- **Basic:** all 9 original ocean biomes.
+- **Tropical:** deep lukewarm, lukewarm and warm ocean only.
+- **Tiki:** warm ocean only, excluding lukewarm generation.
 
-- **Basic** uses all 9 original Atoll ocean biome definitions.
-- **Tropical** uses only deep lukewarm, lukewarm and warm ocean biomes.
-- **Tiki** uses only the original warm ocean biome, so lukewarm-ocean generation cannot appear in this preset.
+All three presets use the same dedicated `islands:ocean_overworld` noise settings. Their biome lists remain different.
 
-All three presets use Minecraft's original `minecraft:overworld` noise settings. Island shapes, placement attempts, block filters, height limits, vegetation features, biome settings, carvers and spawners therefore come from the original Atoll/Minecraft resources rather than project-authored replacements.
+## Ocean terrain
 
-The preset definitions are small wrappers around those exact resources. They are not copied from Atoll, because the original Atoll archive does not contain Basic, Tropical or Tiki world presets.
+The earlier presets used `minecraft:overworld` noise settings directly. That meant the biome source selected ocean biomes, but the terrain generator still used the full vanilla continentalness range. The result was ordinary Overworld continents inside ocean biomes.
 
-## Important terrain distinction
+The new noise settings are based on the exact Minecraft 1.21.1 Overworld settings, including its aquifers, caves, surface rules and 3D terrain noise. Only the continentalness path is redirected through project-local density functions.
 
-Atoll itself keeps the normal Overworld terrain generator. These presets keep that same terrain generator and change the biome source to the selected ocean biomes. They do not add a separate ocean-only noise generator. Adding an ocean-only terrain profile would require custom noise settings and would no longer be a 1:1 copy of Atoll's terrain generation, because Atoll does not ship such settings.
+The custom continentalness value is clamped to **-0.205 through -0.155**. It stays in the deep-ocean/coastal transition band and can never reach the normal inland-continent range. The existing erosion and ridge functions are retained to keep natural variation in the seabed and raised ocean shelves.
+
+This is intentionally a project-authored ocean terrain profile: the original Atoll archive has no standalone ocean-only terrain generator. The 21 Atoll feature files and 9 ocean biome files remain untouched and byte-identical to the donor.
 
 ## Source and validation
 
-- Source archive: `atoll.jar`
-- Source SHA-256: `3bb2641f41015a148d005f7b9947c89053d6879caa7b3dadcaa26b1d4ec985d7`
+- Donor: `atoll.jar`
+- Donor SHA-256: `3bb2641f41015a148d005f7b9947c89053d6879caa7b3dadcaa26b1d4ec985d7`
 - Minecraft Java Edition 1.21.1
 - NeoForge 21.1.x
 - Java 21
 - NeoForge `lowcodefml` data/resource-pack mod
 
-Re-import the original resources:
+Run the importer and validator:
 
 ```powershell
 python tools/import_atoll_worldgen.py
-```
-
-Validate source parity and all three presets:
-
-```powershell
 python tools/validate_worldgen.py
 ```
 
-GitHub Actions validates the resource copy and packages the NeoForge JAR on `windows-2022`.
+GitHub Actions validates the Atoll resource parity, ocean terrain references and preset registration, then packages the JAR on `windows-2022`. CI does not replace an in-game terrain test.

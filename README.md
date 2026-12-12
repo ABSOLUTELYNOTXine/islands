@@ -1,59 +1,48 @@
-# Islands — NeoForge 1.21.1
+# Islands
 
-A data-only NeoForge mod based on the supplied **Atoll 1.21.1** JAR. It adds three ocean-only world presets to the world-type selector. The Nether and End use their vanilla generators.
+Islands is a NeoForge 1.21.1 world-generation mod. It keeps the Basic and Tropical ocean presets and replaces the old Tiki island-group terrain with a dedicated procedural atoll generator.
 
-## World types
+## World presets
 
-- **Basic** — cold, temperate and tropical ocean regions, including deep-ocean variants.
-- **Tropical** — exactly `islands:lukewarm_ocean` and `islands:warm_ocean`.
-- **Tiki** — exactly `islands:tiki_lagoon` and `islands:tiki_reef`, with closer-spaced island groups and tropical jungle vegetation in Tiki Lagoon.
+- **Basic** — cool, temperate and tropical ocean regions, including deep-ocean variants.
+- **Tropical** — Lukewarm Ocean and Warm Ocean.
+- **Tiki Atolls** — irregular, near-circular jungle atolls with a broad shallow lagoon and one or two natural openings to the surrounding ocean.
 
-## Terrain shape
+The Nether and End retain their vanilla generators.
 
-Tiki uses a tighter two-scale layout so islands appear as groups rather than isolated landmasses:
-1. The archipelago mask uses **firstOctave = -6**, bringing group centres closer together.
-2. The local island mask uses **firstOctave = -5**, creating several distinct island shapes within each group.
+## Tiki Atolls terrain
 
-The underwater shelf keeps a mostly smooth broad rise with **two occasional 0.3-density steps**. Each step is about **3 blocks** high, but they occur only at selected parts of the group mask, not at every height interval. Maximum shelf uplift remains about **24 blocks**.
+The old two-mask island-group density composition is no longer used by the Tiki Atolls preset. A registered Java `DensityFunction` generates the whole terrain profile from horizontal position:
 
-Tiki beaches extend a little farther inland: the sand-to-grass cutoff is raised by **3 blocks**, while dirt remains beneath dry land. Tiki Lagoon also uses a jungle-green grass/foliage palette and jungle trees/ground cover instead of the inherited savanna vegetation. This removes the stray acacia-tree source from the lagoon while keeping the remaining warm-ocean water vegetation.
+- Atolls are placed on a deterministic, jittered grid with world-seed variation in cell positions and dimensions.
+- The ring is irregular at both broad and local scales.
+- Each atoll has one opening or two approximately opposite openings.
+- The lagoon floor stays around Y=58 with sea level at Y=63, so the water remains shallow across the centre.
+- Inner and outer shorelines blend smoothly into the ring and lagoon.
+- The surrounding reef shelf descends over a broad distance. Two small, softened ledges remain in the shelf profile rather than the old abrupt density terraces.
+- Each passage cuts through the ring and gradually descends into the open ocean.
 
-All three presets use proper land surface layers: **grass inland, dirt beneath the surface, and sand on beaches and underwater seabeds**. This replaces the old sand-only surface rule, which left exposed islands without soil and prevented normal vegetation from taking hold. The shapes remain intentionally simplified for Minecraft rather than photorealistic.
+The custom density type is registered as `islands:atoll_surface` and is referenced directly by the Tiki Atolls noise settings. Three world-seeded Minecraft noise fields control cell variation and coastline irregularity. The density field is horizontal in shape and vertical in profile, allowing the land, lagoon floor, passages and seabed to remain connected.
 
-Both terrain contributions are part of the same 3D density field and are applied at every height. Island land therefore remains physically connected through the submerged rise to the original ocean floor; it is not a floating island or a detached structure.
+## Original Atoll vegetation
 
-The supplied Atoll configured/placed features are retained for the presets that use them, moved into the `islands` namespace, and its edited ocean biome definitions are copied into `data/islands/worldgen/biome`. Tiki no longer runs legacy Lukewarm/Warm island-patch features; its landforms come from the dedicated Tiki density terrain. The underwater canyon carver is disabled across all Islands ocean biomes, while cave carvers remain enabled. Vanilla biome files are not replaced globally.
-
-Tiki Lagoon's inherited savanna vegetation is explicitly replaced: `minecraft:trees_savanna` and `minecraft:patch_grass_savanna` are not used there; `minecraft:trees_jungle` and `minecraft:patch_grass_jungle` are used instead. The lagoon's grass tint is jungle green (`0x59C93C`), and its foliage tint is `0x30BB0B`. Both Tiki biomes keep a consistent relative order for shared features: `islands:vegetation_tiki` precedes `minecraft:patch_grass_jungle`, avoiding a Minecraft `FeatureSorter` cycle during chunk decoration.
-
-Random-selector vegetation embeds the grass and melon patches as inline placed features. Their inner `feature` fields point to the vanilla configured features, and their placement rules retain the original counts, rarity and heightmaps while omitting only the redundant nested `minecraft:biome` filter. Each selector is already scoped by its parent biome's feature list. This avoids adding extra registry entries or crossing configured/placed-feature registry types.
-
-## Target
-
-- Minecraft Java Edition 1.21.1
-- NeoForge 21.1.x
-- Java 21
-- LowCodeFML / data-only mod, no Java entrypoint required
+The supplied Atoll JAR was inspected before the rewrite. Its tropical selector uses `minecraft:jungle_tree` and `minecraft:jungle_bush`, with jungle grass as the default. The current Tiki biome resources retain the jungle palette and the existing Tiki vegetation selector while the terrain system changes.
 
 ## Build
 
-GitHub Actions runs `tools/validate_worldgen.py`, builds with Gradle, and uploads the JAR as the `Islands-NeoForge-1.21.1` workflow artifact.
+- Minecraft Java Edition 1.21.1
+- NeoForge 21.1.268
+- Java 21
+- ModDevGradle 2.0.150
 
-Local build:
+The original Atoll-derived resources remain in `resources/worldgen-resources.tar.gz`. The verified Tiki-specific overlay remains in `resources/worldgen-overrides.tar.gz`. Gradle merges both archives and then applies `src/main/resources`, so the new Tiki Atolls resources take priority without rewriting the source archives.
 
-```bash
-./gradlew clean build
+Run:
+
+```powershell
+python tools/validate_worldgen.py
+python tools/validate_atoll_rewrite.py
+.\gradlew.bat clean build
 ```
 
-The baseline resource pack is in `resources/worldgen-resources.tar.gz`. The small `resources/worldgen-overrides.tar.gz` archive replaces the two Tiki biomes, Tiki noise-mask and Tiki noise-settings resources. Gradle expands the baseline first and then applies the overrides into the final JAR.
-
-## Provenance and compatibility notes
-
-- Original source: user-supplied `atoll.jar` (Minecraft 1.21.1 data resources).
-- `pack_format` is 48 for Minecraft 1.21.1.
-- `META-INF/neoforge.mods.toml` uses NeoForge's documented `lowcodefml` loader for data-only mods.
-- This branch is for NeoForge 1.21.1 only. It is separate from the Forge 1.20.1 line.
-
-## Validation scope
-
-CI checks JSON syntax, required paths, pack format, world preset biome selections, custom references, Tiki group spacing, the mostly smooth shelf with two occasional block steps, Tiki Lagoon jungle vegetation and tint, the extended sandy beach band, land/soil/sand surface layers, removal of legacy Tiki island patches and canyon carvers across all Islands ocean biomes, vegetation placement, and the two-scale terrain model. It does not replace an in-game world-generation test: island silhouettes, group spacing, occasional ledges, beach width, shoreline slope, and island-to-seafloor continuity still need visual inspection in a newly generated 1.21.1 world.
+The validator checks resource references and the new generator configuration. A successful build does not replace an in-game inspection of coastlines, passage widths, lagoon depth, shelf transitions, and vegetation density.

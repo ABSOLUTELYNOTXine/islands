@@ -50,7 +50,7 @@
                           "argument2": {
                             "type": "minecraft:mul",
                             "argument1": 5,
-                            "argument2": "minecraft:overworld/caves/entrances"
+                            "argument2": "islands:overworld/caves/entrances"
                           }
                         },
                         "when_out_of_range": {
@@ -107,7 +107,7 @@
                                   }
                                 }
                               },
-                              "argument2": "minecraft:overworld/caves/entrances"
+                              "argument2": "islands:overworld/caves/entrances"
                             },
                             "argument2": {
                               "type": "minecraft:add",

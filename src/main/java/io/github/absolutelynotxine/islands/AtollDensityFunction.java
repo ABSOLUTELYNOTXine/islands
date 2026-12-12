@@ -16,7 +16,7 @@ public record AtollDensityFunction(
         double lagoonFloor,
         double oceanFloor,
         double shelfWidth,
-        double channelWidth,
+        double channelHalfWidth,
         long seed,
         DensityFunction layoutNoise,
         DensityFunction shapeNoise,
@@ -36,7 +36,7 @@ public record AtollDensityFunction(
             Codec.doubleRange(56.0, 60.0).optionalFieldOf("lagoon_floor", 58.0).forGetter(AtollDensityFunction::lagoonFloor),
             Codec.doubleRange(-48.0, 32.0).optionalFieldOf("ocean_floor", 20.0).forGetter(AtollDensityFunction::oceanFloor),
             Codec.doubleRange(180.0, 420.0).optionalFieldOf("shelf_width", 280.0).forGetter(AtollDensityFunction::shelfWidth),
-            Codec.doubleRange(12.0, 36.0).optionalFieldOf("channel_width", 19.0).forGetter(AtollDensityFunction::channelWidth),
+            Codec.doubleRange(12.0, 36.0).optionalFieldOf("channel_half_width", 22.0).forGetter(AtollDensityFunction::channelHalfWidth),
             Codec.LONG.optionalFieldOf("seed", 913746251L).forGetter(AtollDensityFunction::seed),
             DensityFunction.DIRECT_CODEC.fieldOf("layout_noise").forGetter(AtollDensityFunction::layoutNoise),
             DensityFunction.DIRECT_CODEC.fieldOf("shape_noise").forGetter(AtollDensityFunction::shapeNoise),
@@ -70,7 +70,7 @@ public record AtollDensityFunction(
                 lagoonFloor,
                 oceanFloor,
                 shelfWidth,
-                channelWidth,
+                channelHalfWidth,
                 seed,
                 layoutNoise.mapAll(visitor),
                 shapeNoise.mapAll(visitor),
@@ -150,9 +150,9 @@ public record AtollDensityFunction(
             return 0.0;
         }
 
-        double mask = channelRayMask(dx, dz, exitAngle, phase, channelWidth + widthJitter, startRadius, shape, detail);
+        double mask = channelRayMask(dx, dz, exitAngle, phase, channelHalfWidth + widthJitter, startRadius, shape, detail);
         if (hasOppositeExit) {
-            mask = Math.max(mask, channelRayMask(dx, dz, exitAngle + Math.PI + oppositeSkew, phase + 1.7, channelWidth - widthJitter, startRadius, shape, detail));
+            mask = Math.max(mask, channelRayMask(dx, dz, exitAngle + Math.PI + oppositeSkew, phase + 1.7, channelHalfWidth - widthJitter, startRadius, shape, detail));
         }
         return mask;
     }

@@ -47,7 +47,6 @@
         "lagoon_floor": 58,
         "ocean_floor": 20,
         "shelf_width": 280,
-        "channel_width": 22,
         "seed": 913746251,
         "layout_noise": {
           "type": "minecraft:noise",
@@ -66,7 +65,8 @@
           "noise": "islands:tiki_atoll_detail",
           "xz_scale": 1,
           "y_scale": 0
-        }
+        },
+        "channel_half_width": 22
       }
     },
     "erosion": 0,
@@ -83,7 +83,6 @@
       "lagoon_floor": 58,
       "ocean_floor": 20,
       "shelf_width": 280,
-      "channel_width": 22,
       "seed": 913746251,
       "layout_noise": {
         "type": "minecraft:noise",
@@ -102,7 +101,8 @@
         "noise": "islands:tiki_atoll_detail",
         "xz_scale": 1,
         "y_scale": 0
-      }
+      },
+      "channel_half_width": 22
     },
     "final_density": {
       "type": "islands:atoll_surface",
@@ -115,7 +115,6 @@
       "lagoon_floor": 58,
       "ocean_floor": 20,
       "shelf_width": 280,
-      "channel_width": 22,
       "seed": 913746251,
       "layout_noise": {
         "type": "minecraft:noise",
@@ -134,7 +133,8 @@
         "noise": "islands:tiki_atoll_detail",
         "xz_scale": 1,
         "y_scale": 0
-      }
+      },
+      "channel_half_width": 22
     },
     "vein_toggle": 0,
     "vein_ridged": 0,

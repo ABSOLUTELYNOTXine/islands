@@ -63,7 +63,7 @@ def main() -> int:
     require(initial.get("land_height", 0) > 63, "The atoll ring must emerge above sea level")
     require(initial.get("ocean_floor", 999) <= 24 and initial.get("ocean_floor", 999) < initial.get("lagoon_floor", 0) - 24, "The outer ocean floor must be substantially deeper than the lagoon")
     require(initial.get("shelf_width", 0) >= 180, "The outer shelf must have a gradual transition")
-    require(initial.get("channel_width", 0) >= 18, "The ocean passages must remain broad enough to read as natural openings")
+    require(initial.get("channel_half_width", 0) >= 18, "The ocean passages must remain broad enough to read as natural openings")
     require("channelRayMask" in java and "hasOppositeExit" in java, "Java generator must construct one or two directional exits")
     require("valueNoise" not in java and "layoutNoise.compute" in java, "Atoll layout must vary with the world seed")
     require(java.count("layoutNoise.compute(") == 1, "World-seeded cell layout noise must be sampled once per density evaluation")

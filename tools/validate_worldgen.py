@@ -267,7 +267,7 @@ def validate_custom_biomes():
             continue
 
         try:
-            original_text = re.sub(r",\\s*([}\\]])", r"\\1", original_path.read_text(encoding="utf-8"))
+            original_text = re.sub(r",\s*([}\]])", r"\1", original_path.read_text(encoding="utf-8"))
             original_biome = json.loads(original_text)
             custom_biome = json.loads(custom_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -410,7 +410,7 @@ def main():
             or "windows-2022" not in wf
             or "islands-1.21.1-1.1.0" not in wf
         ):
-            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.0.9")
+            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.1.0")
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))

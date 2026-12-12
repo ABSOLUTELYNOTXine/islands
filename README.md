@@ -8,25 +8,17 @@ NeoForge 1.21.1 mod that ports the original Atoll island features into three oce
 - **Tropical:** deep lukewarm, lukewarm and warm ocean.
 - **Tiki:** warm ocean only.
 
-Presets use custom `islands:` ocean biome copies. They preserve original Atoll features, spawners and effects, while disabling all air carvers.
+The presets use custom `islands:` ocean biome copies. They preserve the original Atoll biome features, spawners and effects, with air carvers disabled.
 
-## Terrain profile (1.1.1)
+## Terrain setting
 
-Version 1.1.0 had a broken terrain profile: its custom continentalness output stayed between -0.225 and -0.15, which is still the ocean/coast band. It could not create the intended land elevation, leaving shallow underwater terrain. The original Atoll features then appeared on the seabed, producing the gravel/coral patches instead of islands.
+The custom terrain experiments in versions 1.1.0 and 1.1.1 did not produce dry islands in actual world testing. Version 1.1.2 therefore restores the vanilla `minecraft:overworld` noise settings for all three presets and removes the experimental custom noise settings and density functions.
 
-Version 1.1.1 replaces that setup with a direct vertical density profile:
-
-- Open ocean floor sits well below sea level.
-- A low-frequency continentalness mask limits archipelago group locations.
-- A medium-scale ridge spline forms the main islands.
-- A smaller-scale ridge spline adds satellite islands.
-- The elevation curve is calibrated so main island tops form near Y=70–75, close to the Y=65–76 band used by original Atoll surface features. Sea level remains Y=63.
-
-The field is tuned for sparse groups and around 600+ blocks of open water between group centers. Noise generation cannot guarantee that exact minimum for every seed; a strict exclusion radius requires deterministic region/structure placement.
+This is a deliberate fallback. The mod keeps the Atoll biome-decoration features and world presets, but no longer attempts to generate sparse archipelago landforms through the experimental density functions. Terrain is whatever vanilla Overworld generation produces.
 
 ## Caves and canyons
 
-The custom ocean biome variants have an empty `carvers.air` list. The direct terrain density profile also excludes the vanilla noise-cave functions. This prevents underwater cave/canyon carving and surface-open noise caves, but it also means enclosed vanilla noise caves are absent in these presets.
+The custom ocean biome copies keep `carvers.air` empty, so biome air carvers such as underwater caves and canyons remain disabled. Vanilla Overworld noise terrain is restored, including its normal noise-based underground cave behaviour.
 
 ## Donor and validation
 
@@ -43,4 +35,4 @@ python tools/import_atoll_worldgen.py
 python tools/validate_worldgen.py
 ```
 
-GitHub Actions validates the resource data and packages the JAR on Windows. Passing CI proves JSON/resource packaging, not the visual result; a fresh in-game world is still required for terrain verification.
+GitHub Actions validates resource parity, all three presets and the vanilla terrain fallback, then packages the JAR on Windows. CI validates data and packaging; it does not test visual terrain generation.

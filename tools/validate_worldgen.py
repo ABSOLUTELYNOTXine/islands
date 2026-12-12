@@ -38,7 +38,7 @@ else:
         'modLoader="lowcodefml"',
         'loaderVersion="[1,)"',
         'modId="islands"',
-        'version="1.21.1-1.0.5"',
+        'version="1.21.1-1.0.6"',
         'versionRange="[1.21.1,1.21.2)"',
         'modId="neoforge"',
     ):
@@ -55,10 +55,10 @@ settings_dir = RES / "data" / "islands" / "worldgen" / "noise_settings"
 density_dir = RES / "data" / "islands" / "worldgen" / "density_function"
 noise_dir = RES / "data" / "islands" / "worldgen" / "noise"
 
-if len(list(feature_dir.glob("*.json"))) != 10:
-    errors.append("Expected the 10 original Atoll configured features")
+if len(list(feature_dir.glob("*.json"))) != 11:
+    errors.append("Expected 10 original Atoll configured features plus the Tiki sand-only grass clone")
 if len(list(placed_dir.glob("*.json"))) != 12:
-    errors.append("Expected 11 original Atoll placed features plus the Tiki rarity-controlled placement")
+    errors.append("Expected 11 original Atoll placed features plus the Tiki sand-only placement")
 if len(list(biome_dir.glob("*.json"))) != 11:
     errors.append("Expected 11 custom ocean, lagoon and reef biomes")
 
@@ -150,19 +150,28 @@ for name in ("tiki_lagoon", "tiki_reef"):
 
 tiki_placed = load(placed_dir / "tiki_island_grass.json")
 original_placed = load(placed_dir / "island_grass.json")
-if not tiki_placed or not original_placed:
-    errors.append("Missing original Atoll or rarity-controlled Tiki island placement")
-else:
-    if tiki_placed.get("feature") != "islands:island_grass":
-        errors.append("Tiki must reuse the original Atoll island_grass configured feature")
-    placement = tiki_placed.get("placement", [])
-    rarity = placement[0] if placement else {}
-    if rarity != {"type": "minecraft:rarity_filter", "chance": 8}:
-        errors.append("Tiki must use a 1-in-8 chunk rarity filter before the original placement chain")
-    if placement[1:] != original_placed.get("placement", []):
-        errors.append("Tiki must preserve every original Atoll island_grass placement modifier unchanged")
-
+tiki_grass = load(feature_dir / "tiki_island_grass.json")
 island_grass = load(feature_dir / "island_grass.json")
+if not tiki_placed or not original_placed or not tiki_grass or not island_grass:
+    errors.append("Missing original Atoll or Tiki-specific island grass features")
+else:
+    if tiki_placed.get("feature") != "islands:tiki_island_grass":
+        errors.append("Tiki placement must use its sand-only configured feature")
+    expected_placement = json.loads(json.dumps(original_placed.get("placement", [])))
+    if len(expected_placement) != 7:
+        errors.append("Original Atoll island_grass placement chain must contain seven modifiers")
+    else:
+        expected_placement[4]["predicate"]["blocks"] = ["minecraft:sand"]
+        if tiki_placed.get("placement") != expected_placement:
+            errors.append("Tiki must preserve Atoll's 50 placement attempts and placement chain, changing only the block predicate to sand")
+    expected_config = json.loads(json.dumps(island_grass))
+    expected_config["config"]["target"]["blocks"] = [
+        block for block in expected_config["config"]["target"]["blocks"]
+        if block != "minecraft:white_terracotta"
+    ]
+    if tiki_grass != expected_config:
+        errors.append("Tiki grass disk must match Atoll geometry/state provider and target only dirt and sand")
+
 if island_grass:
     config = island_grass.get("config", {})
     radius = config.get("radius", {})
@@ -176,7 +185,7 @@ tag_values = set(tag.get("values", []))
 expected_noise_scales = {
     "basic": {"islands:basic_islands": 0.018, "islands:basic_coast_detail": 0.065, "islands:basic_rare_large": 0.0055},
     "tropical": {"islands:tropical_islands": 0.019, "islands:tropical_coast_detail": 0.065, "islands:tropical_rare_large": 0.0055},
-    "tiki": {"islands:tiki_islands": 0.06},
+    "tiki": {"islands:tiki_islands": 0.012},
 }
 for name in ("basic", "tropical", "tiki"):
     preset_id = f"islands:{name}"
@@ -268,7 +277,7 @@ if (noise_dir / "tiki_coast_detail.json").exists():
 workflow = ROOT / ".github" / "workflows" / "build.yml"
 if workflow.exists():
     wf = workflow.read_text(encoding="utf-8")
-    if 'java-version: "21"' not in wf or "windows-2022" not in wf or "islands-1.21.1-1.0.5" not in wf:
+    if 'java-version: "21"' not in wf or "windows-2022" not in wf or "islands-1.21.1-1.0.6" not in wf:
         errors.append("Build workflow must use Windows, Java 21 and artifact version 1.0.4")
 
 if errors:
@@ -276,4 +285,4 @@ if errors:
     sys.exit(1)
 
 print(f"Validated {len(json_files)} JSON resources for Minecraft 1.21.1.")
-print("Tiki preserves the original Atoll disk and all 50 placement attempts; a 1-in-8 chunk rarity filter controls frequency only.")
+print("Tiki uses a sparse 0.012-scale island mask and preserves Atoll's 50-placement geometry with a sand-only target.")

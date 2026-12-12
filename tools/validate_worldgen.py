@@ -62,9 +62,19 @@ if len(list(placed_dir.glob("*.json"))) != 12:
 if len(list(biome_dir.glob("*.json"))) != 11:
     errors.append("Expected 11 custom ocean, lagoon and reef biomes")
 
-for path in json_files:
-    if "atoll:" in path.read_text(encoding="utf-8"):
-        errors.append(f"{path.relative_to(ROOT)} still contains an atoll: reference")
+atoll_configured_dir = RES / "data" / "atoll" / "worldgen" / "configured_feature"
+atoll_placed_dir = RES / "data" / "atoll" / "worldgen" / "placed_feature"
+if len(list(atoll_configured_dir.glob("*.json"))) != 10:
+    errors.append("Expected all 10 configured features copied from the original Atoll JAR")
+if len(list(atoll_placed_dir.glob("*.json"))) != 11:
+    errors.append("Expected all 11 placed features copied from the original Atoll JAR")
+
+for path in sorted(atoll_placed_dir.glob("*.json")):
+    placed = load(path)
+    if placed:
+        feature_id = placed.get("feature", "")
+        if feature_id.startswith("atoll:") and not registry_path("configured_feature", feature_id).exists():
+            errors.append(f"{path.name} references missing Atoll configured feature {feature_id}")
 
 biomes = {}
 for path in sorted(biome_dir.glob("*.json")):
@@ -80,14 +90,14 @@ for path in sorted(biome_dir.glob("*.json")):
         continue
     for stage in stages:
         for feature_id in stage:
-            if feature_id.startswith("islands:") and not registry_path("placed_feature", feature_id).exists():
+            if feature_id.startswith(("islands:", "atoll:")) and not registry_path("placed_feature", feature_id).exists():
                 errors.append(f"{path.name} references missing placed feature {feature_id}")
 
 for path in sorted(placed_dir.glob("*.json")):
     placed = load(path)
     if placed:
         feature_id = placed.get("feature", "")
-        if feature_id.startswith("islands:") and not registry_path("configured_feature", feature_id).exists():
+        if feature_id.startswith(("islands:", "atoll:")) and not registry_path("configured_feature", feature_id).exists():
             errors.append(f"{path.name} references missing configured feature {feature_id}")
 
 feature_graphs = {}
@@ -134,18 +144,18 @@ for name in ("tiki_lagoon", "tiki_reef"):
     biome = biomes.get(name)
     if not biome or not warm_biome:
         continue
-    expected_ground = [
-        "islands:tiki_island_grass" if feature == "islands:island_grass" else feature
-        for feature in warm_biome["features"][6]
-    ]
-    if biome["features"][6] != expected_ground:
-        errors.append(f"{name} ground features must match original Atoll tropical warm-ocean stage")
+    if biome["features"][6] != warm_biome["features"][6]:
+        errors.append(f"{name} ground features must match original Atoll warm-ocean stage")
     if biome["features"][9] != warm_biome["features"][9]:
-        errors.append(f"{name} vegetation must match original Atoll tropical warm-ocean stage")
+        errors.append(f"{name} vegetation must match original Atoll tropical vegetation stage")
+    if "atoll:island_grass" not in biome["features"][6]:
+        errors.append(f"{name} must use the original Atoll island_grass placed feature")
+    if "atoll:vegetation_tropical" not in biome["features"][9]:
+        errors.append(f"{name} must use the original Atoll tropical vegetation feature")
     tiki_features = biome["features"][6] + biome["features"][9]
-    if any("terracotta" in feature or feature == "islands:island_dirt" for feature in tiki_features):
-        errors.append(f"{name} must not reference white-terracotta or lukewarm island features")
-    if "islands:vegetation_lukewarm" in biome["features"][9]:
+    if any("terracotta" in feature or feature == "atoll:island_dirt" for feature in tiki_features):
+        errors.append(f"{name} must not use lukewarm island materials or filler features")
+    if "atoll:vegetation_lukewarm" in biome["features"][9]:
         errors.append(f"{name} must use tropical vegetation only")
 
 tiki_placed = load(placed_dir / "tiki_island_grass.json")
@@ -285,4 +295,4 @@ if errors:
     sys.exit(1)
 
 print(f"Validated {len(json_files)} JSON resources for Minecraft 1.21.1.")
-print("Tiki uses a sparse 0.012-scale island mask and preserves Atoll's 50-placement geometry with a sand-only target.")
+print("Tiki uses the original Atoll warm-ocean island and tropical-vegetation feature chain.")

@@ -60,7 +60,7 @@
       "minecraft:disk_sand",
       "minecraft:disk_clay",
       "minecraft:disk_gravel",
-      "islands:island_grass"
+      "atoll:island_grass"
     ],
     [],
     [
@@ -79,7 +79,7 @@
       "minecraft:warm_ocean_vegetation",
       "minecraft:seagrass_warm",
       "minecraft:sea_pickle",
-      "islands:vegetation_tropical"
+      "atoll:vegetation_tropical"
     ],
     [
       "minecraft:freeze_top_layer"

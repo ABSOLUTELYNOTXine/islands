@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -22,23 +23,23 @@ EXPECTED_BIOME_NAMES = {
 }
 EXPECTED_PRESET_BIOMES = {
     "basic": {
-        "minecraft:cold_ocean",
-        "minecraft:deep_cold_ocean",
-        "minecraft:deep_frozen_ocean",
-        "minecraft:deep_lukewarm_ocean",
-        "minecraft:deep_ocean",
-        "minecraft:frozen_ocean",
-        "minecraft:lukewarm_ocean",
-        "minecraft:ocean",
-        "minecraft:warm_ocean",
+        "islands:cold_ocean",
+        "islands:deep_cold_ocean",
+        "islands:deep_frozen_ocean",
+        "islands:deep_lukewarm_ocean",
+        "islands:deep_ocean",
+        "islands:frozen_ocean",
+        "islands:lukewarm_ocean",
+        "islands:ocean",
+        "islands:warm_ocean",
     },
     "tropical": {
-        "minecraft:deep_lukewarm_ocean",
-        "minecraft:lukewarm_ocean",
-        "minecraft:warm_ocean",
+        "islands:deep_lukewarm_ocean",
+        "islands:lukewarm_ocean",
+        "islands:warm_ocean",
     },
     "tiki": {
-        "minecraft:warm_ocean",
+        "islands:warm_ocean",
     },
 }
 EXPECTED_PRESET_FILES = {f"{name}.json" for name in EXPECTED_PRESET_BIOMES}
@@ -173,8 +174,8 @@ def validate_ocean_noise_settings():
             errors.append(f"Ocean noise router {key} must reference {expected}")
 
     for target in settings.get("spawn_target", []):
-        if target.get("continentalness") != [-0.205, -0.155]:
-            errors.append("Ocean spawn targets must stay inside the oceanic continentalness band")
+        if target.get("continentalness") != [-0.225, -0.155]:
+            errors.append("Archipelago spawn targets must match the sparse-island continentalness band")
 
     density_dir = RES / "data" / "islands" / "worldgen" / "density_function" / "overworld"
     if not density_dir.is_dir():
@@ -190,29 +191,94 @@ def validate_ocean_noise_settings():
     for filename in EXPECTED_DENSITY_FUNCTIONS:
         read_json(density_dir / filename, f"ocean density function {filename}")
 
-    continents = read_json(density_dir / "continents.json", "bounded ocean continentalness")
+    continents = read_json(density_dir / "continents.json", "sparse archipelago continentalness")
     if continents is not None:
-        if (
-            continents.get("type") != "minecraft:clamp"
-            or continents.get("min") != -0.205
-            or continents.get("max") != -0.155
-        ):
-            errors.append("Continentalness must be clamped to [-0.205, -0.155]")
-        inner = continents.get("input", {})
-        if (
-            inner.get("type") != "minecraft:add"
-            or inner.get("argument1") != -0.18
-            or inner.get("argument2", {}).get("type") != "minecraft:mul"
-            or inner.get("argument2", {}).get("argument1") != 0.025
-            or inner.get("argument2", {}).get("argument2", {}).get("type") != "minecraft:flat_cache"
-        ):
-            errors.append("Ocean continentalness mapping does not match the expected bounded noise profile")
+        if continents.get("type") != "minecraft:add" or continents.get("argument1") != -0.225:
+            errors.append("Archipelago continentalness must use deep-ocean baseline -0.225")
+
+        outer = continents.get("argument2", {})
+        if outer.get("type") != "minecraft:mul":
+            errors.append("Archipelago field must multiply a group gate by local island shapes")
+        else:
+            gate = outer.get("argument1", {})
+            gate_input = gate.get("input", {})
+            group_noise = gate_input.get("argument2", {}).get("argument2", {})
+            if (
+                gate.get("type") != "minecraft:clamp"
+                or gate.get("min") != 0.0
+                or gate.get("max") != 1.0
+                or gate_input.get("type") != "minecraft:add"
+                or group_noise.get("type") != "minecraft:noise"
+                or group_noise.get("noise") != "minecraft:continentalness"
+                or group_noise.get("xz_scale") != 0.30
+            ):
+                errors.append("Sparse archipelago group envelope must use low-frequency continentalness noise at xz_scale 0.30")
+
+            local_shapes = outer.get("argument2", {})
+            core = local_shapes.get("argument1", {})
+            satellites = local_shapes.get("argument2", {})
+            core_noise = core.get("spline", {}).get("coordinate", {})
+            satellite_noise = satellites.get("spline", {}).get("coordinate", {})
+            if (
+                local_shapes.get("type") != "minecraft:max"
+                or core.get("type") != "minecraft:spline"
+                or core_noise.get("type") != "minecraft:noise"
+                or core_noise.get("noise") != "minecraft:ridge"
+                or core_noise.get("xz_scale") != 0.65
+                or satellites.get("type") != "minecraft:spline"
+                or satellite_noise.get("type") != "minecraft:noise"
+                or satellite_noise.get("noise") != "minecraft:ridge"
+                or satellite_noise.get("xz_scale") != 2.2
+            ):
+                errors.append("Archipelagoes must combine a large-island field with a smaller satellite-island field")
+
+    entrance_path = density_dir / "caves" / "entrances.json"
+    entrance = read_json(entrance_path, "disabled surface cave entrance density")
+    if entrance != 0.0:
+        errors.append("Noise-based cave entrances must be disabled without removing deep cave density functions")
+
+    final_density = read_json(density_dir / "final_density.json", "custom final density")
+    if final_density is not None:
+        final_text = json.dumps(final_density)
+        if "islands:overworld/caves/entrances" not in final_text:
+            errors.append("Final density must route cave entrances through the disabled custom function")
+        if "minecraft:overworld/caves/entrances" in final_text:
+            errors.append("Final density still references vanilla surface cave entrances")
+
+
+def validate_custom_biomes():
+    original_dir = RES / "data" / "minecraft" / "worldgen" / "biome"
+    custom_dir = RES / "data" / "islands" / "worldgen" / "biome"
+    expected_files = EXPECTED_BIOME_NAMES
+
+    if not custom_dir.is_dir():
+        errors.append("Missing custom carver-free island biome directory")
+        return
+
+    actual_files = {path.name for path in custom_dir.glob("*.json")}
+    if actual_files != expected_files:
+        errors.append("Custom island biome variants must contain exactly the 9 ocean biomes")
+
+    for filename in expected_files:
+        original_path = original_dir / filename
+        custom_path = custom_dir / filename
+        if not original_path.is_file() or not custom_path.is_file():
+            errors.append(f"Missing original/custom biome pair for {filename}")
+            continue
+
         try:
-            shifted = inner["argument2"]["argument2"]["argument"]
-            if shifted.get("type") != "minecraft:shifted_noise" or shifted.get("xz_scale") != 0.75:
-                errors.append("Ocean continentalness noise must use shifted_noise at xz_scale 0.75")
-        except (KeyError, TypeError):
-            errors.append("Ocean continentalness noise structure is incomplete")
+            original_text = re.sub(r",\s*([}\]])", r"\1", original_path.read_text(encoding="utf-8"))
+            original_biome = json.loads(original_text)
+            custom_biome = json.loads(custom_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"Could not parse biome variant {filename}: {exc}")
+            continue
+
+        original_biome["carvers"] = {"air": []}
+        if custom_biome.get("carvers") != {"air": []}:
+            errors.append(f"{filename}: air carvers must be empty to disable underwater caves and canyons")
+        if custom_biome != original_biome:
+            errors.append(f"{filename}: custom biome must preserve the original Atoll biome settings/features apart from air carvers")
 
 
 def validate_world_preset_registration():
@@ -241,9 +307,9 @@ def validate_no_legacy_generation():
     worldgen_dir = RES / "data" / "islands" / "worldgen"
     if worldgen_dir.exists():
         actual_children = {path.name for path in worldgen_dir.iterdir()}
-        if actual_children != {"world_preset", "noise_settings", "density_function"}:
+        if actual_children != {"world_preset", "noise_settings", "density_function", "biome"}:
             errors.append(
-                "Worldgen root must contain only world_preset, noise_settings and density_function"
+                "Worldgen root must contain only world_preset, noise_settings, density_function and custom ocean biomes"
             )
 
     noise_settings_dir = worldgen_dir / "noise_settings"
@@ -323,7 +389,7 @@ def main():
             'modLoader="lowcodefml"',
             'loaderVersion="[1,)"',
             'modId="islands"',
-            'version="1.21.1-1.0.9"',
+            'version="1.21.1-1.1.0"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -332,6 +398,7 @@ def main():
 
     validate_presets()
     validate_ocean_noise_settings()
+    validate_custom_biomes()
     validate_world_preset_registration()
     validate_no_legacy_generation()
 
@@ -341,9 +408,9 @@ def main():
         if (
             'java-version: "21"' not in wf
             or "windows-2022" not in wf
-            or "islands-1.21.1-1.0.9" not in wf
+            or "islands-1.21.1-1.1.0" not in wf
         ):
-            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.0.9")
+            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.1.0")
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))
@@ -352,7 +419,7 @@ def main():
     print("Validated all 21 original Atoll feature files and all 9 original ocean biomes.")
     print("Every imported Atoll resource and pack.mcmeta is byte-identical to atoll.jar.")
     print("Validated Basic, Tropical and Tiki presets and ocean-only noise settings.")
-    print("The continentalness router is clamped below -0.11; vanilla inland-continent values are excluded.")
+    print("Validated sparse archipelago clustering, satellite-island detail and disabled surface cave/canyon carvers.")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
           "type": "minecraft:multi_noise",
           "biomes": [
             {
-              "biome": "minecraft:deep_frozen_ocean",
+              "biome": "islands:deep_frozen_ocean",
               "parameters": {
                 "temperature": [
                   -1,
@@ -35,7 +35,7 @@
               }
             },
             {
-              "biome": "minecraft:frozen_ocean",
+              "biome": "islands:frozen_ocean",
               "parameters": {
                 "temperature": [
                   -1,
@@ -62,7 +62,7 @@
               }
             },
             {
-              "biome": "minecraft:deep_cold_ocean",
+              "biome": "islands:deep_cold_ocean",
               "parameters": {
                 "temperature": [
                   -0.5,
@@ -89,7 +89,7 @@
               }
             },
             {
-              "biome": "minecraft:cold_ocean",
+              "biome": "islands:cold_ocean",
               "parameters": {
                 "temperature": [
                   -0.5,
@@ -116,7 +116,7 @@
               }
             },
             {
-              "biome": "minecraft:deep_ocean",
+              "biome": "islands:deep_ocean",
               "parameters": {
                 "temperature": [
                   -0.1,
@@ -143,7 +143,7 @@
               }
             },
             {
-              "biome": "minecraft:ocean",
+              "biome": "islands:ocean",
               "parameters": {
                 "temperature": [
                   -0.1,
@@ -170,7 +170,7 @@
               }
             },
             {
-              "biome": "minecraft:deep_lukewarm_ocean",
+              "biome": "islands:deep_lukewarm_ocean",
               "parameters": {
                 "temperature": [
                   0.1,
@@ -197,7 +197,7 @@
               }
             },
             {
-              "biome": "minecraft:lukewarm_ocean",
+              "biome": "islands:lukewarm_ocean",
               "parameters": {
                 "temperature": [
                   0.1,
@@ -224,7 +224,7 @@
               }
             },
             {
-              "biome": "minecraft:warm_ocean",
+              "biome": "islands:warm_ocean",
               "parameters": {
                 "temperature": [
                   0.5,

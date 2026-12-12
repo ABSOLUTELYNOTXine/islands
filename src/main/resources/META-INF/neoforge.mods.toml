@@ -6,11 +6,11 @@ showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.21.1-1.0.9"
+version="1.21.1-1.1.0"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Original Atoll island features with custom ocean-only terrain settings and Basic, Tropical and Tiki world presets.
+Original Atoll island features with sparse archipelagos and no underwater cave/canyon carvers.
 '''
 
 [[dependencies.islands]]

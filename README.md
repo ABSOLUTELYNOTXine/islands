@@ -1,34 +1,44 @@
 # Islands
 
-A NeoForge 1.21.1 mod combining the original Atoll island features with three dedicated ocean-world presets.
+A NeoForge 1.21.1 mod combining the original Atoll island features with three sparse ocean-archipelago presets.
 
 ## Original Atoll resources
 
 The donor is `atoll.jar` in this repository. The importer copies these files without changing their bytes:
 
 - 10 configured features and 11 placed features under `data/atoll/worldgen`.
-- All 9 original vanilla ocean biome definitions under `data/minecraft/worldgen/biome`.
+- All 9 original ocean biome definitions under `data/minecraft/worldgen/biome`.
 - The original `pack.mcmeta`.
 
 The validator compares every imported resource byte-for-byte against the donor archive.
 
 ## World types
 
-- **Basic:** all 9 original ocean biomes.
+- **Basic:** all 9 ocean biome variants.
 - **Tropical:** deep lukewarm, lukewarm and warm ocean only.
-- **Tiki:** warm ocean only, excluding lukewarm generation.
+- **Tiki:** warm ocean only.
 
-All three presets use the same dedicated `islands:ocean_overworld` noise settings. Their biome lists remain different.
+The presets now use `islands:` ocean biome copies. These retain the original Atoll biome features, spawners, effects and settings, but have air carvers disabled.
 
-## Ocean terrain
+## Sparse archipelago layout
 
-The earlier presets used `minecraft:overworld` noise settings directly. That meant the biome source selected ocean biomes, but the terrain generator still used the full vanilla continentalness range. The result was ordinary Overworld continents inside ocean biomes.
+The terrain density function now combines three scales:
 
-The new noise settings are based on the exact Minecraft 1.21.1 Overworld settings, including its aquifers, caves, surface rules and 3D terrain noise. Only the continentalness path is redirected through project-local density functions.
+- A low-frequency group envelope decides where an archipelago can exist.
+- A medium-scale field shapes one or two larger main islands.
+- A smaller field adds several lower satellite islands around the main landmass.
 
-The custom continentalness value is clamped to **-0.205 through -0.155**. It stays in the deep-ocean/coastal transition band and can never reach the normal inland-continent range. The existing erosion and ridge functions are retained to keep natural variation in the seabed and raised ocean shelves.
+The group envelope uses Minecraft's continentalness noise at `xz_scale: 0.30`, corresponding to a broad spatial wavelength of roughly 1,700 blocks in the source noise. Thresholding that field aims for archipelago groups with roughly 600+ blocks of open ocean between group centers, while keeping each group locally connected.
 
-This is intentionally a project-authored ocean terrain profile: the original Atoll archive has no standalone ocean-only terrain generator. The 21 Atoll feature files and 9 ocean biome files remain untouched and byte-identical to the donor.
+**Spacing caveat:** this is a continuous noise field, not a hard geometric exclusion grid. Its exact nearest-neighbour distance can vary with world seed; it is tuned around the requested 600-block spacing, but it cannot mathematically guarantee that no two groups will ever appear closer. A strict guaranteed radius would require deterministic region/structure placement rather than density noise alone.
+
+The original Atoll feature files are unchanged. They continue to handle their original surface dressing and vegetation on generated island terrain.
+
+## Caves and canyons
+
+The custom ocean biome variants have an empty `carvers.air` list, disabling underwater cave/canyon carvers, including ravines. The ocean noise settings also redirect the cave-entrance density function to a constant zero, preventing noise-based cave entrances from opening onto the surface.
+
+The remaining underground cave density functions are retained, so enclosed underground cave pockets can still form without surface entrances. The original `minecraft:` Atoll biome files remain untouched and byte-identical to the donor.
 
 ## Source and validation
 
@@ -46,4 +56,4 @@ python tools/import_atoll_worldgen.py
 python tools/validate_worldgen.py
 ```
 
-GitHub Actions validates the Atoll resource parity, ocean terrain references and preset registration, then packages the JAR on `windows-2022`. CI does not replace an in-game terrain test.
+GitHub Actions validates the Atoll resource parity, sparse terrain references, custom biome variants and preset registration, then packages the JAR on `windows-2022`. CI does not replace an in-game terrain test.

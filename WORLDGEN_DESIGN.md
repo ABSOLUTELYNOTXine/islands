@@ -2,7 +2,7 @@
 
 ## Terrain field
 
-Tiki Atolls no longer uses the old archipelago mask plus local island mask as its terrain equation. The preset uses one registered density function, `islands:atoll_surface`, which evaluates a target surface height for each X/Z position and converts it into a vertical density.
+The Tiki preset no longer uses the old archipelago mask plus local island mask as its terrain equation. The preset uses one registered density function, `islands:atoll_surface`, which evaluates a target surface height for each X/Z position and converts it into a vertical density.
 
 Three world-seeded Minecraft noise fields control per-cell variation, broad coastline shape and finer edge detail. The layout sample is deliberately offset from the exact grid lattice so different world seeds produce different cell positions and atoll parameters. A separate `islands:atoll_continents` function samples the same atoll at the fixed Y=30 reference height and normalizes that value, making the Lagoon/Reef biome boundary follow the atoll and outer shelf without changing with vertical biome sampling. Lagoon water remains positive but lower than the dry ring, allowing the world preset's spawn target to prefer the raised land rim. This prevents unrelated biome noise from cutting across the lagoon and ring.
 
@@ -30,7 +30,7 @@ The shelf remains local to an atoll. It does not turn the entire world into one 
 
 ## Surfaces and vegetation
 
-The Tiki Atolls surface rule places grass on elevated land, dirt below dry land, and sand on beaches and underwater floors. Existing Tiki Lagoon and Tiki Reef biome features remain the vegetation and decoration source.
+The Tiki surface rule places grass on elevated land, dirt below dry land, and sand on beaches and underwater floors. Existing Tiki Lagoon and Tiki Reef biome features remain the vegetation and decoration source.
 
 The supplied Atoll JAR uses the tropical selector entries `minecraft:jungle_tree` and `minecraft:jungle_bush`. It uses `minecraft:trees_savanna` in Lukewarm Ocean, so Tiki Lagoon keeps its jungle adaptation rather than inheriting savanna trees.
 

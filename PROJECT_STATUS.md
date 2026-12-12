@@ -5,7 +5,7 @@
 - Branch: `feature/tiki-atoll-rewrite`
 - Target: Minecraft 1.21.1 / NeoForge 21.1.x / Java 21
 - Distribution: JavaFML mod with a custom registered density function
-- Current presets: Basic, Tropical, Tiki Atolls
+- Current presets: Basic, Tropical, Tiki
 - CI: GitHub Actions on `windows-2022`
 
 ## Generator architecture
@@ -22,7 +22,7 @@ The function:
 - blends the inner shore, outer shore and surrounding shelf;
 - keeps two softened external-shelf ledges of about 1.5 and 1.2 blocks with widened transitions.
 
-The new preset is `islands:tiki_atolls`. A separate `islands:atoll_continents` density type samples and normalizes the terrain profile at the fixed Y=30 reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. The spawn target favours the high continentalness values of the dry ring. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, and the normal world-preset tag no longer exposes the legacy `islands:tiki` generator.
+The existing `islands:tiki` world preset now uses the new `islands:tiki_atolls` noise settings. A separate `islands:atoll_continents` density type samples and normalizes the terrain profile at the fixed Y=30 reference height, keeping the Lagoon and Reef biome boundary aligned with the generated atoll and reef shelf. The spawn target favours the high continentalness values of the dry ring. It uses the existing Tiki Lagoon and Tiki Reef biome definitions, while preserving the existing Tiki entry in the normal world-preset selector. The old island-group density field remains unused by this preset.
 
 ## Retained source material
 

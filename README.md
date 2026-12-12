@@ -6,13 +6,13 @@ Islands is a NeoForge 1.21.1 world-generation mod. It keeps the Basic and Tropic
 
 - **Basic** — cool, temperate and tropical ocean regions, including deep-ocean variants.
 - **Tropical** — Lukewarm Ocean and Warm Ocean.
-- **Tiki Atolls** — irregular, near-circular jungle atolls with a broad shallow lagoon and one or two natural openings to the surrounding ocean.
+- **Tiki** — irregular, near-circular jungle atolls with a broad shallow lagoon and one or two natural openings to the surrounding ocean.
 
 The Nether and End retain their vanilla generators.
 
-## Tiki Atolls terrain
+## Tiki atoll terrain
 
-The old two-mask island-group density composition is no longer used by the Tiki Atolls preset. A registered Java `DensityFunction` generates the whole terrain profile from horizontal position:
+The old two-mask island-group density composition is no longer used by the Tiki preset. A registered Java `DensityFunction` generates the whole terrain profile from horizontal position:
 
 - Atolls are placed on a deterministic, jittered grid with world-seed variation in cell positions and dimensions.
 - The ring is irregular at both broad and local scales.

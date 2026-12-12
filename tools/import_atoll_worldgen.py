@@ -20,6 +20,13 @@ EXPECTED_OCEAN_BIOMES = {
     "warm_ocean.json",
 }
 
+LEGACY_GENERATION_PATHS = (
+    RESOURCES / "data" / "islands" / "worldgen" / "biome",
+    RESOURCES / "data" / "islands" / "worldgen" / "density_function",
+    RESOURCES / "data" / "islands" / "worldgen" / "noise",
+    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings",
+)
+
 
 def remove_path(path):
     if path.is_dir():
@@ -58,17 +65,9 @@ def main():
 
         remove_path(RESOURCES / "data" / "atoll" / "worldgen")
         remove_path(RESOURCES / "data" / "minecraft" / "worldgen" / "biome")
-        remove_path(RESOURCES / "data" / "islands")
-        remove_path(
-            RESOURCES
-            / "data"
-            / "minecraft"
-            / "tags"
-            / "worldgen"
-            / "world_preset"
-            / "normal.json"
-        )
-        remove_path(RESOURCES / "assets" / "islands")
+
+        for legacy_path in LEGACY_GENERATION_PATHS:
+            remove_path(legacy_path)
 
         source_files = feature_files + biome_files
         for source_name in source_files:
@@ -81,8 +80,8 @@ def main():
         print(f"Copied {len(feature_files)} original Atoll feature JSON files.")
         print(f"Copied {len(biome_files)} original Minecraft ocean biome JSON files.")
         print("Copied original Atoll pack.mcmeta byte-for-byte.")
-        print("Removed custom island presets, noise settings, density functions and biome variants.")
-        print("The resulting worldgen resources now match the original Atoll archive.")
+        print("Preserved Basic, Tropical and Tiki world-preset wrappers.")
+        print("Removed obsolete custom biome and noise-generation resources.")
 
 
 if __name__ == "__main__":

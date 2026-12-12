@@ -6,11 +6,11 @@ showAsDataPack=false
 
 [[mods]]
 modId="islands"
-version="1.21.1-1.0.7"
+version="1.21.1-1.0.8"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Exact port of the original Atoll 1.21 ocean biome and island world-generation resources.
+Original Atoll island generation with Basic, Tropical and Tiki world presets.
 '''
 
 [[dependencies.islands]]

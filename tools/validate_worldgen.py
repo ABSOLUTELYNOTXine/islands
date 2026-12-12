@@ -1,4 +1,5 @@
 import hashlib
+import json
 import sys
 import zipfile
 from pathlib import Path
@@ -19,7 +20,163 @@ EXPECTED_BIOME_NAMES = {
     "ocean.json",
     "warm_ocean.json",
 }
+EXPECTED_PRESET_BIOMES = {
+    "basic": {
+        "minecraft:cold_ocean",
+        "minecraft:deep_cold_ocean",
+        "minecraft:deep_frozen_ocean",
+        "minecraft:deep_lukewarm_ocean",
+        "minecraft:deep_ocean",
+        "minecraft:frozen_ocean",
+        "minecraft:lukewarm_ocean",
+        "minecraft:ocean",
+        "minecraft:warm_ocean",
+    },
+    "tropical": {
+        "minecraft:deep_lukewarm_ocean",
+        "minecraft:lukewarm_ocean",
+        "minecraft:warm_ocean",
+    },
+    "tiki": {
+        "minecraft:warm_ocean",
+    },
+}
+EXPECTED_PRESETS = set(EXPECTED_PRESET_BIOMES)
+EXPECTED_PRESET_FILES = {f"{name}.json" for name in EXPECTED_PRESETS}
 errors = []
+
+
+def read_json(path, description):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        errors.append(f"Missing {description}: {path.relative_to(RES)}")
+    except json.JSONDecodeError as exc:
+        errors.append(f"Invalid JSON in {path.relative_to(RES)}: {exc}")
+    return None
+
+
+def validate_presets():
+    preset_dir = RES / "data" / "islands" / "worldgen" / "world_preset"
+    if not preset_dir.is_dir():
+        errors.append("Missing custom world-preset directory")
+        return
+
+    actual_files = {path.name for path in preset_dir.glob("*.json")}
+    if actual_files != EXPECTED_PRESET_FILES:
+        errors.append(
+            "World-preset files must be exactly basic.json, tropical.json and tiki.json"
+        )
+
+    for name, expected_biomes in EXPECTED_PRESET_BIOMES.items():
+        preset_path = preset_dir / f"{name}.json"
+        preset = read_json(preset_path, f"{name} world preset")
+        if preset is None:
+            continue
+
+        dimensions = preset.get("dimensions", {})
+        if set(dimensions) != {
+            "minecraft:overworld",
+            "minecraft:the_nether",
+            "minecraft:the_end",
+        }:
+            errors.append(f"{name}: preset must define Overworld, Nether and End")
+
+        overworld = dimensions.get("minecraft:overworld", {})
+        generator = overworld.get("generator", {})
+        if overworld.get("type") != "minecraft:overworld":
+            errors.append(f"{name}: Overworld must use minecraft:overworld dimension type")
+        if generator.get("type") != "minecraft:noise":
+            errors.append(f"{name}: Overworld generator must be minecraft:noise")
+        if generator.get("settings") != "minecraft:overworld":
+            errors.append(f"{name}: must reuse the original minecraft:overworld noise settings")
+
+        biome_source = generator.get("biome_source", {})
+        if biome_source.get("type") != "minecraft:multi_noise":
+            errors.append(f"{name}: biome source must be minecraft:multi_noise")
+
+        entries = biome_source.get("biomes", [])
+        actual_biomes = {
+            entry.get("biome")
+            for entry in entries
+            if isinstance(entry, dict) and isinstance(entry.get("biome"), str)
+        }
+        if not entries:
+            errors.append(f"{name}: multi-noise biome list is empty")
+        if actual_biomes != expected_biomes:
+            errors.append(
+                f"{name}: biome list mismatch; expected {sorted(expected_biomes)}, got {sorted(actual_biomes)}"
+            )
+
+        if biome_source.get("preset") is not None:
+            errors.append(f"{name}: biome source must use its explicit ocean biome list")
+
+        for entry in entries:
+            parameters = entry.get("parameters", {})
+            for parameter in ("temperature", "humidity", "continentalness", "erosion", "weirdness"):
+                value = parameters.get(parameter)
+                if not isinstance(value, list) or len(value) != 2:
+                    errors.append(f"{name}: malformed {parameter} interval")
+            if "depth" not in parameters or "offset" not in parameters:
+                errors.append(f"{name}: biome parameter point is missing depth or offset")
+
+        nether = dimensions.get("minecraft:the_nether", {})
+        nether_generator = nether.get("generator", {})
+        if (
+            nether.get("type") != "minecraft:the_nether"
+            or nether_generator.get("type") != "minecraft:noise"
+            or nether_generator.get("settings") != "minecraft:nether"
+            or nether_generator.get("biome_source", {}).get("preset") != "minecraft:nether"
+        ):
+            errors.append(f"{name}: Nether must retain the vanilla generator")
+
+        end = dimensions.get("minecraft:the_end", {})
+        end_generator = end.get("generator", {})
+        if (
+            end.get("type") != "minecraft:the_end"
+            or end_generator.get("type") != "minecraft:noise"
+            or end_generator.get("settings") != "minecraft:end"
+            or end_generator.get("biome_source", {}).get("type") != "minecraft:the_end"
+        ):
+            errors.append(f"{name}: End must retain the vanilla generator")
+
+
+def validate_world_preset_registration():
+    tag_path = RES / "data" / "minecraft" / "tags" / "worldgen" / "world_preset" / "normal.json"
+    tag = read_json(tag_path, "normal world-preset tag")
+    if tag is not None:
+        expected_values = [
+            "islands:basic",
+            "islands:tropical",
+            "islands:tiki",
+        ]
+        if tag.get("values") != expected_values:
+            errors.append("Normal world-preset tag must register Basic, Tropical and Tiki")
+
+    for language_file in ("en_us.json", "ru_ru.json"):
+        lang_path = RES / "assets" / "islands" / "lang" / language_file
+        lang = read_json(lang_path, f"{language_file} translations")
+        if lang is not None:
+            for name in EXPECTED_PRESETS:
+                key = f"generator.islands.{name}"
+                if not isinstance(lang.get(key), str) or not lang[key]:
+                    errors.append(f"{language_file}: missing translation {key}")
+
+
+def validate_no_legacy_generation():
+    worldgen_dir = RES / "data" / "islands" / "worldgen"
+    if worldgen_dir.exists():
+        actual_children = {path.name for path in worldgen_dir.iterdir()}
+        if actual_children != {"world_preset"}:
+            errors.append(
+                "Only world_preset may remain under data/islands/worldgen; custom biome/noise generation must be absent"
+            )
+
+    assets_dir = RES / "assets" / "islands"
+    if assets_dir.exists():
+        actual_children = {path.name for path in assets_dir.iterdir()}
+        if actual_children != {"lang"}:
+            errors.append("Only language files may remain under assets/islands")
 
 
 def main():
@@ -44,35 +201,35 @@ def main():
             )
 
             if len(feature_files) != EXPECTED_FEATURE_COUNT:
-                errors.append(f"Expected {EXPECTED_FEATURE_COUNT} original Atoll feature JSON files, found {len(feature_files)}")
+                errors.append(
+                    f"Expected {EXPECTED_FEATURE_COUNT} original Atoll feature JSON files, found {len(feature_files)}"
+                )
             if len(biome_files) != 9 or {Path(name).name for name in biome_files} != EXPECTED_BIOME_NAMES:
                 errors.append("The original nine-ocean-biome set does not match the Atoll archive")
 
-            source_files = feature_files + biome_files + ["pack.mcmeta"]
-            expected_resource_paths = set(source_files)
-            actual_resource_paths = {
-                path.relative_to(RES).as_posix()
-                for path in RES.rglob("*")
-                if path.is_file() and (
-                    path.suffix == ".json"
-                    or path.as_posix().endswith("pack.mcmeta")
-                )
-            }
-
-            if actual_resource_paths != expected_resource_paths:
-                missing = sorted(expected_resource_paths - actual_resource_paths)
-                extra = sorted(actual_resource_paths - expected_resource_paths)
-                if missing:
-                    errors.append("Missing exact Atoll resources: " + ", ".join(missing))
-                if extra:
-                    errors.append("Non-Atoll worldgen resources remain: " + ", ".join(extra))
-
-            for source_name in source_files:
+            for source_name in feature_files + biome_files + ["pack.mcmeta"]:
                 destination = RES / source_name
                 if not destination.is_file():
+                    errors.append(f"Missing original Atoll resource: {source_name}")
                     continue
                 if destination.read_bytes() != archive.read(source_name):
                     errors.append(f"{source_name} is not byte-identical to the original Atoll archive")
+
+            actual_feature_files = {
+                path.relative_to(RES).as_posix()
+                for path in (RES / "data" / "atoll" / "worldgen").rglob("*.json")
+            }
+            expected_feature_files = set(feature_files)
+            if actual_feature_files != expected_feature_files:
+                errors.append("Atoll configured/placed feature resources differ from the donor file set")
+
+            actual_biome_files = {
+                path.relative_to(RES).as_posix()
+                for path in (RES / "data" / "minecraft" / "worldgen" / "biome").glob("*.json")
+            }
+            expected_biome_files = set(biome_files)
+            if actual_biome_files != expected_biome_files:
+                errors.append("Minecraft ocean biome resources differ from the donor file set")
 
     metadata_path = RES / "META-INF" / "neoforge.mods.toml"
     if not metadata_path.is_file():
@@ -83,33 +240,35 @@ def main():
             'modLoader="lowcodefml"',
             'loaderVersion="[1,)"',
             'modId="islands"',
-            'version="1.21.1-1.0.7"',
+            'version="1.21.1-1.0.8"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
             if required not in metadata:
                 errors.append(f"NeoForge metadata missing {required}")
 
-    if (RES / "data" / "islands").exists():
-        errors.append("Custom islands namespace must be removed for the exact Atoll port")
-    if (RES / "assets" / "islands").exists():
-        errors.append("Custom world preset and biome translations must be removed")
-    if (RES / "data" / "minecraft" / "tags" / "worldgen" / "world_preset" / "normal.json").exists():
-        errors.append("Custom world-preset tag must be removed; Atoll does not add a world preset")
+    validate_presets()
+    validate_world_preset_registration()
+    validate_no_legacy_generation()
 
     workflow = ROOT / ".github" / "workflows" / "build.yml"
     if workflow.is_file():
         wf = workflow.read_text(encoding="utf-8")
-        if 'java-version: "21"' not in wf or "windows-2022" not in wf or "islands-1.21.1-1.0.7" not in wf:
-            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.0.7")
+        if (
+            'java-version: "21"' not in wf
+            or "windows-2022" not in wf
+            or "islands-1.21.1-1.0.8" not in wf
+        ):
+            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.0.8")
 
     if errors:
-        print("\\n".join(f"ERROR: {error}" for error in errors))
+        print("\n".join(f"ERROR: {error}" for error in errors))
         sys.exit(1)
 
-    print("Validated all 21 Atoll feature files and all 9 original ocean biome files.")
-    print("Every worldgen JSON and pack.mcmeta is byte-identical to atoll.jar.")
-    print("No custom terrain, density functions, noise layers or world presets remain.")
+    print("Validated all 21 original Atoll feature files and all 9 original ocean biomes.")
+    print("Every imported Atoll resource and pack.mcmeta is byte-identical to atoll.jar.")
+    print("Validated Basic, Tropical and Tiki world presets, registration and translations.")
+    print("All three presets use vanilla Overworld terrain settings; no custom noise is present.")
 
 
 if __name__ == "__main__":

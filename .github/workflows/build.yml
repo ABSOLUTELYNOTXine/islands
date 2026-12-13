@@ -23,7 +23,7 @@ jobs:
       - name: Restore byte-identical original Atoll resources
         run: python tools/import_atoll_worldgen.py
 
-      - name: Validate original island profile and sparse group mask
+      - name: Validate terrain profile and cave/ruin/lava exclusions
         run: python tools/validate_worldgen.py
 
       - name: Set up Java 21
@@ -43,5 +43,5 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: islands-1.21.1-1.1.3-alpha.5
-          path: build/libs/islands-1.21.1-1.1.3-alpha.5.jar
+          name: islands-1.21.1-1.1.3-alpha.6
+          path: build/libs/islands-1.21.1-1.1.3-alpha.6.jar

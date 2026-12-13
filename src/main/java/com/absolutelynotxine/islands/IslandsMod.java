@@ -1,6 +1,6 @@
 package com.absolutelynotxine.islands;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.neoforged.bus.api.IEventBus;
@@ -15,7 +15,7 @@ public final class IslandsMod {
     public static final String MOD_ID = "islands";
 
     public static final DeferredRegister<Feature<?>> FEATURES =
-            DeferredRegister.create(BuiltInRegistries.FEATURE, MOD_ID);
+            DeferredRegister.create(Registries.FEATURE, MOD_ID);
 
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> LEGACY_ISLAND_OVERLAY =
             FEATURES.register("legacy_island_overlay",

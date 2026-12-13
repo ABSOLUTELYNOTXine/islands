@@ -4,7 +4,7 @@
 - Minecraft Java 1.21.1
 - NeoForge 21.1.x
 - Java 21
-- NeoForge lowcodefml data/resource-pack mod
+- NeoForge ModDevGradle
 
 ## Original Atoll donor
 Copied byte-for-byte from `atoll.jar`:
@@ -17,15 +17,25 @@ Copied byte-for-byte from `atoll.jar`:
 - Tropical: deep lukewarm, lukewarm and warm ocean.
 - Tiki: warm ocean only.
 
-The presets use custom `islands:` ocean biome copies which preserve Atoll feature lists and biome effects while setting `carvers.air` to an empty list.
+Custom `islands:` ocean biome copies preserve original Atoll decoration data except for the explicit exclusions: `carvers.air` and `carvers.liquid` are empty, and lava lake/spring features are removed.
 
-## Terrain fallback: 1.1.2
-The custom terrain experiments in 1.1.0 and 1.1.1 failed in-game: they produced only underwater hills and no dry islands after extensive exploration. The experimental density functions and custom noise settings have therefore been removed.
+## Terrain: original 1.0.9 profile restored
 
-All three presets now use vanilla `minecraft:overworld` noise settings. The project retains the three ocean world presets and original Atoll biome-decoration features, but no longer attempts custom sparse archipelago generation.
+The original 1.0.9 `ocean_overworld.json` is restored byte-for-byte (Git blob `448f037645b6785111995deaac74f02e7de7c7bf`). The local island-forming continentalness profile retains the exact 1.0.9 values: `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese density chain is retained; only its cave branches are removed.
 
-## Caves
-Custom ocean biomes still disable biome air carvers, including underwater cave/canyon carvers. Vanilla Overworld noise-based underground caves return with the vanilla terrain setting.
+A separate binary `archipelago_presence` field now reduces the frequency of whole archipelago regions. Its horizontal scale is `0.20` (broader than the local island-form field at `0.75`) and its selection threshold remains `0.8`. This widens ocean gaps between active groups without changing the 1.0.9 local island noise inside them. An island that lies directly across an outer group boundary can still be cut off; that needs an in-game check.
 
-## Validation
-CI checks donor byte parity, custom biome copies, preset registration and vanilla terrain settings, then packages the resource JAR on Windows 2022. It does not replace an in-game test.
+The alpha.3/alpha.4 high-frequency experiments are discarded. There is no Java overlay, periodic 400-block tile, source-column copy, or vanilla-continent overlay.
+
+## Disabled generation
+
+- Cold and warm underwater ruin tags are restricted to the original vanilla ocean biome IDs; none of the custom `islands:` biomes are eligible.
+- Both air and liquid carvers are disabled for every custom ocean biome, so cave and canyon carvers cannot run.
+- The original final-density shaping chain remains intact except for its cave branches; cave entrances, cheese/spaghetti caves, pillars and noodle caves are not connected.
+- Surface/underground lava lake features and lava springs are removed from all nine Islands ocean biomes. The original 1.0.9 aquifer noise router remains byte-identical.
+
+## Test status
+
+Resource validation and a Windows Java build are required. A fresh-world test is still needed to confirm the new group spacing and check that boundary placement does not cut through too many islands.
+
+

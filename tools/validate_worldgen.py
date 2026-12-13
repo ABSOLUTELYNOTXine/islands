@@ -68,7 +68,7 @@ def read_json(path, description):
 
 def git_blob_sha(path):
     data = path.read_bytes()
-    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\\0" + data).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + bytes([0]) + data).hexdigest()
 
 
 def validate_presets():
@@ -212,7 +212,7 @@ def validate_custom_biomes():
             continue
 
         try:
-            original_text = re.sub(r",\\s*([}\\]])", r"\\1", original_path.read_text(encoding="utf-8"))
+            original_text = re.sub("," + r"\s*" + r"([}\]])", r"\1", original_path.read_text(encoding="utf-8"))
             original_biome = json.loads(original_text)
             custom_biome = json.loads(custom_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -283,8 +283,6 @@ def validate_overlay_feature():
         if "legacy_island_overlay" not in mod_java or "@Mod(IslandsMod.MOD_ID)" not in mod_java:
             errors.append("The Java mod must register the legacy overlay feature")
 
-        if "minecraft:overworld" not in java and '"settings": "minecraft:overworld"' not in java:
-            pass
 
 
 def validate_world_preset_registration():

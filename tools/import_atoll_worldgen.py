@@ -20,21 +20,6 @@ EXPECTED_OCEAN_BIOMES = {
     "warm_ocean.json",
 }
 
-LEGACY_GENERATION_PATHS = (
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "basic_terrain.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tiki_terrain.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tropical_terrain.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "basic_archipelago.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tiki_archipelago.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function" / "tropical_archipelago.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "noise",
-    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "basic.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "tiki.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings" / "tropical.json",
-    RESOURCES / "data" / "islands" / "worldgen" / "noise_settings",
-    RESOURCES / "data" / "islands" / "worldgen" / "density_function",
-)
-
 
 def remove_path(path):
     if path.is_dir():
@@ -74,9 +59,6 @@ def main():
         remove_path(RESOURCES / "data" / "atoll" / "worldgen")
         remove_path(RESOURCES / "data" / "minecraft" / "worldgen" / "biome")
 
-        for legacy_path in LEGACY_GENERATION_PATHS:
-            remove_path(legacy_path)
-
         source_files = feature_files + biome_files
         for source_name in source_files:
             destination = RESOURCES / source_name
@@ -88,8 +70,8 @@ def main():
         print(f"Copied {len(feature_files)} original Atoll feature JSON files.")
         print(f"Copied {len(biome_files)} original Minecraft ocean biome JSON files.")
         print("Copied original Atoll pack.mcmeta byte-for-byte.")
-        print("Restored vanilla Overworld terrain settings and preserved custom carver-free ocean biome variants.")
-        print("Removed all experimental terrain settings while retaining the custom biome copies.")
+        print("Kept minecraft:overworld as the active terrain generator.")
+        print("Preserved the original 1.0.9 terrain profile for runtime island-overlay sampling.")
 
 
 if __name__ == "__main__":

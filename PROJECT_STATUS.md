@@ -17,24 +17,19 @@ Copied byte-for-byte from `atoll.jar`:
 - Tropical: deep lukewarm, lukewarm and warm ocean.
 - Tiki: warm ocean only.
 
-The custom `islands:` ocean biome copies preserve the original Atoll biome data and feature chains, set `carvers.air` to an empty list, and add the island feature to the first generation stage.
+Custom `islands:` ocean biome copies preserve the original Atoll biome data and feature chains, set `carvers.air` to an empty list and do not include any post-generation terrain overlay.
 
-## Terrain architecture: experimental 1.1.3-alpha.2
+## Terrain: recovered island density profile, reduced scale
 
-The active world preset for all three world types continues to use vanilla `minecraft:overworld` noise settings. Vanilla ocean terrain and its seabed generate first.
+All three presets use `islands:ocean_overworld` as the active terrain settings. Its custom `continents` function clamps continentalness to `-0.205..-0.155`, replacing vanilla continentalness so large vanilla continents are not mixed into the island terrain.
 
-The exact eight-file terrain profile from Islands 1.0.9 is retained byte-for-byte. The feature samples its terrain surface height through the old profile's `NoiseBasedChunkGenerator.getBaseHeight()`. It does not call `getBaseColumn()`, create a `NoiseColumn`, or copy source block states.
+The original `continents → factor/offset → depth → sloped_cheese → final_density` chain is retained. The only terrain-shape change is `continents.json` horizontal `xz_scale: 0.75 → 1.0`, increasing sampling frequency by 4/3 and reducing broad horizontal landform size by approximately 25%. The original amplitude, clamp, spline values, vertical density and surface rules remain untouched.
 
-The calculated height is converted into new terrain above the existing vanilla ocean floor. The new volume is generated with stone, dirt, and sand or grass surface blocks.
-
-The old profile repeats every 400 blocks in X and Z. Coordinates are wrapped into 400-block tiles, the local profile coordinates are scaled by 4/3 to reduce the horizontal pattern size by approximately 25%, and the outer 48 blocks of each tile smoothly fade back to the vanilla seabed.
+The experimental Java overlay, periodic 400-block tile, and source-column copying have been removed.
 
 ## Test status
 
-The implementation is a prototype. Resource validation and a successful Java build are required, but in-game tests are still needed for island shape, dry-land frequency, group appearance, edge transitions, chunk seams, biome transitions, and world-generation performance.
-
-The active terrain profile is deliberately not merged into `main` until these checks pass.
+Resource validation and a Windows Java build are required. Fresh-world testing is still needed to verify island dimensions, dry-land frequency, ocean spacing, chunk seams, biome transitions and generation performance.
 
 ## Caves
-
-Custom ocean biome copies keep biome air carvers disabled. Vanilla Overworld noise-based cave generation remains part of the active terrain generator.
+Custom ocean biome copies keep biome air carvers disabled.

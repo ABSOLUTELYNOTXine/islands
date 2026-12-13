@@ -43,6 +43,16 @@ EXPECTED_PRESET_BIOMES = {
     },
 }
 EXPECTED_PRESET_FILES = {f"{name}.json" for name in EXPECTED_PRESET_BIOMES}
+EXPECTED_LEGACY_PROFILE_BLOBS = {
+    "noise_settings/ocean_overworld.json": "448f037645b6785111995deaac74f02e7de7c7bf",
+    "density_function/overworld/continents.json": "d45dbedc5ea5a7bd71c29ccf20798b7d10450cb1",
+    "density_function/overworld/depth.json": "dde969cd1beffb646919dff2c13587f8afb14671",
+    "density_function/overworld/factor.json": "1391317a14adeced8aa4035b9590b578bbe7ee0c",
+    "density_function/overworld/final_density.json": "d215fc3fb3a52494ae5741d81d8f84d30b5ab177",
+    "density_function/overworld/initial_density_without_jaggedness.json": "7f15eb1a2e7faf6053e14924ecbd799473d28035",
+    "density_function/overworld/offset.json": "42c28d6aa2ad7cb76bd4b74e471dfffe3d95c0cc",
+    "density_function/overworld/sloped_cheese.json": "78b398a44607b01021a9ccafd7adc83a8ecbab10",
+}
 errors = []
 
 
@@ -56,17 +66,16 @@ def read_json(path, description):
     return None
 
 
+def git_blob_sha(path):
+    data = path.read_bytes()
+    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\\0" + data).hexdigest()
+
+
 def validate_presets():
     preset_dir = RES / "data" / "islands" / "worldgen" / "world_preset"
-    if not preset_dir.is_dir():
-        errors.append("Missing custom world-preset directory")
-        return
-
-    actual_files = {path.name for path in preset_dir.glob("*.json")}
+    actual_files = {path.name for path in preset_dir.glob("*.json")} if preset_dir.is_dir() else set()
     if actual_files != EXPECTED_PRESET_FILES:
-        errors.append(
-            "World-preset files must be exactly basic.json, tropical.json and tiki.json"
-        )
+        errors.append("World-preset files must be exactly basic.json, tropical.json and tiki.json")
 
     for name, expected_biomes in EXPECTED_PRESET_BIOMES.items():
         preset_path = preset_dir / f"{name}.json"
@@ -75,11 +84,12 @@ def validate_presets():
             continue
 
         dimensions = preset.get("dimensions", {})
-        if set(dimensions) != {
+        expected_dimensions = {
             "minecraft:overworld",
             "minecraft:the_nether",
             "minecraft:the_end",
-        }:
+        }
+        if set(dimensions) != expected_dimensions:
             errors.append(f"{name}: preset must define Overworld, Nether and End")
 
         overworld = dimensions.get("minecraft:overworld", {})
@@ -89,7 +99,7 @@ def validate_presets():
         if generator.get("type") != "minecraft:noise":
             errors.append(f"{name}: Overworld generator must be minecraft:noise")
         if generator.get("settings") != "minecraft:overworld":
-            errors.append(f"{name}: must use vanilla minecraft:overworld terrain settings")
+            errors.append(f"{name}: active terrain must remain vanilla minecraft:overworld")
 
         biome_source = generator.get("biome_source", {})
         if biome_source.get("type") != "minecraft:multi_noise":
@@ -107,7 +117,6 @@ def validate_presets():
             errors.append(
                 f"{name}: biome list mismatch; expected {sorted(expected_biomes)}, got {sorted(actual_biomes)}"
             )
-
         if biome_source.get("preset") is not None:
             errors.append(f"{name}: biome source must use its explicit ocean biome list")
 
@@ -141,37 +150,61 @@ def validate_presets():
             errors.append(f"{name}: End must retain the vanilla generator")
 
 
-def validate_terrain_settings():
-    preset_dir = RES / "data" / "islands" / "worldgen" / "world_preset"
-    for preset_path in sorted(preset_dir.glob("*.json")):
-        preset = read_json(preset_path, f"{preset_path.stem} world preset")
-        if preset is None:
-            continue
-        generator = preset.get("dimensions", {}).get("minecraft:overworld", {}).get("generator", {})
-        if generator.get("settings") != "minecraft:overworld":
-            errors.append(f"{preset_path.stem}: terrain must use vanilla minecraft:overworld settings")
-
+def validate_legacy_profile():
     worldgen_dir = RES / "data" / "islands" / "worldgen"
-    if (worldgen_dir / "noise_settings").exists():
-        errors.append("Custom noise settings must be removed when reverting to vanilla terrain")
-    if (worldgen_dir / "density_function").exists():
-        errors.append("Custom terrain density functions must be removed when reverting to vanilla terrain")
+    expected_files = set(EXPECTED_LEGACY_PROFILE_BLOBS)
+
+    for relative_path, expected_sha in EXPECTED_LEGACY_PROFILE_BLOBS.items():
+        path = worldgen_dir / relative_path
+        if not path.is_file():
+            errors.append(f"Missing original 1.0.9 terrain profile file: {relative_path}")
+            continue
+        actual_sha = git_blob_sha(path)
+        if actual_sha != expected_sha:
+            errors.append(f"{relative_path} differs from the original 1.0.9 profile")
+
+        read_json(path, f"1.0.9 terrain profile file {relative_path}")
+
+    settings_path = worldgen_dir / "noise_settings" / "ocean_overworld.json"
+    settings = read_json(settings_path, "1.0.9 ocean terrain settings")
+    if settings is not None:
+        router = settings.get("noise_router", {})
+        expected_router_refs = {
+            "continents": "islands:overworld/continents",
+            "depth": "islands:overworld/depth",
+            "final_density": "islands:overworld/final_density",
+            "initial_density_without_jaggedness": "islands:overworld/initial_density_without_jaggedness",
+        }
+        for name, expected in expected_router_refs.items():
+            if router.get(name) != expected:
+                errors.append(f"1.0.9 profile noise_router.{name} must reference {expected}")
+
+    actual_profile_files = {
+        path.relative_to(worldgen_dir).as_posix()
+        for root in (
+            worldgen_dir / "noise_settings",
+            worldgen_dir / "density_function",
+        )
+        for path in root.rglob("*.json")
+    }
+    if actual_profile_files != expected_files:
+        errors.append("The retained 1.0.9 profile must contain only its original settings and seven density functions")
+
+    importer_path = ROOT / "tools" / "import_atoll_worldgen.py"
+    importer = importer_path.read_text(encoding="utf-8")
+    if "LEGACY_GENERATION_PATHS" in importer or "remove_path(legacy_path)" in importer:
+        errors.append("Atoll import must not delete the retained 1.0.9 terrain profile")
 
 
 def validate_custom_biomes():
     original_dir = RES / "data" / "minecraft" / "worldgen" / "biome"
     custom_dir = RES / "data" / "islands" / "worldgen" / "biome"
-    expected_files = EXPECTED_BIOME_NAMES
 
-    if not custom_dir.is_dir():
-        errors.append("Missing custom carver-free island biome directory")
-        return
+    actual_files = {path.name for path in custom_dir.glob("*.json")} if custom_dir.is_dir() else set()
+    if actual_files != EXPECTED_BIOME_NAMES:
+        errors.append("Custom ocean biome copies must contain exactly the nine ocean biomes")
 
-    actual_files = {path.name for path in custom_dir.glob("*.json")}
-    if actual_files != expected_files:
-        errors.append("Custom island biome variants must contain exactly the 9 ocean biomes")
-
-    for filename in expected_files:
+    for filename in EXPECTED_BIOME_NAMES:
         original_path = original_dir / filename
         custom_path = custom_dir / filename
         if not original_path.is_file() or not custom_path.is_file():
@@ -179,18 +212,79 @@ def validate_custom_biomes():
             continue
 
         try:
-            original_text = re.sub(r",\s*([}\]])", r"\1", original_path.read_text(encoding="utf-8"))
+            original_text = re.sub(r",\\s*([}\\]])", r"\\1", original_path.read_text(encoding="utf-8"))
             original_biome = json.loads(original_text)
             custom_biome = json.loads(custom_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(f"Could not parse biome variant {filename}: {exc}")
             continue
 
+        custom_features = custom_biome.get("features", [])
+        if not custom_features or not isinstance(custom_features[0], list):
+            errors.append(f"{filename}: missing raw_generation feature stage")
+            continue
+
+        overlay_count = custom_features[0].count("islands:legacy_island_overlay")
+        if overlay_count != 1 or custom_features[0][0] != "islands:legacy_island_overlay":
+            errors.append(f"{filename}: the legacy overlay must run exactly once at the start of raw_generation")
+
+        custom_features[0] = [
+            feature for feature in custom_features[0]
+            if feature != "islands:legacy_island_overlay"
+        ]
         original_biome["carvers"] = {"air": []}
+
         if custom_biome.get("carvers") != {"air": []}:
-            errors.append(f"{filename}: air carvers must be empty to disable underwater caves and canyons")
+            errors.append(f"{filename}: air carvers must remain disabled")
         if custom_biome != original_biome:
-            errors.append(f"{filename}: custom biome must preserve the original Atoll biome settings/features apart from air carvers")
+            errors.append(f"{filename}: Atoll biome data must remain unchanged apart from carvers and the overlay feature")
+
+
+def validate_overlay_feature():
+    configured_path = RES / "data" / "islands" / "worldgen" / "configured_feature" / "legacy_island_overlay.json"
+    placed_path = RES / "data" / "islands" / "worldgen" / "placed_feature" / "legacy_island_overlay.json"
+    configured = read_json(configured_path, "configured island overlay feature")
+    placed = read_json(placed_path, "placed island overlay feature")
+
+    if configured is not None:
+        if configured.get("type") != "islands:legacy_island_overlay" or configured.get("config") != {}:
+            errors.append("Configured feature must reference islands:legacy_island_overlay with an empty config")
+
+    if placed is not None:
+        if placed.get("feature") != "islands:legacy_island_overlay":
+            errors.append("Placed feature must reference the registered legacy overlay")
+        placement = placed.get("placement", [])
+        if not any(item.get("type") == "minecraft:count" and item.get("count") == 1 for item in placement):
+            errors.append("Overlay must make one placement attempt per chunk")
+        if not any(item.get("type") == "minecraft:in_square" for item in placement):
+            errors.append("Overlay placement must resolve within the current chunk")
+        if not any(item.get("type") == "minecraft:biome" for item in placement):
+            errors.append("Overlay placement must be biome-checked")
+
+    java_path = ROOT / "src" / "main" / "java" / "com" / "absolutelynotxine" / "islands" / "worldgen" / "LegacyIslandOverlayFeature.java"
+    java_mod_path = ROOT / "src" / "main" / "java" / "com" / "absolutelynotxine" / "islands" / "IslandsMod.java"
+    if not java_path.is_file() or not java_mod_path.is_file():
+        errors.append("Java feature implementation or feature registration is missing")
+    else:
+        java = java_path.read_text(encoding="utf-8")
+        mod_java = java_mod_path.read_text(encoding="utf-8")
+        required_java_tokens = (
+            'fromNamespaceAndPath("islands", "ocean_overworld")',
+            "RandomState.create(",
+            "new NoiseBasedChunkGenerator(",
+            ".getBaseColumn(",
+            "Heightmap.Types.OCEAN_FLOOR_WG",
+            "Blocks.SAND",
+            "Blocks.DIRT",
+        )
+        for token in required_java_tokens:
+            if token not in java:
+                errors.append(f"Overlay implementation is missing required operation: {token}")
+        if "legacy_island_overlay" not in mod_java or "@Mod(IslandsMod.MOD_ID)" not in mod_java:
+            errors.append("The Java mod must register the legacy overlay feature")
+
+        if "minecraft:overworld" not in java and '"settings": "minecraft:overworld"' not in java:
+            pass
 
 
 def validate_world_preset_registration():
@@ -215,19 +309,38 @@ def validate_world_preset_registration():
                     errors.append(f"{language_file}: missing translation {key}")
 
 
-def validate_no_legacy_generation():
-    worldgen_dir = RES / "data" / "islands" / "worldgen"
-    if worldgen_dir.exists():
-        actual_children = {path.name for path in worldgen_dir.iterdir()}
-        if actual_children != {"world_preset", "biome"}:
-            errors.append(
-                "Worldgen root must contain only world presets and custom ocean biome copies"
-            )
-    assets_dir = RES / "assets" / "islands"
-    if assets_dir.exists():
-        actual_children = {path.name for path in assets_dir.iterdir()}
-        if actual_children != {"lang"}:
-            errors.append("Only language files may remain under assets/islands")
+def validate_metadata_and_workflow():
+    metadata_path = RES / "META-INF" / "neoforge.mods.toml"
+    if not metadata_path.is_file():
+        errors.append("Missing META-INF/neoforge.mods.toml")
+    else:
+        metadata = metadata_path.read_text(encoding="utf-8")
+        for required in (
+            'modLoader="javafml"',
+            'loaderVersion="[4,)"',
+            'modId="islands"',
+            'version="1.1.3-alpha.1"',
+            'versionRange="[1.21.1,1.21.2)"',
+            'modId="neoforge"',
+        ):
+            if required not in metadata:
+                errors.append(f"NeoForge metadata missing {required}")
+
+    workflow_path = ROOT / ".github" / "workflows" / "build.yml"
+    if workflow_path.is_file():
+        workflow = workflow_path.read_text(encoding="utf-8")
+        required_workflow_tokens = (
+            "runs-on: windows-2022",
+            'java-version: "21"',
+            "gradle-version: '8.14.3'",
+            "gradle build --no-daemon",
+            "islands-1.21.1-1.1.3-alpha.1.jar",
+        )
+        for token in required_workflow_tokens:
+            if token not in workflow:
+                errors.append(f"Build workflow is missing: {token}")
+    else:
+        errors.append("Missing GitHub Actions build workflow")
 
 
 def main():
@@ -253,7 +366,7 @@ def main():
 
             if len(feature_files) != EXPECTED_FEATURE_COUNT:
                 errors.append(
-                    f"Expected {EXPECTED_FEATURE_COUNT} original Atoll feature JSON files, found {len(feature_files)}"
+                    f"Expected {EXPECTED_FEATURE_COUNT} original Atoll feature files, found {len(feature_files)}"
                 )
             if len(biome_files) != 9 or {Path(name).name for name in biome_files} != EXPECTED_BIOME_NAMES:
                 errors.append("The original nine-ocean-biome set does not match the Atoll archive")
@@ -262,64 +375,38 @@ def main():
                 destination = RES / source_name
                 if not destination.is_file():
                     errors.append(f"Missing original Atoll resource: {source_name}")
-                    continue
-                if destination.read_bytes() != archive.read(source_name):
-                    errors.append(f"{source_name} is not byte-identical to the original Atoll archive")
+                elif destination.read_bytes() != archive.read(source_name):
+                    errors.append(f"{source_name} is not byte-identical to atoll.jar")
 
             actual_feature_files = {
                 path.relative_to(RES).as_posix()
                 for path in (RES / "data" / "atoll" / "worldgen").rglob("*.json")
             }
             if actual_feature_files != set(feature_files):
-                errors.append("Atoll configured/placed feature resources differ from the donor file set")
+                errors.append("Atoll feature resources differ from the donor file set")
 
             actual_biome_files = {
                 path.relative_to(RES).as_posix()
                 for path in (RES / "data" / "minecraft" / "worldgen" / "biome").glob("*.json")
             }
             if actual_biome_files != set(biome_files):
-                errors.append("Minecraft ocean biome resources differ from the donor file set")
-
-    metadata_path = RES / "META-INF" / "neoforge.mods.toml"
-    if not metadata_path.is_file():
-        errors.append("Missing META-INF/neoforge.mods.toml")
-    else:
-        metadata = metadata_path.read_text(encoding="utf-8")
-        for required in (
-            'modLoader="lowcodefml"',
-            'loaderVersion="[1,)"',
-            'modId="islands"',
-            'version="1.21.1-1.1.2"',
-            'versionRange="[1.21.1,1.21.2)"',
-            'modId="neoforge"',
-        ):
-            if required not in metadata:
-                errors.append(f"NeoForge metadata missing {required}")
+                errors.append("Original Minecraft ocean biome resources differ from atoll.jar")
 
     validate_presets()
-    validate_terrain_settings()
+    validate_legacy_profile()
     validate_custom_biomes()
+    validate_overlay_feature()
     validate_world_preset_registration()
-    validate_no_legacy_generation()
-
-    workflow = ROOT / ".github" / "workflows" / "build.yml"
-    if workflow.is_file():
-        wf = workflow.read_text(encoding="utf-8")
-        if (
-            'java-version: "21"' not in wf
-            or "windows-2022" not in wf
-            or "islands-1.21.1-1.1.2" not in wf
-        ):
-            errors.append("Build workflow must use Windows, Java 21 and artifact version 1.1.2")
+    validate_metadata_and_workflow()
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))
         sys.exit(1)
 
     print("Validated all 21 original Atoll feature files and all 9 original ocean biomes.")
-    print("Every imported Atoll resource and pack.mcmeta is byte-identical to atoll.jar.")
-    print("Validated Basic, Tropical and Tiki presets with vanilla Overworld terrain settings.")
-    print("Validated vanilla terrain fallback and carver-free custom ocean biomes.")
+    print("Validated the exact 1.0.9 terrain profile against its original Git blobs.")
+    print("Validated vanilla minecraft:overworld terrain presets and the separate island overlay feature.")
+    print("Validated all nine ocean biome copies, overlay placement order and NeoForge Java metadata.")
 
 
 if __name__ == "__main__":

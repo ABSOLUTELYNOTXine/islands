@@ -4,7 +4,7 @@
 - Minecraft Java 1.21.1
 - NeoForge 21.1.x
 - Java 21
-- Java mod built with ModDevGradle
+- NeoForge ModDevGradle
 
 ## Original Atoll donor
 Copied byte-for-byte from `atoll.jar`:
@@ -17,19 +17,19 @@ Copied byte-for-byte from `atoll.jar`:
 - Tropical: deep lukewarm, lukewarm and warm ocean.
 - Tiki: warm ocean only.
 
-Custom `islands:` ocean biome copies preserve the original Atoll biome data and feature chains, set `carvers.air` to an empty list and do not include any post-generation terrain overlay.
+Custom `islands:` ocean biome copies preserve original Atoll data and feature chains, while disabling `carvers.air`.
 
-## Terrain: recovered island density profile, strongly reduced scale
+## Terrain: original 1.0.9 profile with rare group placement
 
-All three presets use `islands:ocean_overworld` as the active terrain settings. Its custom `continents` function clamps continentalness to `-0.205..-0.155`, replacing vanilla continentalness so large vanilla continents are not mixed into the island terrain.
+The original 1.0.9 local island-form noise is restored unchanged: `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, and clamp `-0.205..-0.155`. The other original density functions remain byte-identical to their recovered Git blobs.
 
-The original `continents → factor/offset → depth → sloped_cheese → final_density` chain is retained. The only terrain-shape change is `continents.json` horizontal `xz_scale: 0.75 → 4.0`. Compared with alpha.3 (`1.0`), the same continentalness noise is sampled four times more frequently, so broad horizontal features should be roughly one quarter as wide. No amplitude, clamp, spline, vertical density or surface parameters are changed. The original amplitude, clamp, spline values, vertical density and surface rules remain untouched.
+A separate `archipelago_presence` density function gates how frequently the groups appear. It samples the continentalness field at a broader `xz_scale: 0.25`, with a smooth active range from `0.55` to `0.80`. It blends the original profile back to the deep-ocean baseline outside selected broad regions. This changes group occurrence, not the local island-form noise scale.
 
-The experimental Java overlay, periodic 400-block tile, and source-column copying have been removed.
+The alpha.3/alpha.4 high-frequency experiments are discarded. There is no Java overlay, periodic 400-block tile, source-column copy, or vanilla-continent overlay.
 
 ## Test status
 
-Resource validation and a Windows Java build are required. Fresh-world testing is still needed to verify island dimensions, dry-land frequency, ocean spacing, chunk seams, biome transitions and generation performance.
+Resource validation and a Windows Java build are required. Fresh-world testing remains necessary to judge the actual number and spacing of groups and confirm that the individual islands retain the 1.0.9 shape.
 
 ## Caves
 Custom ocean biome copies keep biome air carvers disabled.

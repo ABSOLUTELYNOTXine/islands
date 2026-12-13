@@ -36,7 +36,8 @@ EXPECTED_PROFILE_BLOBS = {
     "density_function/overworld/sloped_cheese.json": "78b398a44607b01021a9ccafd7adc83a8ecbab10",
 }
 EXPECTED_PROFILE_FILES = set(EXPECTED_PROFILE_BLOBS) | {
-    "density_function/overworld/continents.json"
+    "density_function/overworld/continents.json",
+    "density_function/overworld/archipelago_presence.json"
 }
 errors = []
 
@@ -145,29 +146,64 @@ def validate_legacy_profile():
 
     continents = read_json(
         worldgen / "density_function" / "overworld" / "continents.json",
-        "reduced continents density function",
+        "legacy continents density function",
     )
     if continents is not None:
         try:
             if continents["type"] != "minecraft:clamp":
-                raise ValueError("root must be clamp")
+                raise ValueError("continents root must be clamp")
             if continents["min"] != -0.205 or continents["max"] != -0.155:
-                raise ValueError("clamp must remain [-0.205, -0.155]")
-            add = continents["input"]
-            if add["type"] != "minecraft:add" or add["argument1"] != -0.18:
-                raise ValueError("base offset must remain -0.18")
-            multiply = add["argument2"]
-            if multiply["type"] != "minecraft:mul" or multiply["argument1"] != 0.025:
-                raise ValueError("amplitude must remain 0.025")
-            shifted = multiply["argument2"]["argument"]
+                raise ValueError("outer clamp must remain [-0.205, -0.155]")
+            outer_add = continents["input"]
+            if outer_add["type"] != "minecraft:add" or outer_add["argument1"] != -0.205:
+                raise ValueError("group gate baseline must remain -0.205")
+            outer_mul = outer_add["argument2"]
+            if outer_mul["type"] != "minecraft:mul" or outer_mul["argument1"] != "islands:overworld/archipelago_presence":
+                raise ValueError("continents must be gated by archipelago_presence")
+            legacy_add = outer_mul["argument2"]
+            if legacy_add["type"] != "minecraft:add" or legacy_add["argument1"] != 0.205:
+                raise ValueError("legacy profile blend must add 0.205")
+            legacy_clamp = legacy_add["argument2"]
+            if legacy_clamp["type"] != "minecraft:clamp" or legacy_clamp["min"] != -0.205 or legacy_clamp["max"] != -0.155:
+                raise ValueError("legacy local continents clamp must remain [-0.205, -0.155]")
+            local_add = legacy_clamp["input"]
+            if local_add["type"] != "minecraft:add" or local_add["argument1"] != -0.18:
+                raise ValueError("original 1.0.9 continents offset must remain -0.18")
+            local_mul = local_add["argument2"]
+            if local_mul["type"] != "minecraft:mul" or local_mul["argument1"] != 0.025:
+                raise ValueError("original 1.0.9 continents amplitude must remain 0.025")
+            shifted = local_mul["argument2"]["argument"]
             if shifted["type"] != "minecraft:shifted_noise":
-                raise ValueError("must use shifted continentalness noise")
-            if shifted["noise"] != "minecraft:continentalness":
-                raise ValueError("must sample minecraft:continentalness")
-            if shifted["xz_scale"] != 4.0 or shifted["y_scale"] != 0:
-                raise ValueError("horizontal scale must be 4.0 and vertical scale must remain 0")
+                raise ValueError("original 1.0.9 profile must use shifted continentalness noise")
+            if shifted["noise"] != "minecraft:continentalness" or shifted["xz_scale"] != 0.75 or shifted["y_scale"] != 0:
+                raise ValueError("original 1.0.9 island-form noise must remain at xz_scale 0.75")
         except (KeyError, TypeError, ValueError) as exc:
-            errors.append(f"Invalid reduced continents profile: {exc}")
+            errors.append(f"Invalid 1.0.9 continents profile or group gate: {exc}")
+
+    presence = read_json(
+        worldgen / "density_function" / "overworld" / "archipelago_presence.json",
+        "sparse archipelago presence mask",
+    )
+    if presence is not None:
+        try:
+            if presence["type"] != "minecraft:clamp" or presence["min"] != 0 or presence["max"] != 1:
+                raise ValueError("presence mask must clamp to [0, 1]")
+            add = presence["input"]
+            if add["type"] != "minecraft:add" or add["argument1"] != -2.2:
+                raise ValueError("presence threshold offset must be -2.2")
+            multiply = add["argument2"]
+            if multiply["type"] != "minecraft:mul" or multiply["argument1"] != 4.0:
+                raise ValueError("presence threshold strength must be 4.0")
+            shifted = multiply["argument2"]
+            if (
+                shifted["type"] != "minecraft:shifted_noise"
+                or shifted["noise"] != "minecraft:continentalness"
+                or shifted["xz_scale"] != 0.25
+                or shifted["y_scale"] != 0
+            ):
+                raise ValueError("presence selector must use broad continentalness noise at xz_scale 0.25")
+        except (KeyError, TypeError, ValueError) as exc:
+            errors.append(f"Invalid sparse archipelago presence mask: {exc}")
 
     actual_files = {
         path.relative_to(worldgen).as_posix()
@@ -268,7 +304,7 @@ def validate_packaging():
             'modLoader="javafml"',
             'loaderVersion="[4,)"',
             'modId="islands"',
-            'version="1.1.3-alpha.4"',
+            'version="1.1.3-alpha.5"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -282,7 +318,7 @@ def validate_packaging():
         'java-version: "21"',
         "python tools/validate_worldgen.py",
         "gradle build --no-daemon",
-        "islands-1.21.1-1.1.3-alpha.4.jar",
+        "islands-1.21.1-1.1.3-alpha.5.jar",
     ):
         if required not in workflow:
             errors.append(f"Build workflow is missing {required}")
@@ -327,7 +363,7 @@ def main():
         sys.exit(1)
 
     print("Validated all 21 original Atoll features and all nine ocean biomes.")
-    print("Validated the recovered island density profile with continents xz_scale = 4.0.")
+    print("Validated the original 1.0.9 island-form noise at xz_scale = 0.75 and the sparse group-presence mask.")
     print("All three presets use islands:ocean_overworld; vanilla continentalness is not active.")
     print("Validated resource parity, biome data, metadata and Windows Gradle packaging.")
 

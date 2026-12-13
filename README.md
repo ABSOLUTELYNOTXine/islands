@@ -1,6 +1,6 @@
 # Islands
 
-NeoForge 1.21.1 island world presets using the recovered ocean density profile with smaller horizontal island forms.
+NeoForge 1.21.1 island world presets using the original Islands 1.0.9 terrain profile, with rarer archipelago groups.
 
 ## World types
 
@@ -8,15 +8,17 @@ NeoForge 1.21.1 island world presets using the recovered ocean density profile w
 - **Tropical:** deep lukewarm, lukewarm and warm ocean.
 - **Tiki:** warm ocean only.
 
-All three presets use `islands:ocean_overworld` as their active terrain settings. They do not use the vanilla `minecraft:overworld` terrain router.
+All three presets use `islands:ocean_overworld` as their active terrain settings. Vanilla Overworld continent generation is not mixed into the island terrain.
 
 ## Terrain generation
 
-The legacy island density chain is the actual terrain generator, not a second generator placed over vanilla continents. Its narrow custom continentalness range (`-0.205` to `-0.155`) replaces the vanilla continentalness field, so ordinary vanilla continent terrain is not mixed into the islands.
+The island-forming density profile is restored to the original 1.0.9 values. Its local continentalness noise uses `xz_scale: 0.75`, with the original offset `-0.18`, amplitude `0.025`, clamp `-0.205..-0.155`, and unchanged factor, offset, depth, sloped-cheese and final-density functions.
 
-The original density chain remains intact: `continents → factor/offset → depth → sloped_cheese → final_density`. Only the horizontal sampling scale in `continents.json` changes: `xz_scale` goes from `0.75` to `4.0`. This samples the same noise at four times the previous frequency. Broad horizontal features should therefore be roughly one quarter of their previous width, rather than the slight reduction in alpha.3. The amplitude, clamp range, splines, vertical density and surface rules remain unchanged.
+Island size is not reduced or enlarged by changing that noise scale.
 
-Island placement is continuous and deterministic from the original noise field. There is no copied-column overlay, no second vanilla terrain pass and no artificial 400-block tile boundary.
+A separate, broad archipelago-presence mask controls how often groups are allowed to appear. It samples continentalness at `xz_scale: 0.25` and smoothly opens the original island profile only in selected regions. The mask is zero below a selector value of `0.55`, rises smoothly, and reaches full strength at `0.80`. Outside those regions the terrain stays at the original deep-ocean baseline. This makes groups less frequent without shrinking the islands inside a group.
+
+There is no Java overlay, copied source column, periodic tile, or vanilla-continent blend.
 
 ## Original Atoll resources
 
@@ -37,4 +39,4 @@ python tools/validate_worldgen.py
 gradle build --no-daemon
 ```
 
-GitHub Actions validates resources and builds on `windows-2022`. A successful build confirms validation and compilation, not the final in-game island shape.
+GitHub Actions validates resources and builds on `windows-2022`. A successful build does not replace a fresh-world visual test.

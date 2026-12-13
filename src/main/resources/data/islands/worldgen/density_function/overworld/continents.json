@@ -2,20 +2,37 @@
   "type": "minecraft:clamp",
   "input": {
     "type": "minecraft:add",
-    "argument1": -0.18,
+    "argument1": -0.205,
     "argument2": {
       "type": "minecraft:mul",
-      "argument1": 0.025,
+      "argument1": "islands:overworld/archipelago_presence",
       "argument2": {
-        "type": "minecraft:flat_cache",
-        "argument": {
-          "type": "minecraft:shifted_noise",
-          "noise": "minecraft:continentalness",
-          "shift_x": "minecraft:shift_x",
-          "shift_y": 0,
-          "shift_z": "minecraft:shift_z",
-          "xz_scale": 4,
-          "y_scale": 0
+        "type": "minecraft:add",
+        "argument1": 0.205,
+        "argument2": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:add",
+            "argument1": -0.18,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": 0.025,
+              "argument2": {
+                "type": "minecraft:flat_cache",
+                "argument": {
+                  "type": "minecraft:shifted_noise",
+                  "noise": "minecraft:continentalness",
+                  "shift_x": "minecraft:shift_x",
+                  "shift_y": 0,
+                  "shift_z": "minecraft:shift_z",
+                  "xz_scale": 0.75,
+                  "y_scale": 0
+                }
+              }
+            }
+          },
+          "min": -0.205,
+          "max": -0.155
         }
       }
     }

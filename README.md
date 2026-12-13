@@ -1,6 +1,6 @@
 # Islands
 
-NeoForge 1.21.1 island world presets using the original Islands 1.0.9 terrain profile, with rarer archipelago groups.
+NeoForge 1.21.1 island world presets restoring the original Islands 1.0.9 island terrain profile.
 
 ## World types
 
@@ -12,11 +12,11 @@ All three presets use `islands:ocean_overworld` as their active terrain settings
 
 ## Terrain generation
 
-The local island-forming noise uses the exact 1.0.9 values: `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, and clamp `-0.205..-0.155`. The original 1.0.9 density chain is retained, including its squeeze/blend/sloped-cheese terrain shaping. Only the cave-carving branches have been removed from final density.
+The island-forming `continents.json` is restored byte-for-byte from the recovered 1.0.9 Git object. The local noise uses the original `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, and clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese terrain chain is retained; only the cave branches are removed from final density.
 
 Island size is not reduced or enlarged by changing that noise scale.
 
-A separate binary archipelago-presence gate controls how often groups appear. It samples broad continentalness at `xz_scale: 0.25`: below `0.80`, the terrain remains deep ocean; at or above `0.80`, the original island profile is enabled at full strength. There is no partial multiplier, so the rarity gate cannot shrink an island group.
+No additional group-presence mask is applied. This restores the original 1.0.9 island placement as well as its individual island shapes. The previous alpha.5-alpha.7 archipelago mask was removed because it was clipping the original landform distribution.
 
 There is no Java overlay, copied source column, periodic tile, or vanilla-continent blend.
 

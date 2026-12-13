@@ -47,8 +47,8 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
                 .getOrThrow(LEGACY_SETTINGS_KEY);
 
         RandomState randomState = RandomState.create(
-                level.registryAccess(),
-                LEGACY_SETTINGS_KEY,
+                settings.value(),
+                level.registryAccess().lookupOrThrow(Registries.NOISE),
                 level.getSeed());
 
         NoiseBasedChunkGenerator legacyGenerator = new NoiseBasedChunkGenerator(

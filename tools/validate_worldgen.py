@@ -241,7 +241,7 @@ def validate_legacy_profile():
         for path in root.rglob("*.json")
     }
     if actual_files != EXPECTED_PROFILE_FILES:
-        errors.append("Legacy terrain profile must contain exactly one noise setting and seven density functions")
+        errors.append("Legacy terrain profile must contain exactly one noise setting and eight density functions")
 
     importer = (ROOT / "tools" / "import_atoll_worldgen.py").read_text(encoding="utf-8")
     if "LEGACY_GENERATION_PATHS" in importer or "remove_path(legacy_path)" in importer:

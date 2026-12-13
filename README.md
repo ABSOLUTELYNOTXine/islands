@@ -22,7 +22,14 @@ There is no Java overlay, copied source column, periodic tile, or vanilla-contin
 
 ## Original Atoll resources
 
-The donor is `atoll.jar`. The importer and validator preserve all 21 original Atoll configured/placed feature files, all nine original Minecraft ocean biome files and `pack.mcmeta` byte-for-byte. Custom ocean biome variants only disable air carvers.
+The donor is `atoll.jar`. The importer and validator preserve all 21 original Atoll configured/placed feature files, all nine original Minecraft ocean biome files and `pack.mcmeta` byte-for-byte. Custom ocean biomes keep the original Atoll decoration data except that both carver types are disabled and all lava lake/spring features are removed.
+
+## Disabled world generation
+
+- Cold and warm underwater ruins are excluded from the Islands presets. Their vanilla biome-eligibility tags are locked to the original `minecraft:` ocean biomes; the presets use only `islands:` biome copies.
+- Both `air` and `liquid` carver lists are empty in every Islands ocean biome, disabling cave and canyon carvers.
+- The active final-density function no longer includes cave entrances, spaghetti caves, cheese caves, pillars or noodle caves.
+- Underground/surface lava lakes and lava springs are removed from all nine ocean biome feature lists. Aquifer lava noise is fixed at zero.
 
 ## Build
 

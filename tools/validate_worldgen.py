@@ -151,22 +151,27 @@ def validate_legacy_profile():
         worldgen / "density_function" / "overworld" / "final_density.json",
         "cave-free final density function",
     )
-    expected_final_density = {
-        "type": "minecraft:add",
-        "argument1": "islands:overworld/initial_density_without_jaggedness",
-        "argument2": {
-            "type": "minecraft:mul",
-            "argument1": 0.018,
-            "argument2": {
-                "type": "minecraft:noise",
-                "noise": "minecraft:ridge",
-                "xz_scale": 0.035,
-                "y_scale": 0,
-            },
-        },
-    }
-    if final_density is not None and final_density != expected_final_density:
-        errors.append("Final density must use the cave-free terrain formula without cave/noodle functions")
+    def collect_density_references(value):
+        if isinstance(value, str):
+            return {value}
+        if isinstance(value, list):
+            return set().union(*(collect_density_references(item) for item in value))
+        if isinstance(value, dict):
+            return set().union(*(collect_density_references(item) for item in value.values()))
+        return set()
+
+    if final_density is not None:
+        references = collect_density_references(final_density)
+        if final_density.get("type") != "minecraft:squeeze":
+            errors.append("Final density must preserve the original 1.0.9 squeeze/blend terrain chain")
+        if "islands:overworld/sloped_cheese" not in references:
+            errors.append("Final density must retain the original sloped-cheese island terrain")
+        forbidden_density_refs = {
+            reference for reference in references
+            if "/caves/" in reference or reference in {"minecraft:cave_layer", "minecraft:cave_cheese"}
+        }
+        if forbidden_density_refs:
+            errors.append(f"Final density still references cave systems: {sorted(forbidden_density_refs)}")
 
     continents = read_json(
         worldgen / "density_function" / "overworld" / "continents.json",
@@ -210,15 +215,16 @@ def validate_legacy_profile():
     )
     if presence is not None:
         try:
-            if presence["type"] != "minecraft:clamp" or presence["min"] != 0 or presence["max"] != 1:
-                raise ValueError("presence mask must clamp to [0, 1]")
-            add = presence["input"]
-            if add["type"] != "minecraft:add" or add["argument1"] != -2.2:
-                raise ValueError("presence threshold offset must be -2.2")
-            multiply = add["argument2"]
-            if multiply["type"] != "minecraft:mul" or multiply["argument1"] != 4.0:
-                raise ValueError("presence threshold strength must be 4.0")
-            shifted = multiply["argument2"]
+            if presence["type"] != "minecraft:range_choice":
+                raise ValueError("presence selector must be a binary range_choice, not a smooth amplitude multiplier")
+            if (
+                presence["min_inclusive"] != -1000000
+                or presence["max_exclusive"] != 0.8
+                or presence["when_in_range"] != 0
+                or presence["when_out_of_range"] != 1
+            ):
+                raise ValueError("presence selector must switch cleanly between absent groups and full-strength original island groups")
+            shifted = presence["input"]
             if (
                 shifted["type"] != "minecraft:shifted_noise"
                 or shifted["noise"] != "minecraft:continentalness"
@@ -367,7 +373,7 @@ def validate_packaging():
             'modLoader="javafml"',
             'loaderVersion="[4,)"',
             'modId="islands"',
-            'version="1.1.3-alpha.6"',
+            'version="1.1.3-alpha.7"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -381,7 +387,7 @@ def validate_packaging():
         'java-version: "21"',
         "python tools/validate_worldgen.py",
         "gradle build --no-daemon",
-        "islands-1.21.1-1.1.3-alpha.6.jar",
+        "islands-1.21.1-1.1.3-alpha.7.jar",
     ):
         if required not in workflow:
             errors.append(f"Build workflow is missing {required}")
@@ -427,7 +433,8 @@ def main():
         sys.exit(1)
 
     print("Validated all 21 original Atoll features and all nine ocean biomes.")
-    print("Validated the original 1.0.9 island-form noise at xz_scale = 0.75 and the sparse group-presence mask.")
+    print("Validated the original 1.0.9 island-form noise at xz_scale = 0.75 and the binary sparse group-presence gate.")
+    print("Validated the original island terrain density chain with only cave branches removed.")
     print("Validated empty air/liquid carvers, cave-free final density, and disabled lava sources.")
     print("Validated cold and warm underwater ruin biome tags exclude all Islands biomes.")
     print("All three presets use islands:ocean_overworld; vanilla continentalness is not active.")

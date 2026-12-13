@@ -164,8 +164,8 @@ def validate_legacy_profile():
                 raise ValueError("must use shifted continentalness noise")
             if shifted["noise"] != "minecraft:continentalness":
                 raise ValueError("must sample minecraft:continentalness")
-            if shifted["xz_scale"] != 1.0 or shifted["y_scale"] != 0:
-                raise ValueError("horizontal scale must be 1.0 and vertical scale must remain 0")
+            if shifted["xz_scale"] != 4.0 or shifted["y_scale"] != 0:
+                raise ValueError("horizontal scale must be 4.0 and vertical scale must remain 0")
         except (KeyError, TypeError, ValueError) as exc:
             errors.append(f"Invalid reduced continents profile: {exc}")
 
@@ -291,8 +291,6 @@ def validate_packaging():
         errors.append("Obsolete configured overlay feature remains")
     if (RES / "data" / "islands" / "worldgen" / "placed_feature" / "legacy_island_overlay.json").exists():
         errors.append("Obsolete placed overlay feature remains")
-    if (RES / "data" / "islands" / "worldgen" / "placed_feature" / "legacy_island_overlay.json").exists():
-        errors.append("Obsolete placed overlay feature remains")
     if (
         ROOT / "src" / "main" / "java" / "com" / "absolutelynotxine" / "islands" / "worldgen" / "LegacyIslandOverlayFeature.java"
     ).exists():
@@ -329,7 +327,7 @@ def main():
         sys.exit(1)
 
     print("Validated all 21 original Atoll features and all nine ocean biomes.")
-    print("Validated the recovered island density profile with continents xz_scale = 1.0.")
+    print("Validated the recovered island density profile with continents xz_scale = 4.0.")
     print("All three presets use islands:ocean_overworld; vanilla continentalness is not active.")
     print("Validated resource parity, biome data, metadata and Windows Gradle packaging.")
 

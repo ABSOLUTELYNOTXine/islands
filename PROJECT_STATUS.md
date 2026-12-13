@@ -19,11 +19,11 @@ Copied byte-for-byte from `atoll.jar`:
 
 Custom `islands:` ocean biome copies preserve the original Atoll biome data and feature chains, set `carvers.air` to an empty list and do not include any post-generation terrain overlay.
 
-## Terrain: recovered island density profile, reduced scale
+## Terrain: recovered island density profile, strongly reduced scale
 
 All three presets use `islands:ocean_overworld` as the active terrain settings. Its custom `continents` function clamps continentalness to `-0.205..-0.155`, replacing vanilla continentalness so large vanilla continents are not mixed into the island terrain.
 
-The original `continents → factor/offset → depth → sloped_cheese → final_density` chain is retained. The only terrain-shape change is `continents.json` horizontal `xz_scale: 0.75 → 1.0`, increasing sampling frequency by 4/3 and reducing broad horizontal landform size by approximately 25%. The original amplitude, clamp, spline values, vertical density and surface rules remain untouched.
+The original `continents → factor/offset → depth → sloped_cheese → final_density` chain is retained. The only terrain-shape change is `continents.json` horizontal `xz_scale: 0.75 → 4.0`. Compared with alpha.3 (`1.0`), the same continentalness noise is sampled four times more frequently, so broad horizontal features should be roughly one quarter as wide. No amplitude, clamp, spline, vertical density or surface parameters are changed. The original amplitude, clamp, spline values, vertical density and surface rules remain untouched.
 
 The experimental Java overlay, periodic 400-block tile, and source-column copying have been removed.
 

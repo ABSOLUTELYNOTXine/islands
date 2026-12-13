@@ -272,14 +272,22 @@ def validate_overlay_feature():
             'fromNamespaceAndPath("islands", "ocean_overworld")',
             "RandomState.create(",
             "new NoiseBasedChunkGenerator(",
-            ".getBaseColumn(",
+            ".getBaseHeight(",
             "Heightmap.Types.OCEAN_FLOOR_WG",
-            "Blocks.SAND",
+            "GROUP_SPACING = 400",
+            "GROUP_EDGE_FADE = 48",
+            "PROFILE_SCALE_NUMERATOR = 4",
+            "PROFILE_SCALE_DENOMINATOR = 3",
+            "Blocks.STONE",
             "Blocks.DIRT",
+            "Blocks.SAND",
+            "Blocks.GRASS_BLOCK",
         )
         for token in required_java_tokens:
             if token not in java:
                 errors.append(f"Overlay implementation is missing required operation: {token}")
+        if ".getBaseColumn(" in java or "NoiseColumn" in java:
+            errors.append("Island terrain must be generated from the sampled height, not copied from a source column")
         if "legacy_island_overlay" not in mod_java or "@Mod(IslandsMod.MOD_ID)" not in mod_java:
             errors.append("The Java mod must register the legacy overlay feature")
 
@@ -317,7 +325,7 @@ def validate_metadata_and_workflow():
             'modLoader="javafml"',
             'loaderVersion="[4,)"',
             'modId="islands"',
-            'version="1.1.3-alpha.1"',
+            'version="1.1.3-alpha.2"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -332,7 +340,7 @@ def validate_metadata_and_workflow():
             'java-version: "21"',
             "gradle-version: '8.14.3'",
             "gradle build --no-daemon",
-            "islands-1.21.1-1.1.3-alpha.1.jar",
+            "islands-1.21.1-1.1.3-alpha.2.jar",
         )
         for token in required_workflow_tokens:
             if token not in workflow:
@@ -403,7 +411,8 @@ def main():
 
     print("Validated all 21 original Atoll feature files and all 9 original ocean biomes.")
     print("Validated the exact 1.0.9 terrain profile against its original Git blobs.")
-    print("Validated vanilla minecraft:overworld terrain presets and the separate island overlay feature.")
+    print("Validated vanilla minecraft:overworld terrain presets and the repeated 1.0.9 noise-derived island feature.")
+    print("Validated 400-block group repetition, 48-block edge fade, reduced profile scale and procedural terrain materials.")
     print("Validated all nine ocean biome copies, overlay placement order and NeoForge Java metadata.")
 
 

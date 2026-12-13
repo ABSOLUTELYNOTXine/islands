@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +25,12 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
             ResourceKey.create(
                     Registries.NOISE_SETTINGS,
                     ResourceLocation.fromNamespaceAndPath("islands", "ocean_overworld"));
+
+    private static final int GROUP_SPACING = 400;
+    private static final int GROUP_HALF_SPACING = GROUP_SPACING / 2;
+    private static final int GROUP_EDGE_FADE = 48;
+    private static final int PROFILE_SCALE_NUMERATOR = 4;
+    private static final int PROFILE_SCALE_DENOMINATOR = 3;
 
     public LegacyIslandOverlayFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -51,7 +56,7 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
                 level.registryAccess().lookupOrThrow(Registries.NOISE),
                 level.getSeed());
 
-        NoiseBasedChunkGenerator legacyGenerator = new NoiseBasedChunkGenerator(
+        NoiseBasedChunkGenerator profileGenerator = new NoiseBasedChunkGenerator(
                 context.chunkGenerator().getBiomeSource(),
                 settings);
 
@@ -60,53 +65,68 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
         boolean changed = false;
 
         for (int x = chunkPos.getMinBlockX(); x <= chunkPos.getMaxBlockX(); x++) {
+            int localX = toLocalCoordinate(x);
+            int edgeX = GROUP_HALF_SPACING - Math.abs(localX);
+
             for (int z = chunkPos.getMinBlockZ(); z <= chunkPos.getMaxBlockZ(); z++) {
+                int localZ = toLocalCoordinate(z);
+                int edgeZ = GROUP_HALF_SPACING - Math.abs(localZ);
+                int edgeDistance = Math.min(edgeX, edgeZ);
+
+                if (edgeDistance <= 0) {
+                    continue;
+                }
+
                 if (!level.getFluidState(position.set(x, seaLevel - 1, z)).is(FluidTags.WATER)) {
                     continue;
                 }
 
                 int vanillaFloorExclusive = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
-                int sourceHeightExclusive = legacyGenerator.getBaseHeight(
-                        x,
-                        z,
+                int sourceX = scaleProfileCoordinate(localX);
+                int sourceZ = scaleProfileCoordinate(localZ);
+                int profileHeightExclusive = profileGenerator.getBaseHeight(
+                        sourceX,
+                        sourceZ,
                         Heightmap.Types.OCEAN_FLOOR_WG,
                         level,
                         randomState);
-                int sourceTop = sourceHeightExclusive - 1;
 
-                if (sourceTop < vanillaFloorExclusive || sourceTop < minBuildHeight) {
+                if (profileHeightExclusive <= vanillaFloorExclusive) {
                     continue;
                 }
 
-                NoiseColumn sourceColumn = legacyGenerator.getBaseColumn(
-                        x,
-                        z,
-                        level,
-                        randomState);
+                float fade = smoothstep(edgeDistance / (float) GROUP_EDGE_FADE);
+                int islandHeightExclusive = vanillaFloorExclusive
+                        + Math.round((profileHeightExclusive - vanillaFloorExclusive) * fade);
+                islandHeightExclusive = Math.min(islandHeightExclusive, maxBuildHeight);
 
+                if (islandHeightExclusive <= vanillaFloorExclusive) {
+                    continue;
+                }
+
+                int surfaceY = islandHeightExclusive - 1;
                 int firstBlockY = Math.max(vanillaFloorExclusive, minBuildHeight);
-                int lastBlockY = Math.min(sourceTop, maxBuildHeight - 1);
 
-                for (int y = firstBlockY; y <= lastBlockY; y++) {
-                    BlockState sourceState = sourceColumn.getBlock(y);
-                    if (sourceState.isAir() || !sourceState.getFluidState().isEmpty()) {
-                        continue;
-                    }
-
+                for (int y = firstBlockY; y <= surfaceY; y++) {
                     position.set(x, y, z);
+
                     BlockState currentState = level.getBlockState(position);
                     if (!currentState.isAir() && !currentState.getFluidState().is(FluidTags.WATER)) {
                         continue;
                     }
 
-                    BlockState placedState = sourceState;
-                    if (y == sourceTop) {
-                        placedState = Blocks.SAND.defaultBlockState();
-                    } else if (y >= sourceTop - 3) {
-                        placedState = Blocks.DIRT.defaultBlockState();
+                    BlockState islandState;
+                    if (y == surfaceY) {
+                        islandState = y >= seaLevel
+                                ? Blocks.GRASS_BLOCK.defaultBlockState()
+                                : Blocks.SAND.defaultBlockState();
+                    } else if (y >= surfaceY - 3) {
+                        islandState = Blocks.DIRT.defaultBlockState();
+                    } else {
+                        islandState = Blocks.STONE.defaultBlockState();
                     }
 
-                    if (level.setBlock(position, placedState, 2)) {
+                    if (level.setBlock(position, islandState, 2)) {
                         changed = true;
                     }
                 }
@@ -116,4 +136,17 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
         return changed;
     }
 
+    private static int toLocalCoordinate(int coordinate) {
+        return Math.floorMod(coordinate + GROUP_HALF_SPACING, GROUP_SPACING) - GROUP_HALF_SPACING;
+    }
+
+    private static int scaleProfileCoordinate(int localCoordinate) {
+        return (int) Math.round(
+                localCoordinate * (double) PROFILE_SCALE_NUMERATOR / PROFILE_SCALE_DENOMINATOR);
+    }
+
+    private static float smoothstep(float value) {
+        float clamped = Math.max(0.0F, Math.min(1.0F, value));
+        return clamped * clamped * (3.0F - 2.0F * clamped);
+    }
 }

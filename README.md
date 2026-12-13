@@ -1,6 +1,6 @@
 # Islands
 
-Experimental NeoForge 1.21.1 port of the Atoll island features with a vanilla Overworld base and a separate island terrain overlay.
+Experimental NeoForge 1.21.1 port of the Atoll island features with vanilla Overworld terrain and a repeated island-density profile.
 
 ## World types
 
@@ -12,19 +12,19 @@ All three presets keep the active Overworld terrain setting at `minecraft:overwo
 
 ## Terrain generation
 
-The vanilla Overworld generator creates the underlying terrain first. The mod does not replace the active noise settings or clamp vanilla continentalness.
+The vanilla Overworld generator creates the underlying ocean and seabed first. The island feature then samples the exact retained Islands 1.0.9 terrain profile through its generated surface height. It does not copy a `NoiseColumn` or transfer old block states into the new chunk.
 
-The island overlay runs in the first biome feature stage, `raw_generation`. It samples the original Islands 1.0.9 terrain profile from a separate reference generator, then adds only the parts of that profile that rise above the already-generated vanilla ocean floor. Existing solid vanilla blocks are not replaced.
+The sampled height is used as a procedural target above the existing vanilla ocean floor. New land is filled with stone, a dirt layer, and a sand or grass surface. The vanilla seabed remains underneath it.
 
-The eight reference files are restored byte-for-byte from the 1.0.9 profile. They are not assigned to the active world preset: the active setting remains `minecraft:overworld`.
+The profile repeats on a 400 by 400 block grid. Coordinates are wrapped into each 400-block tile, so each tile uses the same deterministic noise pattern. The profile coordinates are scaled by 4/3, making the horizontal pattern approximately 25% smaller. A 48-block smooth fade at each tile edge brings the island height back to the local vanilla seabed and hides the tile boundary.
 
-The original Atoll biome-decoration features remain in their later stages. They can decorate the new land after the overlay has created its base terrain.
+The original eight-file 1.0.9 terrain profile is preserved byte-for-byte and validated against its original Git blob IDs. The active world preset still uses vanilla `minecraft:overworld` terrain settings.
 
-## Important test status
+## Test status
 
-This is an experimental implementation, version `1.1.3-alpha.1`. The reference profile is exact, but the new transfer layer has not yet been accepted through an in-game test. Visual island shape, dry land frequency, group spacing, chunk seams, and world-generation performance still need testing in a fresh world.
+This is an experimental implementation, version `1.1.3-alpha.2`. Resource validation and a successful Java build do not prove the final in-game island shape, group spacing, chunk seams, biome transitions, or generation performance. Those still require a fresh-world test.
 
-The previous 1.1.0 and 1.1.1 density experiments are not reused. Their failed active noise settings remain out of the world presets.
+The previous 1.1.0 and 1.1.1 active density experiments are not reused.
 
 ## Original Atoll resources
 

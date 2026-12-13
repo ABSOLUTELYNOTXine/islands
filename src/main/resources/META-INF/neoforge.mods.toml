@@ -4,11 +4,11 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="islands"
-version="1.1.3-alpha.6"
+version="1.1.3-alpha.7"
 displayName="Islands"
 displayURL="https://github.com/ABSOLUTELYNOTXine/islands"
 description='''
-Original 1.0.9 island forms; caves, canyons, underwater ruins and lava features disabled.
+Original 1.0.9 island forms with a binary rarity gate; caves, canyons, underwater ruins and lava features disabled.
 '''
 
 [[dependencies.islands]]

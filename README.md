@@ -12,7 +12,7 @@ All three presets use `islands:ocean_overworld` as their active terrain settings
 
 ## Terrain generation
 
-The island-forming `continents.json` is restored byte-for-byte from the recovered 1.0.9 Git object. The local noise uses the original `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, and clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese terrain chain is retained; only the cave branches are removed from final density.
+The original 1.0.9 `ocean_overworld.json` is restored byte-for-byte from the recovered 1.0.9 Git object. The island-forming `continents.json` and the other six non-cave density functions are also restored byte-for-byte. The local noise uses the original `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, and clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese terrain chain is retained; only the cave branches are removed from final density.
 
 Island size is not reduced or enlarged by changing that noise scale.
 
@@ -27,9 +27,9 @@ The donor is `atoll.jar`. The importer and validator preserve all 21 original At
 ## Disabled world generation
 
 - Cold and warm underwater ruins are excluded from the Islands presets. Their vanilla biome-eligibility tags are locked to the original `minecraft:` ocean biomes; the presets use only `islands:` biome copies.
-- Both `air` and `liquid` carver lists are empty in every Islands ocean biome, disabling cave and canyon carvers.
+- Both `air` and `liquid` carver lists are empty in every Islands ocean biome, disabling cave and canyon carvers. Cave-density branches are separately removed from `final_density`, including entrances, spaghetti, cheese, pillars and noodle systems.
 - The active final-density function keeps the original island terrain shaping while removing cave entrances, spaghetti caves, cheese caves, pillars and noodle caves.
-- Underground/surface lava lakes and lava springs are removed from all nine ocean biome feature lists. Aquifer lava noise is fixed at zero.
+- Underground/surface lava lake features and lava springs are removed from all nine Islands ocean biome feature lists. The original 1.0.9 aquifer noise router is retained byte-for-byte; it is not used to place those removed lake/spring features.
 
 ## Build
 

@@ -70,8 +70,8 @@ def main():
         print(f"Copied {len(feature_files)} original Atoll feature JSON files.")
         print(f"Copied {len(biome_files)} original Minecraft ocean biome JSON files.")
         print("Copied original Atoll pack.mcmeta byte-for-byte.")
-        print("Kept minecraft:overworld as the active terrain generator.")
-        print("Custom ocean biome restrictions are maintained separately from the original Atoll donor files.")
+        print("Preserved the original 1.0.9 Islands ocean noise settings and cave-free terrain profile.")
+        print("Custom ocean biome exclusions remain separate from the original Atoll donor files.")
 
 
 if __name__ == "__main__":

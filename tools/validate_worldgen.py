@@ -27,17 +27,16 @@ EXPECTED_PRESET_BIOMES = {
     "tiki": {"islands:warm_ocean"},
 }
 EXPECTED_PROFILE_BLOBS = {
+    "noise_settings/ocean_overworld.json": "448f037645b6785111995deaac74f02e7de7c7bf",
     "density_function/overworld/continents.json": "d45dbedc5ea5a7bd71c29ccf20798b7d10450cb1",
+    "density_function/overworld/final_density.json": "4dd17798082cecdddb8c0e2b81fe48599339d043",
     "density_function/overworld/depth.json": "dde969cd1beffb646919dff2c13587f8afb14671",
     "density_function/overworld/factor.json": "1391317a14adeced8aa4035b9590b578bbe7ee0c",
     "density_function/overworld/initial_density_without_jaggedness.json": "7f15eb1a2e7faf6053e14924ecbd799473d28035",
     "density_function/overworld/offset.json": "42c28d6aa2ad7cb76bd4b74e471dfffe3d95c0cc",
     "density_function/overworld/sloped_cheese.json": "78b398a44607b01021a9ccafd7adc83a8ecbab10",
 }
-EXPECTED_PROFILE_FILES = set(EXPECTED_PROFILE_BLOBS) | {
-    "noise_settings/ocean_overworld.json",
-    "density_function/overworld/final_density.json"
-}
+EXPECTED_PROFILE_FILES = set(EXPECTED_PROFILE_BLOBS)
 errors = []
 
 
@@ -142,9 +141,6 @@ def validate_legacy_profile():
         for key, value in expected_router.items():
             if settings.get("noise_router", {}).get(key) != value:
                 errors.append(f"Legacy noise_router.{key} must reference {value}")
-
-        if settings.get("noise_router", {}).get("lava") != 0:
-            errors.append("Aquifer lava density must be constant zero")
 
     final_density = read_json(
         worldgen / "density_function" / "overworld" / "final_density.json",
@@ -310,7 +306,7 @@ def validate_packaging():
             'modLoader="javafml"',
             'loaderVersion="[4,)"',
             'modId="islands"',
-            'version="1.1.3-alpha.8"',
+            'version="1.1.3-alpha.9"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -324,7 +320,7 @@ def validate_packaging():
         'java-version: "21"',
         "python tools/validate_worldgen.py",
         "gradle build --no-daemon",
-        "islands-1.21.1-1.1.3-alpha.8.jar",
+        "islands-1.21.1-1.1.3-alpha.9.jar",
     ):
         if required not in workflow:
             errors.append(f"Build workflow is missing {required}")
@@ -371,8 +367,9 @@ def main():
 
     print("Validated all 21 original Atoll features and all nine ocean biomes.")
     print("Validated the original 1.0.9 continents density file byte-for-byte.")
-    print("Validated the original island terrain density chain with only cave branches removed.")
-    print("Validated empty air/liquid carvers, cave-free final density, and disabled lava sources.")
+    print("Validated the original 1.0.9 ocean noise settings byte-for-byte.")
+    print("Validated the original island terrain envelope with cave-density branches removed.")
+    print("Validated empty air/liquid carvers and removal of all lava lake/spring features.")
     print("Validated cold and warm underwater ruin biome tags exclude all Islands biomes.")
     print("All three presets use islands:ocean_overworld; vanilla continentalness is not active.")
     print("Validated resource parity, biome data, metadata and Windows Gradle packaging.")

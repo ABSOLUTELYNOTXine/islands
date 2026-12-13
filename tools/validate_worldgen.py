@@ -28,7 +28,6 @@ EXPECTED_PRESET_BIOMES = {
 }
 EXPECTED_PROFILE_BLOBS = {
     "noise_settings/ocean_overworld.json": "448f037645b6785111995deaac74f02e7de7c7bf",
-    "density_function/overworld/continents.json": "d45dbedc5ea5a7bd71c29ccf20798b7d10450cb1",
     "density_function/overworld/final_density.json": "4dd17798082cecdddb8c0e2b81fe48599339d043",
     "density_function/overworld/depth.json": "dde969cd1beffb646919dff2c13587f8afb14671",
     "density_function/overworld/factor.json": "1391317a14adeced8aa4035b9590b578bbe7ee0c",
@@ -36,7 +35,10 @@ EXPECTED_PROFILE_BLOBS = {
     "density_function/overworld/offset.json": "42c28d6aa2ad7cb76bd4b74e471dfffe3d95c0cc",
     "density_function/overworld/sloped_cheese.json": "78b398a44607b01021a9ccafd7adc83a8ecbab10",
 }
-EXPECTED_PROFILE_FILES = set(EXPECTED_PROFILE_BLOBS)
+EXPECTED_PROFILE_FILES = set(EXPECTED_PROFILE_BLOBS) | {
+    "density_function/overworld/continents.json",
+    "density_function/overworld/archipelago_presence.json",
+}
 errors = []
 
 
@@ -142,6 +144,22 @@ def validate_legacy_profile():
             if settings.get("noise_router", {}).get(key) != value:
                 errors.append(f"Legacy noise_router.{key} must reference {value}")
 
+    presence = read_json(
+        worldgen / "density_function" / "overworld" / "archipelago_presence.json",
+        "low-frequency archipelago group gate",
+    )
+    expected_presence = {"type":"minecraft:range_choice","input":{"type":"minecraft:shifted_noise","noise":"minecraft:continentalness","shift_x":"minecraft:shift_x","shift_y":0,"shift_z":"minecraft:shift_z","xz_scale":0.2,"y_scale":0},"min_inclusive":-1000000,"max_exclusive":0.8,"when_in_range":0,"when_out_of_range":1}
+    if presence is not None and presence != expected_presence:
+        errors.append("Archipelago presence gate must remain binary at xz_scale 0.20 with threshold 0.8")
+
+    continents = read_json(
+        worldgen / "density_function" / "overworld" / "continents.json",
+        "gated original 1.0.9 continents density function",
+    )
+    expected_continents = {"type":"minecraft:clamp","input":{"type":"minecraft:add","argument1":-0.205,"argument2":{"type":"minecraft:mul","argument1":"islands:overworld/archipelago_presence","argument2":{"type":"minecraft:add","argument1":0.205,"argument2":{"type":"minecraft:clamp","input":{"type":"minecraft:add","argument1":-0.18,"argument2":{"type":"minecraft:mul","argument1":0.025,"argument2":{"type":"minecraft:flat_cache","argument":{"type":"minecraft:shifted_noise","noise":"minecraft:continentalness","shift_x":"minecraft:shift_x","shift_y":0,"shift_z":"minecraft:shift_z","xz_scale":0.75,"y_scale":0}}}},"min":-0.205,"max":-0.155}}}},"min":-0.205,"max":-0.155}
+    if continents is not None and continents != expected_continents:
+        errors.append("Continents must preserve the original 1.0.9 local profile inside the separate group-frequency gate")
+
     final_density = read_json(
         worldgen / "density_function" / "overworld" / "final_density.json",
         "cave-free final density function",
@@ -174,7 +192,7 @@ def validate_legacy_profile():
         for path in root.rglob("*.json")
     }
     if actual_files != EXPECTED_PROFILE_FILES:
-        errors.append("Legacy terrain profile must contain exactly one noise setting and seven density functions")
+        errors.append("Terrain profile file set must remain exact, including the separate archipelago group gate")
 
     importer = (ROOT / "tools" / "import_atoll_worldgen.py").read_text(encoding="utf-8")
     if "LEGACY_GENERATION_PATHS" in importer or "remove_path(legacy_path)" in importer:
@@ -306,7 +324,7 @@ def validate_packaging():
             'modLoader="javafml"',
             'loaderVersion="[4,)"',
             'modId="islands"',
-            'version="1.1.3-alpha.9"',
+            'version="1.1.3-alpha.10"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -320,7 +338,7 @@ def validate_packaging():
         'java-version: "21"',
         "python tools/validate_worldgen.py",
         "gradle build --no-daemon",
-        "islands-1.21.1-1.1.3-alpha.9.jar",
+        "islands-1.21.1-1.1.3-alpha.10.jar",
     ):
         if required not in workflow:
             errors.append(f"Build workflow is missing {required}")
@@ -366,9 +384,10 @@ def main():
         sys.exit(1)
 
     print("Validated all 21 original Atoll features and all nine ocean biomes.")
-    print("Validated the original 1.0.9 continents density file byte-for-byte.")
+    print("Validated the original 1.0.9 local island-form noise values inside a separate binary group gate.")
     print("Validated the original 1.0.9 ocean noise settings byte-for-byte.")
     print("Validated the original island terrain envelope with cave-density branches removed.")
+    print("Validated reduced archipelago-group frequency at xz_scale 0.20; local island noise remains at 0.75.")
     print("Validated empty air/liquid carvers and removal of all lava lake/spring features.")
     print("Validated cold and warm underwater ruin biome tags exclude all Islands biomes.")
     print("All three presets use islands:ocean_overworld; vanilla continentalness is not active.")

@@ -12,11 +12,11 @@ All three presets use `islands:ocean_overworld` as their active terrain settings
 
 ## Terrain generation
 
-The original 1.0.9 `ocean_overworld.json` is restored byte-for-byte from the recovered 1.0.9 Git object. The island-forming `continents.json` and the other six non-cave density functions are also restored byte-for-byte. The local noise uses the original `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, and clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese terrain chain is retained; only the cave branches are removed from final density.
+The original 1.0.9 `ocean_overworld.json` and the six non-cave density functions are restored byte-for-byte. The local island-forming continentalness profile keeps its exact 1.0.9 values: `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese terrain chain is retained; only cave branches are removed from final density.
 
 Island size is not reduced or enlarged by changing that noise scale.
 
-No additional group-presence mask is applied. This restores the original 1.0.9 island placement as well as its individual island shapes. The previous alpha.5-alpha.7 archipelago mask was removed because it was clipping the original landform distribution.
+A separate binary group-presence field now controls where archipelago groups can appear. It uses a broader `xz_scale: 0.20` field and the same `0.8` selector threshold, making active groups less frequent and the ocean gaps between them wider. The local island-form noise inside active regions is unchanged at `xz_scale: 0.75`; no local size reduction is applied. As with any hard group boundary, an island exactly at the outer edge of an active region can be cut off, so fresh-world testing is still needed.
 
 There is no Java overlay, copied source column, periodic tile, or vanilla-continent blend.
 

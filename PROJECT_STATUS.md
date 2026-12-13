@@ -21,9 +21,9 @@ Custom `islands:` ocean biome copies preserve original Atoll decoration data exc
 
 ## Terrain: original 1.0.9 profile restored
 
-The original 1.0.9 `ocean_overworld.json` is restored byte-for-byte (Git blob `448f037645b6785111995deaac74f02e7de7c7bf`). The original `continents.json` is also restored byte-for-byte (Git blob `d45dbedc5ea5a7bd71c29ccf20798b7d10450cb1`). This removes the extra presence mask that clipped the islands. The local noise values are again exactly `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese density chain is retained; only its cave branches are removed.
+The original 1.0.9 `ocean_overworld.json` is restored byte-for-byte (Git blob `448f037645b6785111995deaac74f02e7de7c7bf`). The local island-forming continentalness profile retains the exact 1.0.9 values: `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, clamp `-0.205..-0.155`. The original squeeze/blend/sloped-cheese density chain is retained; only its cave branches are removed.
 
-The additional `archipelago_presence` density mask has been deleted entirely. This restores original 1.0.9 island placement and shape instead of trimming landforms with a second noise field. The group frequency is therefore back to the original profile until a separate non-clipping spacing method is implemented.
+A separate binary `archipelago_presence` field now reduces the frequency of whole archipelago regions. Its horizontal scale is `0.20` (broader than the local island-form field at `0.75`) and its selection threshold remains `0.8`. This widens ocean gaps between active groups without changing the 1.0.9 local island noise inside them. An island that lies directly across an outer group boundary can still be cut off; that needs an in-game check.
 
 The alpha.3/alpha.4 high-frequency experiments are discarded. There is no Java overlay, periodic 400-block tile, source-column copy, or vanilla-continent overlay.
 
@@ -36,6 +36,6 @@ The alpha.3/alpha.4 high-frequency experiments are discarded. There is no Java o
 
 ## Test status
 
-Resource validation and a Windows Java build are required. A fresh-world test is still needed to confirm that visual island size and silhouettes match 1.0.9.
+Resource validation and a Windows Java build are required. A fresh-world test is still needed to confirm the new group spacing and check that boundary placement does not cut through too many islands.
 
 

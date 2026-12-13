@@ -12,11 +12,11 @@ All three presets use `islands:ocean_overworld` as their active terrain settings
 
 ## Terrain generation
 
-The island-forming density profile is restored to the original 1.0.9 values. Its local continentalness noise uses `xz_scale: 0.75`, with the original offset `-0.18`, amplitude `0.025`, clamp `-0.205..-0.155`, and unchanged factor, offset, depth, sloped-cheese and final-density functions.
+The local island-forming noise uses the exact 1.0.9 values: `xz_scale: 0.75`, offset `-0.18`, amplitude `0.025`, and clamp `-0.205..-0.155`. The original 1.0.9 density chain is retained, including its squeeze/blend/sloped-cheese terrain shaping. Only the cave-carving branches have been removed from final density.
 
 Island size is not reduced or enlarged by changing that noise scale.
 
-A separate, broad archipelago-presence mask controls how often groups are allowed to appear. It samples continentalness at `xz_scale: 0.25` and smoothly opens the original island profile only in selected regions. The mask is zero below a selector value of `0.55`, rises smoothly, and reaches full strength at `0.80`. Outside those regions the terrain stays at the original deep-ocean baseline. This makes groups less frequent without shrinking the islands inside a group.
+A separate binary archipelago-presence gate controls how often groups appear. It samples broad continentalness at `xz_scale: 0.25`: below `0.80`, the terrain remains deep ocean; at or above `0.80`, the original island profile is enabled at full strength. There is no partial multiplier, so the rarity gate cannot shrink an island group.
 
 There is no Java overlay, copied source column, periodic tile, or vanilla-continent blend.
 
@@ -28,7 +28,7 @@ The donor is `atoll.jar`. The importer and validator preserve all 21 original At
 
 - Cold and warm underwater ruins are excluded from the Islands presets. Their vanilla biome-eligibility tags are locked to the original `minecraft:` ocean biomes; the presets use only `islands:` biome copies.
 - Both `air` and `liquid` carver lists are empty in every Islands ocean biome, disabling cave and canyon carvers.
-- The active final-density function no longer includes cave entrances, spaghetti caves, cheese caves, pillars or noodle caves.
+- The active final-density function keeps the original island terrain shaping while removing cave entrances, spaghetti caves, cheese caves, pillars and noodle caves.
 - Underground/surface lava lakes and lava springs are removed from all nine ocean biome feature lists. Aquifer lava noise is fixed at zero.
 
 ## Build

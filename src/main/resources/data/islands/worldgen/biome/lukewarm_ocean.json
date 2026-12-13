@@ -1,6 +1,7 @@
 {
   "carvers": {
-    "air": []
+    "air": [],
+    "liquid": []
   },
   "downfall": 0.5,
   "effects": {
@@ -19,10 +20,7 @@
   },
   "features": [
     [],
-    [
-      "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
-    ],
+    [],
     [
       "minecraft:amethyst_geode"
     ],
@@ -67,8 +65,7 @@
     ],
     [],
     [
-      "minecraft:spring_water",
-      "minecraft:spring_lava"
+      "minecraft:spring_water"
     ],
     [
       "minecraft:glow_lichen",

@@ -268,7 +268,7 @@ def validate_packaging():
             'modLoader="javafml"',
             'loaderVersion="[4,)"',
             'modId="islands"',
-            'version="1.1.3-alpha.3"',
+            'version="1.1.3-alpha.4"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -282,7 +282,7 @@ def validate_packaging():
         'java-version: "21"',
         "python tools/validate_worldgen.py",
         "gradle build --no-daemon",
-        "islands-1.21.1-1.1.3-alpha.3.jar",
+        "islands-1.21.1-1.1.3-alpha.4.jar",
     ):
         if required not in workflow:
             errors.append(f"Build workflow is missing {required}")

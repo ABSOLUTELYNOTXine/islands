@@ -66,16 +66,23 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
                 }
 
                 int vanillaFloorExclusive = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                int sourceHeightExclusive = legacyGenerator.getBaseHeight(
+                        x,
+                        z,
+                        Heightmap.Types.OCEAN_FLOOR_WG,
+                        level,
+                        randomState);
+                int sourceTop = sourceHeightExclusive - 1;
+
+                if (sourceTop < vanillaFloorExclusive || sourceTop < minBuildHeight) {
+                    continue;
+                }
+
                 NoiseColumn sourceColumn = legacyGenerator.getBaseColumn(
                         x,
                         z,
                         level,
                         randomState);
-
-                int sourceTop = findHighestSolidBlock(sourceColumn, minBuildHeight, maxBuildHeight);
-                if (sourceTop < vanillaFloorExclusive) {
-                    continue;
-                }
 
                 int firstBlockY = Math.max(vanillaFloorExclusive, minBuildHeight);
                 int lastBlockY = Math.min(sourceTop, maxBuildHeight - 1);
@@ -109,14 +116,4 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
         return changed;
     }
 
-    private static int findHighestSolidBlock(NoiseColumn column, int minBuildHeight, int maxBuildHeight) {
-        for (int y = maxBuildHeight - 1; y >= minBuildHeight; y--) {
-            BlockState state = column.getBlock(y);
-            if (!state.isAir() && state.getFluidState().isEmpty()) {
-                return y;
-            }
-        }
-
-        return minBuildHeight - 1;
-    }
 }

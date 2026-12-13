@@ -14,12 +14,12 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 
 public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceKey<NoiseGeneratorSettings> LEGACY_SETTINGS_KEY =
@@ -34,23 +34,28 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
+        int seaLevel = level.getSeaLevel();
+        int minBuildHeight = level.getMinBuildHeight();
+        int maxBuildHeight = level.getMaxBuildHeight();
+
+        if (seaLevel <= minBuildHeight || maxBuildHeight <= minBuildHeight) {
+            return false;
+        }
+
         Holder<NoiseGeneratorSettings> settings = level.registryAccess()
                 .lookupOrThrow(Registries.NOISE_SETTINGS)
                 .getOrThrow(LEGACY_SETTINGS_KEY);
+
         RandomState randomState = RandomState.create(
                 level.registryAccess(),
                 LEGACY_SETTINGS_KEY,
                 level.getSeed());
+
         NoiseBasedChunkGenerator legacyGenerator = new NoiseBasedChunkGenerator(
                 context.chunkGenerator().getBiomeSource(),
                 settings);
 
         ChunkPos chunkPos = new ChunkPos(context.origin());
-        int seaLevel = level.getSeaLevel();
-        if (seaLevel <= level.getMinBuildHeight()) {
-            return false;
-        }
-
         BlockPos.MutableBlockPos position = new BlockPos.MutableBlockPos();
         boolean changed = false;
 
@@ -61,25 +66,19 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
                 }
 
                 int vanillaFloorExclusive = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
-                int sourceHeightExclusive = legacyGenerator.getBaseHeight(
-                        x,
-                        z,
-                        Heightmap.Types.OCEAN_FLOOR_WG,
-                        level,
-                        randomState);
-                int sourceTop = sourceHeightExclusive - 1;
-
-                if (sourceTop < vanillaFloorExclusive) {
-                    continue;
-                }
-
                 NoiseColumn sourceColumn = legacyGenerator.getBaseColumn(
                         x,
                         z,
                         level,
                         randomState);
-                int firstBlockY = Math.max(vanillaFloorExclusive, level.getMinBuildHeight());
-                int lastBlockY = Math.min(sourceTop, level.getMaxBuildHeight() - 1);
+
+                int sourceTop = findHighestSolidBlock(sourceColumn, minBuildHeight, maxBuildHeight);
+                if (sourceTop < vanillaFloorExclusive) {
+                    continue;
+                }
+
+                int firstBlockY = Math.max(vanillaFloorExclusive, minBuildHeight);
+                int lastBlockY = Math.min(sourceTop, maxBuildHeight - 1);
 
                 for (int y = firstBlockY; y <= lastBlockY; y++) {
                     BlockState sourceState = sourceColumn.getBlock(y);
@@ -89,7 +88,7 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
 
                     position.set(x, y, z);
                     BlockState currentState = level.getBlockState(position);
-                    if (!currentState.isAir() && currentState.getFluidState().isEmpty()) {
+                    if (!currentState.isAir() && !currentState.getFluidState().is(FluidTags.WATER)) {
                         continue;
                     }
 
@@ -108,5 +107,16 @@ public final class LegacyIslandOverlayFeature extends Feature<NoneFeatureConfigu
         }
 
         return changed;
+    }
+
+    private static int findHighestSolidBlock(NoiseColumn column, int minBuildHeight, int maxBuildHeight) {
+        for (int y = maxBuildHeight - 1; y >= minBuildHeight; y--) {
+            BlockState state = column.getBlock(y);
+            if (!state.isAir() && state.getFluidState().isEmpty()) {
+                return y;
+            }
+        }
+
+        return minBuildHeight - 1;
     }
 }

@@ -16,7 +16,9 @@
     "water_fog_color": 267827
   },
   "features": [
-    [],
+    [
+      "islands:legacy_island_overlay"
+    ],
     [
       "minecraft:lake_lava_underground",
       "minecraft:lake_lava_surface"

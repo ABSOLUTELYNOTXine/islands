@@ -27,15 +27,15 @@ EXPECTED_PRESET_BIOMES = {
     "tiki": {"islands:warm_ocean"},
 }
 EXPECTED_PROFILE_BLOBS = {
-    "noise_settings/ocean_overworld.json": "448f037645b6785111995deaac74f02e7de7c7bf",
     "density_function/overworld/depth.json": "dde969cd1beffb646919dff2c13587f8afb14671",
     "density_function/overworld/factor.json": "1391317a14adeced8aa4035b9590b578bbe7ee0c",
-    "density_function/overworld/final_density.json": "d215fc3fb3a52494ae5741d81d8f84d30b5ab177",
     "density_function/overworld/initial_density_without_jaggedness.json": "7f15eb1a2e7faf6053e14924ecbd799473d28035",
     "density_function/overworld/offset.json": "42c28d6aa2ad7cb76bd4b74e471dfffe3d95c0cc",
     "density_function/overworld/sloped_cheese.json": "78b398a44607b01021a9ccafd7adc83a8ecbab10",
 }
 EXPECTED_PROFILE_FILES = set(EXPECTED_PROFILE_BLOBS) | {
+    "noise_settings/ocean_overworld.json",
+    "density_function/overworld/final_density.json",
     "density_function/overworld/continents.json",
     "density_function/overworld/archipelago_presence.json"
 }
@@ -144,6 +144,30 @@ def validate_legacy_profile():
             if settings.get("noise_router", {}).get(key) != value:
                 errors.append(f"Legacy noise_router.{key} must reference {value}")
 
+        if settings.get("noise_router", {}).get("lava") != 0:
+            errors.append("Aquifer lava density must be constant zero")
+
+    final_density = read_json(
+        worldgen / "density_function" / "overworld" / "final_density.json",
+        "cave-free final density function",
+    )
+    expected_final_density = {
+        "type": "minecraft:add",
+        "argument1": "islands:overworld/initial_density_without_jaggedness",
+        "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 0.018,
+            "argument2": {
+                "type": "minecraft:noise",
+                "noise": "minecraft:ridge",
+                "xz_scale": 0.035,
+                "y_scale": 0,
+            },
+        },
+    }
+    if final_density is not None and final_density != expected_final_density:
+        errors.append("Final density must use the cave-free terrain formula without cave/noodle functions")
+
     continents = read_json(
         worldgen / "density_function" / "overworld" / "continents.json",
         "legacy continents density function",
@@ -239,13 +263,52 @@ def validate_custom_biomes():
             errors.append(f"Could not parse {filename}: {exc}")
             continue
 
-        original["carvers"] = {"air": []}
-        if custom.get("carvers") != {"air": []}:
-            errors.append(f"{filename}: air carvers must remain disabled")
+        original["carvers"] = {"air": [], "liquid": []}
+        blocked_lava_features = {
+            "minecraft:lake_lava_underground",
+            "minecraft:lake_lava_surface",
+            "minecraft:spring_lava",
+        }
+        original["features"] = [
+            [feature for feature in step if feature not in blocked_lava_features]
+            for step in original.get("features", [])
+        ]
+        if custom.get("carvers") != {"air": [], "liquid": []}:
+            errors.append(f"{filename}: both air and liquid carver lists must be empty")
+        for step in custom.get("features", []):
+            if any(feature in blocked_lava_features for feature in step):
+                errors.append(f"{filename}: lava lakes and lava springs must not be placed")
         if custom != original:
-            errors.append(f"{filename}: Atoll biome must only differ by disabled air carvers")
+            errors.append(f"{filename}: biome must preserve Atoll data except disabled carvers and lava features")
         if "islands:legacy_island_overlay" in json.dumps(custom):
             errors.append(f"{filename}: obsolete overlay reference remains")
+
+
+def validate_underwater_ruin_exclusions():
+    tag_dir = RES / "data" / "minecraft" / "tags" / "worldgen" / "biome" / "has_structure"
+    expected = {
+        "ocean_ruin_cold": [
+            "minecraft:frozen_ocean",
+            "minecraft:cold_ocean",
+            "minecraft:ocean",
+            "minecraft:deep_frozen_ocean",
+            "minecraft:deep_cold_ocean",
+            "minecraft:deep_ocean",
+        ],
+        "ocean_ruin_warm": [
+            "minecraft:lukewarm_ocean",
+            "minecraft:warm_ocean",
+            "minecraft:deep_lukewarm_ocean",
+        ],
+    }
+    for name, vanilla_biomes in expected.items():
+        tag = read_json(tag_dir / f"{name}.json", f"{name} biome eligibility tag")
+        if tag is None:
+            continue
+        if tag.get("replace") is not True or tag.get("values") != vanilla_biomes:
+            errors.append(f"{name}: only the original vanilla ocean biomes may remain eligible")
+        if any(value.startswith("islands:") for value in tag.get("values", [])):
+            errors.append(f"{name}: custom Islands biomes must never allow underwater ruins")
 
 
 def validate_atoll_resources():
@@ -304,7 +367,7 @@ def validate_packaging():
             'modLoader="javafml"',
             'loaderVersion="[4,)"',
             'modId="islands"',
-            'version="1.1.3-alpha.5"',
+            'version="1.1.3-alpha.6"',
             'versionRange="[1.21.1,1.21.2)"',
             'modId="neoforge"',
         ):
@@ -318,7 +381,7 @@ def validate_packaging():
         'java-version: "21"',
         "python tools/validate_worldgen.py",
         "gradle build --no-daemon",
-        "islands-1.21.1-1.1.3-alpha.5.jar",
+        "islands-1.21.1-1.1.3-alpha.6.jar",
     ):
         if required not in workflow:
             errors.append(f"Build workflow is missing {required}")
@@ -355,6 +418,7 @@ def main():
     validate_presets()
     validate_legacy_profile()
     validate_custom_biomes()
+    validate_underwater_ruin_exclusions()
     validate_world_preset_registration()
     validate_packaging()
 
@@ -364,6 +428,8 @@ def main():
 
     print("Validated all 21 original Atoll features and all nine ocean biomes.")
     print("Validated the original 1.0.9 island-form noise at xz_scale = 0.75 and the sparse group-presence mask.")
+    print("Validated empty air/liquid carvers, cave-free final density, and disabled lava sources.")
+    print("Validated cold and warm underwater ruin biome tags exclude all Islands biomes.")
     print("All three presets use islands:ocean_overworld; vanilla continentalness is not active.")
     print("Validated resource parity, biome data, metadata and Windows Gradle packaging.")
 

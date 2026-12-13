@@ -41,12 +41,7 @@
       "y_scale": 0.7142857142857143
     },
     "initial_density_without_jaggedness": "islands:overworld/initial_density_without_jaggedness",
-    "lava": {
-      "type": "minecraft:noise",
-      "noise": "minecraft:aquifer_lava",
-      "xz_scale": 1,
-      "y_scale": 1
-    },
+    "lava": 0,
     "ridges": "minecraft:overworld/ridges",
     "temperature": {
       "type": "minecraft:shifted_noise",
